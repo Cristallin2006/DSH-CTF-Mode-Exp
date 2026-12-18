@@ -1,12 +1,12 @@
 # Experimental CTF method library: completeness report
 
-- Generated: 2026-12-18T10:37:28.284482+00:00
-- Skills markdown files: 262 (method entries 236, skill entries 18, case libraries 8, unclassified 0)
+- Generated: 2026-12-18T10:51:22.576679+00:00
+- Skills markdown files: 263 (method entries 237, skill entries 18, case libraries 8, unclassified 0)
 - WP writeups: 41 (PWN 17), all PWN WPs mapped: True
 - Non-PWN WP writeups: 24, all mapped: True
 - No-substantive-WP cases (unsolved/trivial; mapped to generic base methods): Crypto6_crp-11741, Misc6_问卷调查, Web1_BlindReview
 - PWN method-card references: 48 (17 original cards preserved: True; new 3 cards present: True)
-- Injects with skill_plan references/*.md: 171; non-injectable root files (retained in catalog for discovery): 65
+- Injects with skill_plan references/*.md: 172; non-injectable root files (retained in catalog for discovery): 65
 - Duplicate method IDs: 0; dangling method paths: 0
 
 ## Method/case boundary
@@ -87,7 +87,7 @@ Case-library files (excluded from method_lookup):
 
 ## Notes
 
-- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), all other skill references, and the analysis/engineering references.
+- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), the reverse cross-cut verification-decoy triage card, all other skill references, and the analysis/engineering references.
 - WP entries store paths and hashes, not WP content; no WP flag or writeup is returned by method_lookup.
-- The 17 original PWN card bodies are preserved unchanged; this pass adds 24 WP method cards and the catalog/audit rather than rewriting existing methods.
+- The 17 original PWN card bodies are preserved unchanged; this pass adds 24 WP method cards plus reverse cross-cut triage, and the catalog/audit rather than rewriting existing methods.
 - Web1/Crypto6 have no solved writeup content and Misc6 is a survey; they remain ledger entries with generic top-level method links (no fabricated WP method).

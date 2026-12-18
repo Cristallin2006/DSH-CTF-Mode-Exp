@@ -61,3 +61,4 @@ GDB 用于断点、内存与控制流；Frida 用于真实进程插桩；Qiling 
 以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
 
 - [异常驱动的自修改代码分析与分层校验建模](references/trap-trace-instruction-decrypt.md)
+- [假成功、白盒/VM 旁路与验证-载荷边界 triage](references/verification-decoy-triage.md)

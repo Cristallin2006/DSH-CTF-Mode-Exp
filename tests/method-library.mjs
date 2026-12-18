@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 236, 'method count');
+check(index.methods.length === 237, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 262, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 263, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 171, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 172, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('262 skill markdown files classified (236 methods, 18 skill entries, 8 case libraries)');
-checks.push('171 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('263 skill markdown files classified (237 methods, 18 skill entries, 8 case libraries)');
+checks.push('172 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -69,6 +69,8 @@ const nonPwn = [
 ];
 check(nonPwn.every(id => methods.has(id)), '21 non-PWN cards indexed');
 checks.push('24 new WP method cards indexed across web/crypto/misc/reverse plus 3 PWN cards');
+check(methods.has('re-dynamic/references/verification-decoy-triage'), 'reverse cross-cut decoy card indexed');
+checks.push('reverse cross-cut verification-decoy card indexed');
 
 const original = [
   'tls-callback-psk','big-endian-uclibc','blind-oracle','gc-managed-runtime','js-engine-bytecode','protocol-data-only','decoy-triage','jit-sandbox','kvm-ioctl','kernel-no-attachment','heap-nibble','blind-forgery','qemu-device','threaded-queue','two-stage-service','leak-finding','browser-pwn',
@@ -92,6 +94,7 @@ const casesQueries = [
   ['Falcon tree bit flip least squares recovery', 'ctf-crypto/references/falcon-tree-noisy-ls'],
   ['kiosk TOTP component manifest build boundary', 'ctf-misc/references/kiosk-totp-component-build'],
   ['trap instruction decryption Unicorn execution trace', 're-dynamic/references/trap-trace-instruction-decrypt'],
+  ['verification success whitebox VM payload decoy', 're-dynamic/references/verification-decoy-triage'],
 ];
 for (const [query, expected] of casesQueries) {
   const result = searchMethods({observations: query, limit: 5});
