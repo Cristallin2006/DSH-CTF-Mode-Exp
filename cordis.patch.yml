@@ -10,23 +10,23 @@
       name: '@cristallin2006/dsh-ctf-mode/analysis-memory'
       config:
         enabled: true
-        stateRoot: !!js dshHomePath('analysis-state')
+        stateRoot: !!js dshHomePath('analysis-state-exp')
     - id: analysis-control
       name: '@cristallin2006/dsh-ctf-mode/analysis-control'
       config:
         enabled: true
-        stateRoot: !!js dshHomePath('analysis-state')
-        vaultRoot: !!js dshHomePath('control-vault')
+        stateRoot: !!js dshHomePath('analysis-state-exp')
+        vaultRoot: !!js dshHomePath('control-vault-exp')
     - id: analysis-orchestration
       name: '@cristallin2006/dsh-ctf-mode/analysis-orchestration'
       config:
         enabled: true
-        stateRoot: !!js dshHomePath('analysis-state')
-        maxParallel: 3
+        stateRoot: !!js dshHomePath('analysis-state-exp')
+        maxParallel: 1
     - id: dsh-ctf-ui
       name: '@cristallin2006/dsh-ctf-mode'
       config:
-        stateRoot: !!js dshHomePath('analysis-state')
+        stateRoot: !!js dshHomePath('analysis-state-exp')
     - id: ctf-mode-package-skills
       name: '@cristallin2006/dsh-ctf-mode/package-skills'
 
@@ -35,8 +35,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: ctf
-        name: 'CTF 模式'
-        description: '自动判断、优先单兵或优先编排；按任务加载完整解题知识，显示运行状态。'
+        name: 'CTF 实验模式（监管）'
+        description: '固定监管编排：主会话作为监管指挥，单个主 Solver 执行；host 强制加载技能卡。'
         order: 10
         plugins:
           - id: persona
@@ -169,6 +169,5 @@
             name: '@cristallin2006/dsh-ctf-mode/ctf-mode'
             config:
               enabled: true
-              mode: auto
+              mode: supervised
               presetId: ctf
-

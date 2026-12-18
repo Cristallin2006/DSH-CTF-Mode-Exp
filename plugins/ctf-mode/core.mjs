@@ -14,7 +14,7 @@ const dispatch=/^(?:subagent|agent_|task$|workflow$|ralph$)/i;
 
 export class CtfMode {
   constructor(ctx,{renderSkillContent,createUserMessage,health,orchestrationHealth,mode='auto',defaultPreference=()=>mode,policy=referencePolicy,read=readMaterial}={}){
-    if(!['auto','solo','orchestrated'].includes(mode))throw Error('CTF mode must be auto, solo or orchestrated');
+    if(!['auto','solo','orchestrated','supervised'].includes(mode))throw Error('CTF mode must be auto, solo, orchestrated or supervised');
     this.ctx=ctx;this.render=renderSkillContent;this.createUserMessage=createUserMessage;this.health=health;this.orchestrationHealth=orchestrationHealth;
     this.mode=mode;this.defaultPreference=defaultPreference;this.policy=policy;this.read=read;this.sessions=new Map();
   }
@@ -39,13 +39,13 @@ export class CtfMode {
   async select(agent,input){
     const s=this.state(agent),revision=s.revision;
     if(input?.expected_revision!==undefined&&input.expected_revision!==revision)throw Error('CTF state changed; refresh and retry');
-    if(!input||!['solo','orchestrated'].includes(input.mode)||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>2000)
-      throw Error('Select solo or orchestrated and give a task-specific reason');
+    if(!input||!['solo','orchestrated','supervised'].includes(input.mode)||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>2000)
+      throw Error('Select solo, orchestrated or supervised and give a task-specific reason');
     if(this.mode!=='auto'&&input.mode!==this.mode)throw Error('This profile pins '+this.mode+'; use an auto preset or change the explicit profile preference');
     const plan=skillPlan(input.skill_plan);
     await this.checkHooks(agent);
     const orchestration=await this.orchestrationHealth(agent);
-    if(input.mode==='orchestrated'&&orchestration?.ok!==true)throw Error('Orchestration runtime unavailable; no dispatch was started');
+    if(['orchestrated','supervised'].includes(input.mode)&&orchestration?.ok!==true)throw Error('Orchestration runtime unavailable; no dispatch was started');
     if(input.mode==='solo'&&orchestration?.current_run)throw Error('Disable/drain the existing orchestration run before selecting solo; CTF mode never cancels work implicitly');
     if(s.revision!==revision)throw Error('CTF state changed; refresh and retry');
     input.signal?.throwIfAborted();
@@ -54,7 +54,7 @@ export class CtfMode {
   }
   setPreference(agent,preference,expectedRevision){
     const s=this.state(agent);
-    if(!['auto','solo','orchestrated'].includes(preference))throw Error('Invalid CTF preference');
+    if(!['auto','solo','orchestrated','supervised'].includes(preference))throw Error('Invalid CTF preference');
     if(s.revision!==expectedRevision)throw Error('CTF state changed; refresh and retry');
     if(this.mode!=='auto'&&preference!==this.mode)throw Error('This profile pins '+this.mode);
     s.preference=preference;s.revision++;s.verified=null;s.prepared=null;
@@ -69,7 +69,8 @@ export class CtfMode {
         throw Error('CTF preset needs the native scoped skill loader and route tool');
       const required=[{name:'ctf-mode',reason:'CTF routing and evidence boundaries',references:[]},
                       {name:'analysis-session',reason:'Hook/state interface and evidence continuity',references:[]}];
-      if(s.mode==='orchestrated')required.push({name:'analysis-orchestration',reason:'Selected coordinator role',references:[]});
+      if(['orchestrated','supervised'].includes(s.mode))required.push({name:'analysis-orchestration',reason:'Selected coordinator role',references:[]});
+      if(s.mode==='supervised')required.push({name:'ctf-supervisor',reason:'Supervisor role and host-enforced skill loading',references:[]});
       for(const item of s.plan?.required??[]){
         const prior=required.find(p=>p.name===item.name);
         if(prior)prior.references=[...new Set([...prior.references,...item.references])];else required.push(item);
@@ -135,6 +136,27 @@ export class CtfMode {
     p.state='delivered';s.verified=s.revision;
     return {...decision,messages};
   }
+  async supervisionGate(exec){
+    if(exec.name!=='dsh_orchestration')return null;
+    let args=exec.arguments??{};
+    if(typeof args==='string'){try{args=JSON.parse(args);}catch{return {kind:'deny',reason:'Malformed orchestration arguments'};}}
+    if(!args||typeof args!=='object')return {kind:'deny',reason:'Malformed orchestration arguments'};
+    const options=args.options&&typeof args.options==='object'?args.options:{};
+    if(args.action==='enable'){
+      if(options.max_parallel!==1)return {kind:'deny',reason:'Supervised mode requires dsh_orchestration enable with options.max_parallel=1'};
+      return null;
+    }
+    if(args.action==='add'){
+      if(options.role==='observer')return {kind:'deny',reason:'Supervised mode permits one primary Solver, not an observer'};
+      const required=Array.isArray(options.skill_plan?.required)?options.skill_plan.required.filter(v=>v&&typeof v.name==='string'&&v.name):[];
+      if(!required.length)return {kind:'deny',reason:'Supervised mode requires a non-empty skill_plan.required for the primary Solver'};
+      let health;
+      try{health=await this.orchestrationHealth(exec.agent);}catch(error){return {kind:'deny',reason:'Orchestration health unavailable: '+String(error.message).slice(0,200)};}
+      if(health?.current_run?.unsettled)return {kind:'deny',reason:'A primary Solver is still running; steer or follow up it instead of adding another'};
+      return null;
+    }
+    return null;
+  }
   async preTool(exec){
     if(!isMain(exec.agent))return null;
     if(exec.name==='dsh_ctf'||exec.name==='skill')return null;
@@ -143,7 +165,11 @@ export class CtfMode {
     const s=this.state(exec.agent);
     if(!s.mode)return {kind:'deny',reason:'CTF route selection required: call dsh_ctf select with a mode, reason and skill_plan'};
     if(s.verified!==s.revision||s.prepared?.state!=='delivered')return {kind:'deny',reason:'Current CTF skill selection must be host-delivered before execution; wait for the next model step'};
-    if(s.mode==='orchestrated'&&!coordination.has(exec.name))return {kind:'deny',reason:'CTF coordinator delegates execution through dsh_orchestration; it does not run execution tools directly'};
+    if(['orchestrated','supervised'].includes(s.mode)&&!coordination.has(exec.name))return {kind:'deny',reason:'CTF coordinator delegates execution through dsh_orchestration; it does not run execution tools directly'};
+    if(s.mode==='supervised'){
+      const denied=await this.supervisionGate(exec);
+      if(denied)return denied;
+    }
     if(s.mode==='solo'&&(dispatch.test(exec.name)||exec.name==='dsh_orchestration'&&['enable','resume','dispatch','followup'].includes(exec.arguments?.action)))
       return {kind:'deny',reason:'Select orchestrated mode before dispatching children'};
     return null;

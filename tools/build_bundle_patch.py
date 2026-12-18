@@ -40,23 +40,23 @@ def host_rows() -> str:
       name: '{PACKAGE}/analysis-memory'
       config:
         enabled: true
-        stateRoot: !!js dshHomePath('analysis-state')
+        stateRoot: !!js dshHomePath('analysis-state-exp')
     - id: analysis-control
       name: '{PACKAGE}/analysis-control'
       config:
         enabled: true
-        stateRoot: !!js dshHomePath('analysis-state')
-        vaultRoot: !!js dshHomePath('control-vault')
+        stateRoot: !!js dshHomePath('analysis-state-exp')
+        vaultRoot: !!js dshHomePath('control-vault-exp')
     - id: analysis-orchestration
       name: '{PACKAGE}/analysis-orchestration'
       config:
         enabled: true
-        stateRoot: !!js dshHomePath('analysis-state')
-        maxParallel: 3
+        stateRoot: !!js dshHomePath('analysis-state-exp')
+        maxParallel: 1
     - id: dsh-ctf-ui
       name: '{PACKAGE}'
       config:
-        stateRoot: !!js dshHomePath('analysis-state')
+        stateRoot: !!js dshHomePath('analysis-state-exp')
     - id: ctf-mode-package-skills
       name: '{PACKAGE}/package-skills'
 """
@@ -75,8 +75,8 @@ def ctf_preset(standard: str) -> str:
     body = body.replace(
         marker,
         marker
-        + "        name: 'CTF 模式'\n"
-        + "        description: '自动判断、优先单兵或优先编排；按任务加载完整解题知识，显示运行状态。'\n",
+        + "        name: 'CTF 实验模式（监管）'\n"
+        + "        description: '固定监管编排：主会话作为监管指挥，单个主 Solver 执行；host 强制加载技能卡。'\n",
         1,
     )
     body = body.rstrip()
@@ -85,7 +85,7 @@ def ctf_preset(standard: str) -> str:
         f"\n            name: '{PACKAGE}/ctf-mode'"
         "\n            config:"
         "\n              enabled: true"
-        "\n              mode: auto"
+        "\n              mode: supervised"
         "\n              presetId: ctf\n"
     )
     return body

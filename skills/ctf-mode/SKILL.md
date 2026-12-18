@@ -1,37 +1,50 @@
 ---
 name: ctf-mode
-description: 已启用 CTF 预设时的主会话入口：识别任务、选择单兵或专职编排、声明相关专业 skill，保留证据与实际接受边界。宿主负责强制交付；本技能不新增工具或替代原始题面。
+description: 已启用 CTF 实验预设时的主会话入口：固定监管编排，主会话作为监管指挥，唯一主 Solver 执行；声明 skill_plan 并强制加载技能/方法卡。
 ---
 
-# CTF 模式
+# CTF 实验模式（监管）
 
-本入口要求已启用预设且 dsh_ctf 可见。普通会话若只手动读到此文件，不得声称强制加载/钩子准入已激活；可继续按专业 skill 分析，或按 docs/CTF-MODE.md 明确配置预设。
+本入口要求已启用实验预设且 `dsh_ctf` 可见。实验 profile 固定为 **supervised**：主会话是监管指挥，不直接执行目标利用；具体解题交给唯一一个持续型 Solver。普通会话手动读到本文件不能声称准入已激活。
 
-此正文由 CTF 预设宿主在模型调用前完整交付；无需重复调用 skill。收到题目后先核对完整题面、附件/实例、用户目标及现有约束，再主动使用 dsh_ctf select 选择模式与相关技能。不要等用户提醒加载。
+## 启动与角色
 
-## 主动选择
+收到题目后先核对完整题面、附件/实例、用户目标和现有约束，再调用 `dsh_ctf select mode=supervised`，给出任务相关理由和 skill_plan。宿主会加载本入口、supervisor 指令、analysis-session 和 analysis-orchestration。
 
-- 单题、耦合度高或下一步清楚，通常选择 `solo`：主会话直接使用已有工具分析和验证。
-- 题库、多目标、可独立验证的工作包，或单题中确有值得分工的复杂部分，可选择 `orchestrated`：主会话负责计划、交接和复核，由持续型 Solver 执行。
-- 单题不必然单兵，题库也可串行。说明当前选择的理由，考虑依赖、共享状态和交接成本；不按题数、关键词或固定尝试次数机械判断。
-- 尊重用户明确偏好。运行上下文中的 preference 为 auto/solo/orchestrated，分别表达自动判断/优先单兵/优先编排，优先项可按任务证据合理调整；它不等于实际 mode。locked_mode 非空才是显式启动锁定。用户可通过 CTF 会话控件调整偏好或空闲时切换实际模式，核对当前状态后继续，不依据旧摘要声称仍在先前模式。
+主会话职责：
 
-例：`dsh_ctf {action:"select",mode:"solo",reason:"本题先识别附件并验证单一路径",skill_plan:{required:[{name:"ctf-misc",reason:"附件格式和隐写线索"}]}}`。
+- 识别目标特征、确定任务领域和需要的方法/技能卡；
+- 在派发前 `dsh_orchestration enable`，设置 `max_parallel: 1`；
+- 只添加**一个**主 Solver，并在其 `skill_plan` 中声明任务技能与必须加载的方法 `references`；
+- 检查 Solver 的 `skill_delivery`、进度和结果；用 steer/followup/review 纠偏或复核；
+- 不直接运行目标利用、目标交互、写入目标文件或提交 flag。
 
-纯计划、说明或非技术任务可显式声明 `required:[],none_reason:"为何此时不需要专业方法"`。这不移除本入口与 analysis-session 的基础材料。真正解题应按证据选至少一个相关专业 skill：Web→ctf-web；密码结构→ctf-crypto；原语/利用→pwn-exploit；未知二进制→re-triage；静态/动态按问题选 ghidra-static/re-dynamic；流量→traffic-analysis；杂项/附件→ctf-misc；跨主机链路→ctf-attack-chain。
+主会话不能使用 `bash`、`write`、target 工具或额外 Solver；这些由主 Solver 执行。主 Solver 是唯一执行者，同一时间只能有一个 primary Solver。
 
-所选正文及 skill 自带必读参考由宿主在下一模型步完整交付并记录摘要；材料过大或缺失时停止准入并说明原因。其他专题仍按需读取，不全量预载知识库，不把工具调用次数当理解或正确应用的证明。
+## 强制的 skill/方法加载
 
-## 两种工作方式
+监管不能只口头要求“注意加载”：
 
-单兵可直接执行已经授权的实验；简单查询无需建立完整任务。多阶段任务按 analysis-session 记录目标代次、证据和未决前提。
+- 主 Solver 的 `add` 必须带非空 `skill_plan.required`；缺计划会被 host 拒绝。
+- `skill_plan` 中方法的 `references` 会由宿主完整加载到 Solver，并记录 `skill_delivery`。
+- 监管要检查 `skill_delivery`；缺失时 followup/重新安排，不进入解题。
+- 如果有 `method_lookup`（Phase 2），先用当前目标特征调用它，再把返回的 `skill`/`references` 放入 Solver 的 `skill_plan`。
+- 不把题名、WP 来源、flag 或具体偏移作为方法卡内容；案例/WP 仅维护审计可见。
 
-选择编排后，宿主会再加载 analysis-orchestration。按该技能 init/bind → 打开记忆 → enable → 声明工作包的 skill_plan/execution_plan → dispatch → 监督/复核；选择模式本身不初始化任务或启动 Solver。主会话不要用 shell、其他派单入口绕过专职角色。Observer 保持零工具，Solver 仍由编排层独立交付其所需材料。
+失败判据：没有主 Solver 或没有可用 skill 计划时不得开始；两个主 Solver、监管直接执行、未加载计划就派发都是 host 违规。
 
-切换模式使用 dsh_ctf select。编排转单兵前先通过原编排接口停止并确认收尾、disable；模式工具不会暗中取消任务或关闭实例。重载插件后重新选择，不能凭旧的 loaded 标记假定当前材料仍可见。
+## 工作方式
 
-## 证据和钩子
+实验版本不再提供 solo/orchestrated 切換；正式 profile 的 3080 模式作为对照。监管应在方法检索/目标分诊后决定是否继续，不能把“模式已选”当作已理解题目。
 
-宿主核对本会话实际成功的启动/最近钩子回执；配置文件存在不等于钩子执行成功。故障时检查 analysis_session health，修复配置或状态后维护重载；不假装已持久化。
+1. 建立/确认任务（analysis-session），记录目标代次与约束。
+2. 选择任务相关专业 skill；方法卡按上述方式传入 Solver。
+3. 启动唯一个 Solver，保持监管；必要时 steer，必要时 followup 同一 Solver。
+4. 主 Solver 完成后由监管复核；不把本地链完成当目标接受。
+5. 只有主 Solver 结束并完成复核后，才可开启下一轮；确需第二个 Solver 时先收尾旧 Solver。
 
-完整保留原题面与附件引用。候选、局部模型、自洽对拍、干预实验和原目标接受分别说明；未知可保留为未知。flag 形状不证明正确，提交成功以实际反馈为准。方法、重试和合理实验由模型根据证据选择，没有额外的固定时间盒、网络尝试额度或自动扩权。
+## 证据与结束
+
+完整保留原题面、附件、工具回执和失败边界。候选、局部模型、自洽对拍、干预实验和实际目标接受分别说明；未知可保留为未知。flag 形状不证明正确，提交成功以实际反馈为准。
+
+监管控制工作流，但知识可由工具/技能提供；方法检索、技能卡和 Solver 结果都要按实际证据判断。调用数与加载回执不等于理解。需要结束整个阶段时，按 orchestration 的 review/resolve/finish 收尾，不把 `finish` 当作目标完成。

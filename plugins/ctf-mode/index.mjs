@@ -18,8 +18,8 @@ export async function apply(ctx,config={}){
   ctx.on('agent/disposed',({agent})=>mode.forget(agent));
   ctx.effect(()=>()=>mode.close(),'ctf-mode: release session-local routes');
   const string={type:'string'},strings={type:'array',items:string};
-  const tool={name:'dsh_ctf',description:'CTF preset status and explicit route selection. select mode=solo|orchestrated, task-specific reason, skill_plan={required:[{name,reason,references?:[]}]} or {required:[],none_reason}. Host loads complete selected bodies before the next model step. Does not start workers, change permissions or cancel existing work.',
-    parameters:{type:'object',properties:{action:{enum:['status','select']},mode:{enum:['solo','orchestrated']},reason:string,
+  const tool={name:'dsh_ctf',description:'CTF preset status and explicit route selection. select mode=solo|orchestrated|supervised, task-specific reason, skill_plan={required:[{name,reason,references?:[]}]} or {required:[],none_reason}. In supervised mode the main session is the supervisor and must delegate to one primary Solver; the host requires a non-empty Solver skill_plan and rejects execution by the supervisor. Host loads complete selected bodies before the next model step. Does not start workers, change permissions or cancel existing work.',
+    parameters:{type:'object',properties:{action:{enum:['status','select']},mode:{enum:['solo','orchestrated','supervised']},reason:string,
       skill_plan:{type:'object',properties:{required:{type:'array',maxItems:8,items:{type:'object',properties:{name:string,reason:string,references:strings},required:['name','reason'],additionalProperties:false}},none_reason:string},required:['required'],additionalProperties:false}},required:['action'],additionalProperties:false},
     output:{schema:{type:'string'},render(_args,value){return [{type:'text',text:value}];}},
     async execute(args,exec){

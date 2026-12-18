@@ -1,6 +1,6 @@
 /** Compact session controls. All writes claim the native idle-maintenance phase. */
 import {isMain} from '../ctf-mode/core.mjs';
-const preferences=['auto','solo','orchestrated'];
+const preferences=['auto','solo','orchestrated','supervised'];
 function record(value,keys){
   if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!keys.includes(k)))throw Error('Invalid CTF control request');
   return value;

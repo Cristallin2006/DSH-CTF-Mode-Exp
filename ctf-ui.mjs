@@ -6,7 +6,7 @@ import {dshImport} from './plugins/native-deps.mjs';
 import {CtfUiController} from './plugins/ctf-ui/controller.mjs';
 const {TypertRemoteService,Remote,RemoteError}=await dshImport('@deepseek-ai/dsh-typert-protocol');
 const initializers=[];
-const preferences=['auto','solo','orchestrated'];
+const preferences=['auto','solo','orchestrated','supervised'];
 let configuredSettings=null;
 function fileSettings(file){
   const read=()=>{

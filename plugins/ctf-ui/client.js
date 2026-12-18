@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({id:'dsh-ctf-ui',factory:require=>{
   const React=require('react'),h=React.createElement;
-  const labels={auto:'自动判断',solo:'优先单兵',orchestrated:'优先编排'};
-  const routes={solo:'单兵解题',orchestrated:'编排协作',selection_required:'待判断',not_live:'待恢复'};
+  const labels={auto:'自动判断',solo:'优先单兵',orchestrated:'优先编排',supervised:'实验监管'};
+  const routes={solo:'单兵解题',orchestrated:'编排协作',supervised:'监管编排',selection_required:'待判断',not_live:'待恢复'};
   // A native dialog enters the browser top layer: header overflow and sibling
   // stacking contexts cannot clip it or intercept clicks on its controls.
   const style=`.ctf-controls{font-size:12px;flex:none}.ctf-panel{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid var(--dsw-alias-border-l3,#555);border-radius:10px;background:var(--dsw-alias-bg-layer-1,#242426);color:var(--dsw-alias-label-primary,#eee);font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;box-shadow:0 8px 24px #0004}.ctf-panel::backdrop{background:#0006}.ctf-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.ctf-panel-heading h2{margin:0;font-size:16px;font-weight:600}.ctf-panel p,.ctf-settings p{line-height:1.6;margin:8px 0;opacity:.8}.ctf-controls button,.ctf-settings button,.ctf-settings select{font:inherit;color:inherit;background:transparent;border:1px solid var(--dsw-alias-border-l3,#666);border-radius:6px;padding:7px 10px;cursor:pointer}.ctf-controls .ctf-trigger{white-space:nowrap;padding:5px 9px}.ctf-controls button:disabled,.ctf-settings button:disabled{opacity:.4;cursor:default}.ctf-controls :focus-visible,.ctf-settings :focus-visible{outline:2px solid var(--dsw-alias-brand-primary-new-colorprimary-new-color,#8aafff);outline-offset:3px}.ctf-choices{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.ctf-choices label{display:flex;gap:4px;align-items:center;min-height:32px}.ctf-panel fieldset{border:0;padding:0;margin:0;min-width:0}.ctf-panel hr{border:0;border-top:1px solid var(--dsw-alias-border-l3,#555);margin:12px 0}.ctf-error{color:var(--text-danger,#ffb1b1);overflow-wrap:anywhere}.ctf-settings{max-width:640px}.ctf-settings h2{font-size:18px;font-weight:600;margin-bottom:12px}.ctf-settings select{display:block;margin:12px 0;background:var(--dsw-alias-bg-layer-1,#242426)}.ctf-settings option{background:var(--dsw-alias-bg-layer-1,#242426)}.ctf-receipts{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}`;
@@ -39,14 +39,16 @@ window.__ModuleLoader__.load({id:'dsh-ctf-ui',factory:require=>{
     }
     if(preset!=='ctf')return null;
     const disabled=busy||!state?.live||!state.idle;
+    const locked=!!state?.locked_mode;
     return h('div',{className:'ctf-controls'},
       h('button',{className:'ctf-trigger',type:'button',ref:trigger,'aria-haspopup':'dialog','aria-expanded':open,'aria-controls':panelId,title:'CTF 执行偏好、实际模式与就绪状态',onClick:()=>setOpen(true)},'CTF · '+(routes[state?.mode]??'读取中')),
       h('dialog',{id:panelId,className:'ctf-panel',ref:panel,'aria-labelledby':panelId+'-title',onCancel:e=>{e.preventDefault();close();}},
         h('div',{className:'ctf-panel-heading'},h('h2',{id:panelId+'-title'},'CTF 会话'),h('button',{type:'button',onClick:close,'aria-label':'关闭 CTF 控制'},'关闭')),
         h('p',null,'实际模式：'+(routes[state?.mode]??'读取中')),
         h('div',{className:'ctf-choices'},
-          h('button',{type:'button',disabled:disabled||state?.mode==='solo'||state?.locked_mode==='orchestrated',onClick:()=>change('route','solo')},'切换单兵'),
-          h('button',{type:'button',disabled:disabled||state?.mode==='orchestrated'||state?.locked_mode==='solo',onClick:()=>change('route','orchestrated')},'切换编排')),
+          h('button',{type:'button',disabled:disabled||locked||state?.mode==='solo',onClick:()=>change('route','solo')},'切换单兵'),
+          h('button',{type:'button',disabled:disabled||locked||state?.mode==='orchestrated',onClick:()=>change('route','orchestrated')},'切换编排'),
+          h('button',{type:'button',disabled:disabled||locked||state?.mode==='supervised',onClick:()=>change('route','supervised')},'切换监管')),
         h('p',null,'切换不会自动派发或终止任务。已有编排须先收尾并停用，才能切回单兵。'),
         h('hr'),
         h('fieldset',{disabled,style:{border:0,padding:0,margin:0}},h('legend',null,'本会话偏好'),
