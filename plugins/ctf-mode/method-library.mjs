@@ -96,6 +96,6 @@ export function searchMethods({observations = '', tags = [], skills = [], limit 
     tagHints: tags,
     skillHints: skills,
     matches: matches.slice(0, requested),
-    note: 'Pass the selected skill and reference (relative to that skill) in the Solver skill_plan. This tool only searches method cards; it does not return WP text, start workers, or grant permissions.',
+    note: 'Pass the selected skill and reference (relative to that skill) in the Solver skill_plan. This tool only searches method cards and does not read the private WP case ledger; it does not start workers or grant permissions.',
   };
 }
