@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({id:'@cristallin2006/dsh-ctf-mode',factory:require=
       catch(e){if(n===generation.current)setError(e.message);}
     },[sessionId,remote]);
     React.useEffect(()=>{
-      mutating.current=false;setBusy(false);setState(null);setError('');setOpen(false);if(preset!=='ctf')return;
+      mutating.current=false;setBusy(false);setState(null);setError('');setOpen(false);if(preset!=='ctf-exp')return;
       load();const timer=setInterval(()=>{if(document.visibilityState==='visible')load();},10000);
       return ()=>{clearInterval(timer);generation.current++;};
     },[preset,load]);
@@ -37,7 +37,7 @@ window.__ModuleLoader__.load({id:'@cristallin2006/dsh-ctf-mode',factory:require=
       catch(e){if(ticket===generation.current){setError(e.message);failed=true;}}
       finally{if(ticket===generation.current){mutating.current=false;setBusy(false);if(failed)load();}}
     }
-    if(preset!=='ctf')return null;
+    if(preset!=='ctf-exp')return null;
     const disabled=busy||!state?.live||!state.idle;
     const locked=!!state?.locked_mode;
     return h('div',{className:'ctf-controls'},

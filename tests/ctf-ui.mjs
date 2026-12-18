@@ -5,11 +5,12 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 let defaults={defaultPreference:'auto'},run=null,hook=true,maintenance=0;
 const agents=new Map(),mode=new CtfMode({}, {defaultPreference:()=>defaults.defaultPreference,
+  presetId:'ctf-exp',
   health:async a=>({ok:hook,hook_session:{session_id:a.id,ready:hook}}),orchestrationHealth:async()=>({ok:true,current_run:run})});
 const settings={get:()=>defaults,update:async patch=>{defaults={...defaults,...patch};}};
 const ui=new CtfUiController({settings,getAgent:id=>agents.get(id),presetOf:a=>a.preset});
-ui.register(mode,'ctf');
-function agent(id,preset='ctf'){
+ui.register(mode,'ctf-exp');
+function agent(id,preset='ctf-exp'){
   const a={id,preset,status:'idle',session:{header:{id,cwd:'/fixture'}},async runMaintenance(fn){assert.equal(maintenance,0);maintenance++;try{return await fn(new AbortController().signal);}finally{maintenance--;}}};
   agents.set(id,a);return a;
 }
@@ -19,6 +20,7 @@ await assert.rejects(ui.status({session_id:ordinary.id}),/does not run/);
 await assert.rejects(ui.status({session_id:child.id}),/main session/);
 assert.equal((await ui.status({session_id:fork.id})).live,true,'A human fork is a main session and keeps its own CTF controls');
 for(const request of [{session_id:'a',extra:1},{session_id:'../a'},null])await assert.rejects(ui.status(request),/Invalid/);
+assert.equal(mode.status(a).preset,'ctf-exp');
 let s=await ui.status({session_id:'a'});assert.equal(s.preference,'auto');assert.equal(s.mode,'selection_required');assert(s.hook_ready);assert(!s.verified);
 const change=(action,value,expected_revision=mode.status(a).revision)=>ui.change({session_id:'a',action,value,expected_revision});
 s=await change('preference','orchestrated');assert.equal(s.preference,'orchestrated');assert.equal(s.mode,'selection_required');assert.equal(mode.status(b).preference,'auto');

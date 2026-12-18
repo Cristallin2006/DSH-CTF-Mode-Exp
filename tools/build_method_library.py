@@ -167,6 +167,17 @@ def rel_skill(path: Path) -> tuple[str, str]:
     ref = rel.split('/', 1)[1] if '/' in rel else rel
     return skill, ref
 
+def injectable_reference(reference: str) -> bool:
+    """Mirror analysis-orchestration referencePath() for skill_plan injection."""
+    return bool(
+        isinstance(reference, str)
+        and len(reference) <= 500
+        and reference.startswith('references/')
+        and reference.endswith('.md')
+        and '\\' not in reference
+        and all(part not in ('', '.', '..') for part in reference.split('/'))
+    )
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     all_md = sorted(p for p in SKILLS.rglob('*.md') if p.is_file())
@@ -186,6 +197,7 @@ def main():
             'id': method_id,
             'skill': skill,
             'reference': ref,
+            'injectable': injectable_reference(ref),
             'path': f'skills/{rel}',
             'title': title_of(text, path),
             'tags': (tags_of(path, title_of(text, path)) + [value for value in ALIASES.get(method_id, []) if value not in tags_of(path, title_of(text, path))])[:24],
@@ -285,6 +297,8 @@ def main():
         'original17PwnCardsPresent': all((SKILLS / 'pwn-exploit/references' / f).exists() for f in [
             'tls-callback-psk.md','big-endian-uclibc.md','blind-oracle.md','gc-managed-runtime.md','js-engine-bytecode.md','protocol-data-only.md','decoy-triage.md','jit-sandbox.md','kvm-ioctl.md','kernel-no-attachment.md','heap-nibble.md','blind-forgery.md','qemu-device.md','threaded-queue.md','two-stage-service.md','leak-finding.md','browser-pwn.md']),
         'allMethodFilesClassified': classified == all_count and not dangling_methods and not dup_ids,
+        'injectableMethodEntries': sum(1 for method in methods if method['injectable']),
+        'nonInjectableMethodEntries': sum(1 for method in methods if not method['injectable']),
     }
     payload = {
         'version': 1,
@@ -320,6 +334,7 @@ def main():
         f'- Non-PWN WP writeups: {len(non_pwn_cases)}, all mapped: {non_pwn_case_ok}',
         f'- No-substantive-WP cases (unsolved/trivial; mapped to generic base methods): {", ".join(sorted(NO_METHOD_SOURCE))}',
         f'- PWN method-card references: {len(pwn_cards)} (17 original cards preserved: {checks["original17PwnCardsPresent"]}; new 3 cards present: {not missing_new})',
+        f'- Injects with skill_plan references/*.md: {checks["injectableMethodEntries"]}; non-injectable root files (retained in catalog for discovery): {checks["nonInjectableMethodEntries"]}',
         f'- Duplicate method IDs: {dup_ids}; dangling method paths: {len(dangling_methods)}',
         '',
         '## Method/case boundary',

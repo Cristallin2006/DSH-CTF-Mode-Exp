@@ -1,6 +1,6 @@
 # ctf-mod-exp：独立 profile + 监管/单主 Solver 设计（V2）
 
-状态：**Phase 1 + Phase 2 全类别方法检索已实施并验证**；Phase 3 UI/评测未开始。正式 profile 未修改。  
+状态：**Phase 1 + Phase 2 全类别方法检索已实施并验证；P0/P1 隔离与门禁修复已完成**；Phase 3 UI/评测未开始。正式 profile 未修改。  
 V2 变更：放弃“同 profile 第二 preset”的方案，改为**独立 profile + 实验性 CTF 插件**；用 `dsh2` 启动 3081。  
 前置：
 - `../2026-12-18-wp-distillation/DESIGN.md`（方法层/案例层与 `method_lookup`）
@@ -8,7 +8,7 @@ V2 变更：放弃“同 profile 第二 preset”的方案，改为**独立 prof
 
 ## 实施结果（Phase 1）
 
-- 独立实验仓库：`/root/src/DSH-CTF-Mode-Exp`（GitHub `https://github.com/Cristallin2006/DSH-CTF-Mode-Exp`，分支 `main`，当前 tag `v0.8.0-exp.3`）；由原 `exp/ctf-mod-exp` 历史迁入，源仓库 `DSH-CTF-Mode` 的正式 main/release 未改。
+- 独立实验仓库：`/root/src/DSH-CTF-Mode-Exp`（GitHub `https://github.com/Cristallin2006/DSH-CTF-Mode-Exp`，分支 `main`，当前 tag `v0.8.0-exp.4`）；由原 `exp/ctf-mod-exp` 历史迁入，源仓库 `DSH-CTF-Mode` 的正式 main/release 未改。
 - 新 profile：`ctf-mod-exp`（由 web 模板创建，独立 `package.json`/`node_modules`/state）。
 - 实验插件包版本：`@cristallin2006/dsh-ctf-mode@0.8.0-exp.1`，通过 link 指向 worktree；正式 web profile 仍使用预装正式版本。
 - 启动 wrapper：`/usr/local/bin/dsh2`；`dsh2 web` → `dsh --profile ctf-mod-exp --port 3081`。测试时 3081 已成功启动并返回 Web 页面；测试实例已停止，3080 正式实例未受影响。
@@ -192,3 +192,12 @@ Host 能强制“有技能计划、有方法引用、有 delivery、单主 Solve
 2. 实验插件形态：建议**同仓库实验分支/标签**；还是必须新建独立包名？建议分支，避免复制全套 skills/host rows。
 3. Phase 1 是否先不接 `method_lookup`（建议）以及是否不开放 observer。
 4. 实验 profile 的实验分支是否基于当前的 17 卡 baseline（`release/pwn-skill-snapshot-2026-12-18`）或 main v0.8.0；建议当前 baseline，便于和正式 3080 对照。
+
+## P0/P1 修复记录（2026-12-18）
+
+- `analysis-hooks-sandbox` 支持 `config.stateRoot`，`cordis.patch.yml` 与 `tools/build_bundle_patch.py` 的 `hooks-claude-code` 指向 `analysis-state-exp`；实验主机启动后 Hook 只写实验状态库，3081 的 memory/orchestration host 文件与基础表已在 `analysis-state-exp` 生成，3080 的 `analysis-state` 不再接收新实验进程写入。
+- `method-index.json` 为每条方法增加 `injectable`（仅 `references/*.md` 为 true）；`recordMethodLookup` 只记录可注入引用，并在每次查询时覆盖旧结果；`skillPlanGate` 拒绝根目录/非规范引用。65 个根目录条目保留在目录供发现，但不可注入。
+- 主 Solver 门增加 pending/returned/needs_more_evidence 计数；单主门不再只依赖 `unsettled`。`set_skills` 与带 `skill_plan` 的 `followup` 复用同一方法卡计划门，空计划不能绕过。
+- 实验 preset id 改为 `ctf-exp`（`cordis.patch.yml`/bundle builder/`ctf-mode` config/status），两个浏览器客户端改为只匹配 `ctf-exp`；3080 的 `ctf` profile 不会静默恢复实验会话。
+- `method_lookup` 分词器保留复合词并拆分 `/_-` 子词（如 `SSRF/Redis`、`UAF/tcache`）。
+- 独立仓库需在其 checkout 执行 `pnpm install`，否则 `analysis-hooks-sandbox` 的直接依赖无法从仓库目录解析；已添加 `.npmrc` 和 docs 说明。

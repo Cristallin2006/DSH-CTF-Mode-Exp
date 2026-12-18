@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {searchMethods} from '../plugins/ctf-mode/method-library.mjs';
+import {searchMethods,tokenize} from '../plugins/ctf-mode/method-library.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const index = JSON.parse(readFileSync(root + 'method-library/method-index.json', 'utf8'));
@@ -16,7 +16,10 @@ check(index.caseLibraries.length === 8, 'case library count');
 check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 262, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
+check(index.methods.filter(method => method.injectable === true).length === 171, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
 checks.push('262 skill markdown files classified (236 methods, 18 skill entries, 8 case libraries)');
+checks.push('171 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -99,5 +102,10 @@ const restricted = searchMethods({observations: 'browser jit heap tls', skills: 
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');
 check(!restricted.matches.some(match => match.id.includes('/advanced-exploits')), 'case libraries excluded from restricted search');
 checks.push('known retrieval queries rank intended method cards first; skill filter and case exclusion verified');
+const slashTokens = tokenize('SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP');
+for (const term of ['ssrf', 'redis', 'dom', 'jit', 'uaf', 'tcache', 'ioctl', 'irp']) check(slashTokens.includes(term), 'compound token split: ' + term);
+const slashResult = searchMethods({observations: 'SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP', limit: 8});
+check(slashResult.matches.some(match => match.id === 'ctf-web/references/php-ssrf-session-pop'), 'compound query finds SSRF method');
+checks.push('slash/hyphen/underscore compound tokens preserve the full token and emit split terms');
 
 console.log(JSON.stringify({ok: true, checks, externalModelCalls: 0, externalTargetRequests: 0}));

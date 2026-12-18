@@ -1,3 +1,5 @@
+> **Experimental standalone version:** this repository is the isolated `ctf-mod-exp` experiment (supervised profile, `ctf-exp` preset, `method_lookup`). See [docs/CTF-MOD-EXP.md](docs/CTF-MOD-EXP.md). The official profile remains [DSH-CTF-Mode](https://github.com/Cristallin2006/DSH-CTF-Mode).
+
 # DSH-CTF-Skill
 
 **简体中文** | [English](README.en.md) | [日本語](README.ja.md)

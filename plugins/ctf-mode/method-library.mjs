@@ -39,6 +39,9 @@ export function tokenize(value) {
       for (let i = 0; i < token.length - 1; i++) add(token.slice(i, i + 2));
     } else {
       add(token);
+      for (const part of token.split(/[\/_-]+/)) {
+        if (part.length >= 2) add(part);
+      }
     }
   }
   return out;
@@ -87,6 +90,7 @@ export function searchMethods({observations = '', tags = [], skills = [], limit 
       summary: entry.summary,
       headings: entry._headings,
       why_matched: [...new Set(why)].slice(0, 10),
+      injectable: entry.injectable !== false,
       score: Math.round(score * 10) / 10,
     });
   }
@@ -96,6 +100,6 @@ export function searchMethods({observations = '', tags = [], skills = [], limit 
     tagHints: tags,
     skillHints: skills,
     matches: matches.slice(0, requested),
-    note: 'Pass the selected skill and reference (relative to that skill) in the Solver skill_plan. This tool only searches method cards and does not read the private WP case ledger; it does not start workers or grant permissions.',
+    note: 'Pass only injectable references (references/*.md) in the Solver skill_plan. Root-level method files are retained for discovery but cannot be injected; use a base method reference instead. This tool does not read the private WP case ledger, start workers, or grant permissions.',
   };
 }

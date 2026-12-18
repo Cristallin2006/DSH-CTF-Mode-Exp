@@ -11,7 +11,7 @@ export async function apply(ctx,config={}){
     const tool=ctx.tools.get(name,agent);if(!tool)throw Error('CTF runtime prerequisite missing: '+name);
     return JSON.parse(await tool.execute({action:'health'},{agent}));
   };
-  const mode=new CtfMode(ctx,{renderSkillContent,createUserMessage,mode:config.mode??'auto',defaultPreference:()=>ctx.get('ctfUi')?.controller?.defaultPreference?.()??'auto',
+  const mode=new CtfMode(ctx,{renderSkillContent,createUserMessage,mode:config.mode??'auto',presetId:config.presetId??'ctf',defaultPreference:()=>ctx.get('ctfUi')?.controller?.defaultPreference?.()??'auto',
     health:agent=>invoke('analysis_session',agent),orchestrationHealth:agent=>invoke('dsh_orchestration',agent)});
   if(config.presetId)ctx.inject(['ctfUi'],scope=>scope.effect(()=>scope.get('ctfUi').controller.register(mode,config.presetId),'ctf-mode: UI route controller'));
   ctx.on('agent/pre-step',async({agent,signal},next)=>mode.enterStep(agent,await next(),signal));
@@ -30,7 +30,7 @@ export async function apply(ctx,config={}){
       return JSON.stringify(await mode.select(exec.agent,{...args,signal:exec.signal}));
     }};
   ctx.effect(()=>ctx.tools.register(tool),'ctf-mode: explicit mode selection');
-  const lookup={name:'method_lookup',description:'Search the experimental CTF method catalog by current observations and optional tags/skills. Returns ranked method cards with skill and reference paths, why they matched, summaries, and headings. Pass the selected skill/reference to the Solver skill_plan; host loads complete cards. It does not read the private WP case ledger, run target tools, start workers, or grant permissions.',
+  const lookup={name:'method_lookup',description:'Search the experimental CTF method catalog by current observations and optional tags/skills. Returns ranked method cards with skill/reference paths, injectable (true only for references/*.md), why they matched, summaries, and headings. Pass only injectable skill/reference pairs to the Solver skill_plan; root-level method files cannot be injected. It does not read the private WP case ledger, run target tools, start workers, or grant permissions.',
     parameters:{type:'object',properties:{observations:string,tags:strings,skills:strings,limit:{type:'integer',minimum:1,maximum:12}},required:['observations'],additionalProperties:false},
     output:{schema:{type:'string'},render(_args,value){return [{type:'text',text:value}];}},
     async execute(args,exec){

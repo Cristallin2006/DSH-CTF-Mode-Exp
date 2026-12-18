@@ -28,7 +28,7 @@ description: 已启用 CTF 实验预设时的主会话入口：固定监管编�
 - 主 Solver 的 `add` 必须带非空 `skill_plan.required`；缺计划会被 host 拒绝。
 - `skill_plan` 中方法的 `references` 会由宿主完整加载到 Solver，并记录 `skill_delivery`。
 - 监管要检查 `skill_delivery`；缺失时 followup/重新安排，不进入解题。
-- 先用当前目标特征调用 `method_lookup`（可用 `skills` 限定 `pwn-exploit` 等域），再把返回的 `skill`/`reference` 放入 Solver 的 `skill_plan`；无匹配时说明，不要编造方法卡。
+- 先用当前目标特征调用 `method_lookup`（可用 `skills` 限定 `pwn-exploit` 等域），只把 `injectable: true` 的 `skill`/`reference`（`references/*.md`）放入 Solver 的 `skill_plan`；根目录卡不能注入，无匹配或仅有根目录卡时用基础方法卡并说明，不要编造方法卡。
 - 不把题名、WP 来源、flag 或具体偏移作为方法卡内容；案例/WP 仅维护审计可见。
 
 失败判据：没有主 Solver 或没有可用 skill 计划时不得开始；两个主 Solver、监管直接执行、未加载计划就派发都是 host 违规。

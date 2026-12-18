@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const root=new URL('..',import.meta.url);
+const read=name=>readFileSync(new URL(name,root),'utf8');
+const cordis=read('cordis.patch.yml');
+const builder=read('tools/build_bundle_patch.py');
+const hook=read('plugins/analysis-hooks-sandbox/index.mjs');
+const rootClient=read('ctf-ui-client.js');
+const pluginClient=read('plugins/ctf-ui/client.js');
+const checks=[];
+const hookStart=cordis.indexOf("    - id: hooks-claude-code");
+const hookEnd=cordis.indexOf("    - id: analysis-memory",hookStart);
+assert(hookStart>=0&&hookEnd>hookStart,'hooks host row present');
+const hookBlock=cordis.slice(hookStart,hookEnd);
+assert.match(hookBlock,/stateRoot: !!js dshHomePath\('analysis-state-exp'\)/,'hooks stateRoot isolated');
+assert.match(hook,/config\.stateRoot/,'hook plugin consumes stateRoot');
+assert((cordis.match(/stateRoot: !!js dshHomePath\('analysis-state-exp'\)/g)||[]).length>=5,'all analysis host rows use exp state');
+assert.doesNotMatch(cordis,/stateRoot: !!js dshHomePath\('analysis-state'\)/,'no host row uses official state');
+assert.doesNotMatch(cordis,/vaultRoot: !!js dshHomePath\('control-vault'\)/,'control vault isolated');
+assert.doesNotMatch(cordis,/^\s+id: ctf\s*$/m,'official preset id is not reused');
+assert.match(cordis,/^\s+id: ctf-exp\s*$/m,'experimental preset id');
+assert.match(cordis,/presetId: ctf-exp/,'ctf-mode uses ctf-exp preset');
+assert.match(builder,/stateRoot: !!js dshHomePath\('analysis-state-exp'\)/,'bundle builder hook stateRoot');
+assert.match(builder,/id: ctf-exp/,'bundle builder preset id');
+assert.match(builder,/presetId: ctf-exp/,'bundle builder mode preset id');
+for(const [name,source] of [['root client',rootClient],['plugin client',pluginClient]]){
+  assert.match(source,/preset!=='ctf-exp'/,'preset check in '+name);
+  assert.doesNotMatch(source,/preset!=='ctf'/,'no official preset check in '+name);
+}
+checks.push('hooks-claude-code receives analysis-state-exp and the hook plugin consumes config.stateRoot');
+checks.push('all analysis/control/orchestration/UI host rows use separate state roots');
+checks.push('experimental preset id is ctf-exp in cordis.patch.yml and tools/build_bundle_patch.py');
+checks.push('both browser clients gate on ctf-exp');
+console.log(JSON.stringify({ok:true,checks,externalModelCalls:0,externalTargetRequests:0}));

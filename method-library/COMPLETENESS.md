@@ -1,11 +1,12 @@
 # Experimental CTF method library: completeness report
 
-- Generated: 2026-12-18T08:41:29.480838+00:00
+- Generated: 2026-12-18T09:21:55.585116+00:00
 - Skills markdown files: 262 (method entries 236, skill entries 18, case libraries 8, unclassified 0)
 - WP writeups: 41 (PWN 17), all PWN WPs mapped: True
 - Non-PWN WP writeups: 24, all mapped: True
 - No-substantive-WP cases (unsolved/trivial; mapped to generic base methods): Crypto6_crp-11741, Misc6_问卷调查, Web1_BlindReview
 - PWN method-card references: 48 (17 original cards preserved: True; new 3 cards present: True)
+- Injects with skill_plan references/*.md: 171; non-injectable root files (retained in catalog for discovery): 65
 - Duplicate method IDs: 0; dangling method paths: 0
 
 ## Method/case boundary

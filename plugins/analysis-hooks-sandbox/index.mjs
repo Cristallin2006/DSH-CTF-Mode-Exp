@@ -19,7 +19,9 @@ export async function apply(ctx,config){
   const packageRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
   const root=fs.realpathSync(config.dshHome || process.env.DSH_HOME || path.join(os.homedir(),'.dsh'));
   if(!process.env.DSH_HOME){try{process.env.DSH_HOME=root;}catch{}}
-  const state=path.join(root,'analysis-state');
+  // The hooks must follow the same analysis state root as memory/control/orchestration.
+  // A profile can isolate state (for example analysis-state-exp) without changing DSH_HOME.
+  const state=path.resolve(config.stateRoot || path.join(root,'analysis-state'));
   fs.mkdirSync(state,{recursive:true,mode:0o700});
   if(fs.realpathSync(state)!==state)throw new Error('analysis-state must be a real directory inside DSH_HOME');
   const pluginRoot=fs.realpathSync(config.pluginRoot || path.join(packageRoot,'dsh-hooks'));

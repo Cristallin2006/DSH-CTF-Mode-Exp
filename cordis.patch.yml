@@ -6,6 +6,7 @@
       name: '@cristallin2006/dsh-ctf-mode/analysis-hooks-sandbox'
       config:
         dshHome: !!js dshHomePath()
+        stateRoot: !!js dshHomePath('analysis-state-exp')
     - id: analysis-memory
       name: '@cristallin2006/dsh-ctf-mode/analysis-memory'
       config:
@@ -34,7 +35,7 @@
     - id: preset-ctf
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: ctf
+        id: ctf-exp
         name: 'CTF 实验模式（监管）'
         description: '固定监管编排：主会话作为监管指挥，单个主 Solver 执行；host 强制加载技能卡。'
         order: 10
@@ -170,4 +171,4 @@
             config:
               enabled: true
               mode: supervised
-              presetId: ctf
+              presetId: ctf-exp

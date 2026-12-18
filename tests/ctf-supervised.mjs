@@ -24,6 +24,7 @@ const mode = new CtfMode(ctx, {
   read: async (root, relative) => ({content: 'Complete reference ' + relative, sha256: 'fixture', bytes: 80}),
 });
 const call = (name, args = {}) => mode.preTool({agent: a, name, arguments: args});
+const validPlan = {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]};
 await mode.prepare(a, new AbortController().signal);
 const select = () => mode.select(a, {mode: 'supervised', reason: 'Supervisor mode fixture', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture subject', references: ['references/extra.md']}]}});
 await select();
@@ -42,8 +43,22 @@ assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's'
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})).kind, 'deny');
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', role: 'observer', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture'}]}}})).kind, 'deny');
 mode.recordMethodLookup(a, {matches: [{skill: 'ctf-misc', reference: 'references/fixture.md'}]});
+assert.equal(mode.state(a).methodRefs.size, 1);
+assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}})), null);
+mode.recordMethodLookup(a, {matches: [{skill: 'ctf-web', reference: 'sql-injection.md'}]});
+assert.equal(mode.state(a).methodRefs.size, 0, 'root-level lookup results are not injectable and clear stale results');
+assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}})), null, 'root-only lookup falls back to a valid base method');
+mode.recordMethodLookup(a, {matches: [{skill: 'ctf-misc', reference: 'references/fixture.md'}]});
+assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-web', reason: 'Fixture', references: ['sql-injection.md']}]}}})).kind, 'deny', 'root references are rejected');
+assert.equal((await call('dsh_orchestration', {action: 'set_skills', options: {work: 'w', skill_plan: {required: [], none_reason: 'no'}}})).kind, 'deny');
+assert.equal((await call('dsh_orchestration', {action: 'followup', options: {work: 'w', message: 'm', skill_plan: {required: [], none_reason: 'no'}}})).kind, 'deny');
+assert.equal((await call('dsh_orchestration', {action: 'set_skills', options: {work: 'w', skill_plan: validPlan}})), null);
+assert.equal((await call('dsh_orchestration', {action: 'followup', options: {work: 'w', message: 'm', skill_plan: validPlan}})), null);
+assert.equal((await call('dsh_orchestration', {action: 'followup', options: {work: 'w', message: 'm'}})), null);
+run = {task: 'fixture-task', state: 'enabled', unsettled: false, primary_unreviewed: 1};
+assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}})).kind, 'deny');
 run = {task: 'fixture-task', state: 'running', unsettled: true};
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})).kind, 'deny');
 run = null;
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})), null);
-console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'method_lookup required before add', 'observer rejected', 'one unsettled primary solver at a time'], externalModelCalls: 0, externalTargetRequests: 0}));
+console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'method_lookup required before add', 'root references rejected and latest lookup overwrite', 'set_skills/followup cannot bypass plan gate', 'observer rejected', 'one active/pending/returned primary solver at a time'], externalModelCalls: 0, externalTargetRequests: 0}));

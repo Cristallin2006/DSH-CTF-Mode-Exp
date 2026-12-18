@@ -1,7 +1,7 @@
 /** Opt-in main-session CTF admission. Routes are model decisions, not keyword guesses. */
 import {createHash} from 'node:crypto';
 import {skillPlan} from '../analysis-orchestration/materials.mjs';
-import {referencePolicy,readMaterial} from '../analysis-orchestration/reference-policy.mjs';
+import {referencePolicy,readMaterial,referencePath} from '../analysis-orchestration/reference-policy.mjs';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const text=m=>(m?.content??[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
@@ -13,9 +13,9 @@ const coordination=new Set(['dsh_ctf','skill','analysis_session','dsh_memory_rea
 const dispatch=/^(?:subagent|agent_|task$|workflow$|ralph$)/i;
 
 export class CtfMode {
-  constructor(ctx,{renderSkillContent,createUserMessage,health,orchestrationHealth,mode='auto',defaultPreference=()=>mode,policy=referencePolicy,read=readMaterial}={}){
+  constructor(ctx,{renderSkillContent,createUserMessage,health,orchestrationHealth,mode='auto',defaultPreference=()=>mode,policy=referencePolicy,read=readMaterial,presetId='ctf'}={}){
     if(!['auto','solo','orchestrated','supervised'].includes(mode))throw Error('CTF mode must be auto, solo, orchestrated or supervised');
-    this.ctx=ctx;this.render=renderSkillContent;this.createUserMessage=createUserMessage;this.health=health;this.orchestrationHealth=orchestrationHealth;
+    this.ctx=ctx;this.render=renderSkillContent;this.createUserMessage=createUserMessage;this.health=health;this.orchestrationHealth=orchestrationHealth;this.presetId=presetId;
     this.mode=mode;this.defaultPreference=defaultPreference;this.policy=policy;this.read=read;this.sessions=new Map();
   }
   state(agent){
@@ -26,7 +26,7 @@ export class CtfMode {
   }
   status(agent){
     const s=this.state(agent);
-    return {preset:'ctf',preference:s.preference,locked_mode:this.mode==='auto'?null:this.mode,mode:s.mode??'selection_required',reason:s.reason,revision:s.revision,
+    return {preset:this.presetId,preference:s.preference,locked_mode:this.mode==='auto'?null:this.mode,mode:s.mode??'selection_required',reason:s.reason,revision:s.revision,
       delivery:s.prepared?.state??'pending',verified:s.verified===s.revision&&s.prepared?.state==='delivered',
       skills:s.prepared?.materials??[],error:s.error,authority:'delivery is not understanding, tool permission or target acceptance'};
   }
@@ -148,21 +148,32 @@ export class CtfMode {
     }
     if(args.action==='add'){
       if(options.role==='observer')return {kind:'deny',reason:'Supervised mode permits one primary Solver, not an observer'};
-      const required=Array.isArray(options.skill_plan?.required)?options.skill_plan.required.filter(v=>v&&typeof v.name==='string'&&v.name):[];
-      if(!required.length)return {kind:'deny',reason:'Supervised mode requires a non-empty skill_plan.required for the primary Solver'};
-      const references=required.flatMap(v=>Array.isArray(v.references)?v.references:[]).filter(v=>typeof v==='string'&&v.trim());
-      if(!references.length)return {kind:'deny',reason:'Supervised mode requires at least one method-card reference in the primary Solver skill_plan'};
-      const s=this.state(exec.agent);
-      if(!s.methodLookupCalled)return {kind:'deny',reason:'Call method_lookup with current observations before adding the primary Solver'};
-      if(s.methodRefs.size>0){
-        const planned=required.flatMap(v=>Array.isArray(v.references)?v.references.map(reference=>`${v.name}:${reference}`):[]);
-        if(!planned.some(key=>s.methodRefs.has(key)))
-          return {kind:'deny',reason:'At least one Solver method-card reference must come from the current method_lookup results'};
-      }
+      const denied=this.skillPlanGate(exec,options.skill_plan,'the primary Solver');
+      if(denied)return denied;
       let health;
       try{health=await this.orchestrationHealth(exec.agent);}catch(error){return {kind:'deny',reason:'Orchestration health unavailable: '+String(error.message).slice(0,200)};}
       if(health?.current_run?.unsettled)return {kind:'deny',reason:'A primary Solver is still running; steer or follow up it instead of adding another'};
+      if(health?.current_run?.primary_unreviewed)return {kind:'deny',reason:'A primary Solver is pending or returned; dispatch, review or follow it up instead of adding another'};
       return null;
+    }
+    if(args.action==='set_skills')return this.skillPlanGate(exec,options.skill_plan,'set_skills');
+    if(args.action==='followup'&&options.skill_plan!==undefined)return this.skillPlanGate(exec,options.skill_plan,'followup');
+    return null;
+  }
+  skillPlanGate(exec,plan,label){
+    const required=Array.isArray(plan?.required)?plan.required.filter(v=>v&&typeof v.name==='string'&&v.name):[];
+    if(!required.length)return {kind:'deny',reason:`Supervised mode requires a non-empty skill_plan.required for ${label}`};
+    const declared=required.flatMap(v=>v.references===undefined?[]:Array.isArray(v.references)?v.references:[null]);
+    const references=declared.filter(v=>typeof v==='string'&&v.trim());
+    if(!references.length)return {kind:'deny',reason:`Supervised mode requires at least one method-card reference for ${label}`};
+    if(references.length!==declared.length||references.some(reference=>!referencePath(reference)))
+      return {kind:'deny',reason:'Solver skill_plan references must be injectable references/*.md paths; root-level method files cannot be injected'};
+    const s=this.state(exec.agent);
+    if(!s.methodLookupCalled)return {kind:'deny',reason:'Call method_lookup with current observations before dispatching a new or changed skill_plan'};
+    if(s.methodRefs.size>0){
+      const planned=required.flatMap(v=>Array.isArray(v.references)?v.references.map(reference=>`${v.name}:${reference}`):[]);
+      if(!planned.some(key=>s.methodRefs.has(key)))
+        return {kind:'deny',reason:'At least one Solver method-card reference must come from the current method_lookup results'};
     }
     return null;
   }
@@ -189,8 +200,10 @@ export class CtfMode {
     if(!isMain(agent))return;
     const s=this.state(agent);
     s.methodLookupCalled=true;
+    // Each query replaces the prior lookup plan: stale results must not lock a later fallback.
+    s.methodRefs=new Set();
     for(const match of Array.isArray(result?.matches)?result.matches:[]){
-      if(typeof match?.skill==='string'&&typeof match?.reference==='string')s.methodRefs.add(`${match.skill}:${match.reference}`);
+      if(typeof match?.skill==='string'&&referencePath(match?.reference))s.methodRefs.add(`${match.skill}:${match.reference}`);
     }
   }
 }

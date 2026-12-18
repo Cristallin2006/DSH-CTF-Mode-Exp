@@ -36,6 +36,7 @@ def host_rows() -> str:
       name: '{PACKAGE}/analysis-hooks-sandbox'
       config:
         dshHome: !!js dshHomePath()
+        stateRoot: !!js dshHomePath('analysis-state-exp')
     - id: analysis-memory
       name: '{PACKAGE}/analysis-memory'
       config:
@@ -67,9 +68,9 @@ def ctf_preset(standard: str) -> str:
     while body.startswith("#"):
         body = body.split("\n", 1)[1]
     body = body.replace("- id: preset-standard", "- id: preset-ctf", 1)
-    body = body.replace("        id: standard\n", "        id: ctf\n", 1)
+    body = body.replace("        id: standard\n", "        id: ctf-exp\n", 1)
     body = body.replace("        order: 1\n", "        order: 10\n", 1)
-    marker = "        id: ctf\n"
+    marker = "        id: ctf-exp\n"
     if marker not in body:
         raise SystemExit("Standard preset did not contain the expected config id")
     body = body.replace(
@@ -86,7 +87,7 @@ def ctf_preset(standard: str) -> str:
         "\n            config:"
         "\n              enabled: true"
         "\n              mode: supervised"
-        "\n              presetId: ctf\n"
+        "\n              presetId: ctf-exp\n"
     )
     return body
 
