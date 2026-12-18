@@ -17,16 +17,20 @@ WP method-card coverage collected for the QWB 2026 review.
 
 ## Profile setup
 
-Create a fresh profile from the shipped web profile, then attach this package:
+Install the plugin's direct runtime dependencies in this checkout (the profile links
+to this directory, so its own `node_modules` is used), create a fresh profile from the
+shipped web profile, then attach the package:
 
 ```sh
+cd /path/to/this/repository
+pnpm install --frozen-lockfile
 dsh --profile ctf-mod-exp --from-default-profile web --dump-config
 dsh plugin --profile ctf-mod-exp add /path/to/this/repository
 dsh2 web
 ```
 
 `dsh2 web` runs `dsh --profile ctf-mod-exp --port 3081`. The official `web` profile is not modified.
-The profile uses `analysis-state-exp` and `control-vault-exp`; the CTF preset is fixed to supervised.
+The profile uses `analysis-state-exp` and `control-vault-exp`; the CTF preset is fixed to supervised and uses preset id `ctf-exp` (so sessions cannot be resumed under the official `ctf` preset).
 
 ## Method gate
 
