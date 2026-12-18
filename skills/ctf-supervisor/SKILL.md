@@ -15,14 +15,14 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 4. 同一时间只允许一个主 Solver。不得添加 observer、第二个 primary 或在主 Solver 未结束时另开 Solver。
 5. 主 Solver 的 `add` 必须提供非空 `skill_plan.required`；至少包含与目标匹配的专业 skill。方法卡必须写入 `references`（如 `references/browser-pwn.md`），由宿主完整加载。
 6. 不要只依赖“已调用 skill 工具”或摘要；以 `skill_delivery`/宿主回执为准。缺卡、缺交付、计划为空时先修正，不进入执行。
-7. 有 `method_lookup` 时（Phase 2）：用当前观察检索，把返回的 `skill` 和 `references` 传给 Solver；不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
+7. 派发前调用 `method_lookup`：用当前观察/标签检索，把返回的 `skill` 和 `reference` 写入 Solver 的 `skill_plan`；可用 `skills` 限定域。不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
 8. 监管自己保持证据意识：候选/局部成就不等于目标接受；最终结果由 Solver 提供证据、你复核。
 
 ## 推荐流程
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点。
 2. `dsh_ctf select mode=supervised`，skill_plan 指向领域分析与监管所需技能。
-3. 需要时调用 `method_lookup`（若可用），得到方法/参考卡。
+3. 调用 `method_lookup` 得到方法/参考卡；用返回的 `skill`/`reference` 组成 Solver 的 `skill_plan`。
 4. `dsh_orchestration enable`（`max_parallel: 1`）→ `add` 唯一的 primary Solver，brief 写清目标、约束、已有证据、需要的技能卡。
 5. 派发后检查 `skill_delivery`/状态；必要时 steer 或 followup；不要另开 Solver。
 6. 主 Solver 返回后 review 证据；只把已验证范围写进结论。需要续做时优先 followup 同一 Solver。

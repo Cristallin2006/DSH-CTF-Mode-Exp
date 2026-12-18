@@ -34,6 +34,7 @@ assert.match(prepared.text, /Complete body ctf-supervisor/);
 assert.match(prepared.text, /Complete body analysis-orchestration/);
 assert.equal((await call('bash', {command: 'id'})).kind, 'deny');
 assert.equal((await call('subagent', {})).kind, 'deny');
+assert.equal(await call('method_lookup', {observations: 'fixture'}), null);
 assert.equal((await call('dsh_orchestration', {action: 'enable', options: {max_parallel: 2}})).kind, 'deny');
 assert.equal((await call('dsh_orchestration', {action: 'enable', options: {max_parallel: 1}})), null);
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [], none_reason: 'no'}}})).kind, 'deny');

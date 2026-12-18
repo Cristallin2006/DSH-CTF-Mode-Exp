@@ -1,0 +1,1488 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-18T08:25:13.468119+00:00",
+  "wpRoot": "/root/src/qwb2026-wp-repo",
+  "caseLibraries": [
+    {
+      "path": "skills/ctf-crypto/historical.md",
+      "id": "ctf-crypto/historical",
+      "sha256": "feb06b3ac5a981082b9a20223f02db21d93a100df39b7b5dba4b578677cbef52",
+      "title": "CTF Crypto - Historical Ciphers"
+    },
+    {
+      "path": "skills/ctf-web/field-notes.md",
+      "id": "ctf-web/field-notes",
+      "sha256": "e0fd6cd2989545c9e656596e9f9f9c849c725940bffeef948a0b68ed06149069",
+      "title": "CTF Web Field Notes"
+    },
+    {
+      "path": "skills/pwn-exploit/references/advanced-exploits-2.md",
+      "id": "pwn-exploit/references/advanced-exploits-2",
+      "sha256": "99418340c14a83b1848086b88163fc2a297b12ef1fa85fbf9a16db29686ed09b",
+      "title": "CTF Pwn - Advanced Exploit Techniques (Part 2)"
+    },
+    {
+      "path": "skills/pwn-exploit/references/advanced-exploits-3.md",
+      "id": "pwn-exploit/references/advanced-exploits-3",
+      "sha256": "fcd6c12ae2065dc7daf172ab788c487500b15a96adccc00af64b1f795041c327",
+      "title": "CTF Pwn - Advanced Exploit Techniques (Part 3)"
+    },
+    {
+      "path": "skills/pwn-exploit/references/advanced-exploits-4.md",
+      "id": "pwn-exploit/references/advanced-exploits-4",
+      "sha256": "96655a24ac522fc427cb73ecccfc2e408aae776d56977ba15c68693f6b2e6d7d",
+      "title": "CTF Pwn - Advanced Exploit Techniques (Part 4)"
+    },
+    {
+      "path": "skills/pwn-exploit/references/advanced-exploits-5.md",
+      "id": "pwn-exploit/references/advanced-exploits-5",
+      "sha256": "31ddcdec5309335126feda9c7965fda76bf5b1b7a6efd43caed7bc3aea095061",
+      "title": "CTF Pwn - Advanced Exploit Techniques (Part 5)"
+    },
+    {
+      "path": "skills/pwn-exploit/references/advanced-exploits.md",
+      "id": "pwn-exploit/references/advanced-exploits",
+      "sha256": "b4f0c14d4862e1b79259ab32458daaa14bef2e13915a76498784df5242a2aa5c",
+      "title": "CTF Pwn - Advanced Exploit Techniques"
+    },
+    {
+      "path": "skills/pwn-exploit/references/field-notes.md",
+      "id": "pwn-exploit/references/field-notes",
+      "sha256": "96fae49e3b056351575b73ec40e0cdb29154e7635438160626c7914bc3d52347",
+      "title": "Pwn Field Notes"
+    }
+  ],
+  "wpCases": [
+    {
+      "id": "PWN10_HESEUS",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "HESEUS（拼凑完美，掩盖瑕疵）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN10_HESEUS/PWN10_HESEUS_WriteUp.md",
+      "writeup_sha256": "c35599db2ed99fa1b85f4e4be3e803d1fd0b68bd8f785321425b8c10788fe5fb",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN10_HESEUS",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/blind-forgery"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN11_oldsvr",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "oldsvr",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN11_oldsvr/PWN11_oldsvr_WriteUp.md",
+      "writeup_sha256": "cd02a77c3429b1c917c311809f48ecafafcdc163ec0b2ee297ab8fae8ac91858",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN11_oldsvr",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/big-endian-uclibc"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN12_ez_qemu",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "ez_qemu",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN12_ez_qemu/PWN12_ez_qemu_WriteUp.md",
+      "writeup_sha256": "c51bc161beb1aeeb0f6a3c9e1ef086593ee884591b01605ded67053c8e5c4690",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN12_ez_qemu",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/qemu-device"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN13_CanonicoPWN",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "CanonicoPWN：Ubuntu 26.04内核提权（CVE-2026-98260）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN13_CanonicoPWN/PWN13_CanonicoPWN_WriteUp.md",
+      "writeup_sha256": "1715c588c9ca5c245c0d8a5fa1b2cfe733d215f8c4b9e781cbefc74eaaa4dd94",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN13_CanonicoPWN",
+      "files": 4,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/kernel-no-attachment"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN14_hexachord",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "Hexachord",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN14_hexachord/PWN14_hexachord_WriteUp.md",
+      "writeup_sha256": "41abf87d260e61aa9e9fd2c25b5e78ffad19e157d128d0c701a54700cb3a4cb4",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN14_hexachord",
+      "files": 42,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/constrained-polyglot"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN15_What The Fox!",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "What The Fox!",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN15_What The Fox!/PWN15_What The Fox!_WriteUp.md",
+      "writeup_sha256": "f32c1ab890f093753d507d50a896791ab2fdc1a48133e61bdc5e9c4c813ac2bc",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN15_What The Fox!",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/browser-pwn"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN16_shadowledger",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "shadowledger",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN16_shadowledger/PWN16_shadowledger_WriteUp.md",
+      "writeup_sha256": "adfd7d1681d9f58505e2def8bd77e646b0331b7846836a98d5a0867a4f3ae974",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN16_shadowledger",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/kvm-ioctl",
+        "pwn-exploit/references/kvm-guest-receipts"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN17_Ironclad",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "Ironclad — Windows内核驱动pwn从0到SYSTEM",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN17_Ironclad/PWN17_Ironclad_WriteUp.md",
+      "writeup_sha256": "f44977e371fee51c3c33d5505bfe336458df4b9f25d9307eecb3586cb09795bb",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN17_Ironclad",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/windows-driver-ring",
+        "pwn-exploit/references/windows-pwn"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN1_babel",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "babel（2026强网杯）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN1_babel/PWN1_babel_WriteUp.md",
+      "writeup_sha256": "4f3f53db252b72c6e4bb961dcae3cbc7dade6217139ce517daf23cbf27670180",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN1_babel",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/gc-managed-runtime"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN2_babyark",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "babyark（2026强网杯）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN2_babyark/PWN2_babyark_WriteUp.md",
+      "writeup_sha256": "89324990bcb006c30f831a5c4f64b09abdb43d1e7129cd089e7b269e2e9505c3",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN2_babyark",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/js-engine-bytecode"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN3_babysilent",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "babysilent（2026强网杯）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN3_babysilent/PWN3_babysilent_WriteUp.md",
+      "writeup_sha256": "887789606bfcf87383765f87cfc0d3258707d814a1cf946614f144d15090e60e",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN3_babysilent",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/blind-oracle"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN4_babystar",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "babystar",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN4_babystar/PWN4_babystar_WriteUp.md",
+      "writeup_sha256": "b394c2b2d7ee93c3f34ab83b5dcfd983e1f610c08b4e80c9afdaef0b31323ea3",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN4_babystar",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/protocol-data-only"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN5_Babyv8",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "Babyv8",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN5_Babyv8/PWN5_Babyv8_WriteUp.md",
+      "writeup_sha256": "fef7040553133795cdc4aad50fcb52ad8a8ae74eb77ae785437252428b084b47",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN5_Babyv8",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/jit-sandbox"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN6_bad_puppet",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "bad_puppet（2026强网杯）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN6_bad_puppet/PWN6_bad_puppet_WriteUp.md",
+      "writeup_sha256": "331f0681b8d000b5c129d5b7988ba6a017f64be38fe946f3819b4d2612b4247e",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN6_bad_puppet",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/threaded-queue"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN7_Blackout",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "Blackout（2026强网杯）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN7_Blackout/PWN7_Blackout_WriteUp.md",
+      "writeup_sha256": "0a7612973140f0b77bf14b7a7e0dd56056cc56e367837b9d8ce87b9cd2b76d2c",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN7_Blackout",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/two-stage-service"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN8_drywell",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "drywell（2026强网杯）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN8_drywell/PWN8_drywell_WriteUp.md",
+      "writeup_sha256": "eeca25b75979c25f7fd639304d6ed426c08e5a80d080dbe0c78775375409090d",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN8_drywell",
+      "files": 6,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/heap-nibble"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "PWN9_easytl",
+      "category": "PWN",
+      "kind": "wp",
+      "title": "easytl（2026强网杯）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/PWN/PWN9_easytl/PWN9_easytl_WriteUp.md",
+      "writeup_sha256": "bfe8a013a2f92be9f5adf901da3d8e87a5b1971dd7b730d0eb2bce198d826aae",
+      "directory": "/root/src/qwb2026-wp-repo/PWN/PWN9_easytl",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "pwn-exploit/references/tls-callback-psk"
+      ],
+      "method_scope": [
+        "pwn-exploit"
+      ]
+    },
+    {
+      "id": "Web1_BlindReview",
+      "category": "Web",
+      "kind": "wp",
+      "title": "BlindReview",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web1_BlindReview/Web1_BlindReview_WriteUp.md",
+      "writeup_sha256": "9c86c162e452797e355b204b952d9700b203c9c4150d6faad3166f05fa774276",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web1_BlindReview",
+      "files": 2,
+      "status": "unsolved",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web2_cwp",
+      "category": "Web",
+      "kind": "wp",
+      "title": "cwp（SimpleBlog）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web2_cwp/Web2_cwp_WriteUp.md",
+      "writeup_sha256": "58b8903300c3fff64a013848a07ff6606e7724e9265660a637586c277739637e",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web2_cwp",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web3_ezphp",
+      "category": "Web",
+      "kind": "wp",
+      "title": "ezphp",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web3_ezphp/Web3_ezphp_WriteUp.md",
+      "writeup_sha256": "bd0f0be8a600734ae867a7a4b400d9091be94f3ef545b1d65d3f3da8db760943",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web3_ezphp",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web4_ezstar",
+      "category": "Web",
+      "kind": "wp",
+      "title": "ezstar（How to HackStar?）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web4_ezstar/Web4_ezstar_WriteUp.md",
+      "writeup_sha256": "13a91e944d4518008193b0e49eda5f67523cc73277454e5279b587cad7a3a5c3",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web4_ezstar",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web5_ezcms",
+      "category": "Web",
+      "kind": "wp",
+      "title": "ezcms（EasyCMS）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web5_ezcms/Web5_ezcms_WriteUp.md",
+      "writeup_sha256": "9644cfdcbd49991ee16b5c20cabcb9ad88954605090b65f86c5a7ba4b32d1500",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web5_ezcms",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web6_Crack a Little Smile",
+      "category": "Web",
+      "kind": "wp",
+      "title": "Crack a Little Smile",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web6_Crack a Little Smile/Web6_Crack a Little Smile_WriteUp.md",
+      "writeup_sha256": "e9cc3f99f939edf8796ac34fbf87674bd6e9a20ee80ea3b9ba6d804d2a1ae7a2",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web6_Crack a Little Smile",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web7_fault_web_and_fault_hash",
+      "category": "Web",
+      "kind": "wp",
+      "title": "fault_web_and_fault_hash",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web7_fault_web_and_fault_hash/Web7_fault_web_and_fault_hash_WriteUp.md",
+      "writeup_sha256": "0ffd12df32f351d59c2802921b95c906f5bd56c632791817a5ebbc590b9ab325",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web7_fault_web_and_fault_hash",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web8_vaultlink",
+      "category": "Web",
+      "kind": "wp",
+      "title": "VaultLink（合作方网关）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web8_vaultlink/Web8_vaultlink_WriteUp.md",
+      "writeup_sha256": "b44f0eb5d19ea0f282d3d355915b88d8ae61ba51bb620209e605fa12503b868a",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web8_vaultlink",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Web9_vaultlink_revenge",
+      "category": "Web",
+      "kind": "wp",
+      "title": "VaultLink revenge",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Web/Web9_vaultlink_revenge/Web9_vaultlink_revenge_WriteUp.md",
+      "writeup_sha256": "8c4e752f6af1583ea9e593e9183c9148e1967bc8e7d154f5511c5698692eaf61",
+      "directory": "/root/src/qwb2026-wp-repo/Web/Web9_vaultlink_revenge",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-web/auth-and-access-2",
+        "ctf-web/auth-and-access",
+        "ctf-web/auth-infra",
+        "ctf-web/auth-jwt",
+        "ctf-web/client-side-advanced",
+        "ctf-web/client-side",
+        "ctf-web/cves",
+        "ctf-web/node-and-prototype",
+        "ctf-web/pat-reference",
+        "ctf-web/python-requests",
+        "ctf-web/quick-reference",
+        "ctf-web/references/core-observations",
+        "ctf-web/references/differential-diagnostics",
+        "ctf-web/references/elixir-beam-web",
+        "ctf-web/references/login-evidence",
+        "ctf-web/references/nextjs-rsc",
+        "ctf-web/references/tools",
+        "ctf-web/references/waf-allowlist-differentials",
+        "ctf-web/server-side-2",
+        "ctf-web/server-side-advanced-2",
+        "ctf-web/server-side-advanced-3",
+        "ctf-web/server-side-advanced-4",
+        "ctf-web/server-side-advanced",
+        "ctf-web/server-side-deser",
+        "ctf-web/server-side-exec-2",
+        "ctf-web/server-side-exec",
+        "ctf-web/server-side",
+        "ctf-web/sql-injection",
+        "ctf-web/web3"
+      ],
+      "method_scope": [
+        "ctf-web"
+      ]
+    },
+    {
+      "id": "Crypto1_frozen",
+      "category": "Crypto",
+      "kind": "wp",
+      "title": "frozen",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Crypto/Crypto1_frozen/Crypto1_frozen_WriteUp.md",
+      "writeup_sha256": "b8995ddeb104987c47ce6f2b16453aac68685285f7c92b60fa87fde75f040fd2",
+      "directory": "/root/src/qwb2026-wp-repo/Crypto/Crypto1_frozen",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-crypto/advanced-math",
+        "ctf-crypto/classic-ciphers",
+        "ctf-crypto/dh-attacks",
+        "ctf-crypto/ecc-attacks",
+        "ctf-crypto/exotic-crypto-2",
+        "ctf-crypto/exotic-crypto",
+        "ctf-crypto/lattice-and-lwe",
+        "ctf-crypto/modern-ciphers-2",
+        "ctf-crypto/modern-ciphers-3",
+        "ctf-crypto/modern-ciphers-4",
+        "ctf-crypto/modern-ciphers",
+        "ctf-crypto/post-quantum",
+        "ctf-crypto/prng-attacks",
+        "ctf-crypto/prng",
+        "ctf-crypto/quick-reference",
+        "ctf-crypto/references/core-contracts",
+        "ctf-crypto/references/crc-oracle-contracts",
+        "ctf-crypto/references/crypto-attack-contracts",
+        "ctf-crypto/references/runtime-diagnostics",
+        "ctf-crypto/rsa-attacks-2",
+        "ctf-crypto/rsa-attacks",
+        "ctf-crypto/stream-ciphers",
+        "ctf-crypto/zkp-and-advanced"
+      ],
+      "method_scope": [
+        "ctf-crypto"
+      ]
+    },
+    {
+      "id": "Crypto2_vmshare",
+      "category": "Crypto",
+      "kind": "wp",
+      "title": "vmshare",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Crypto/Crypto2_vmshare/Crypto2_vmshare_WriteUp.md",
+      "writeup_sha256": "0b9f9d0ec7317abf2a5956c767b1580c1eedea592949fea6fd9eaa35a99ce401",
+      "directory": "/root/src/qwb2026-wp-repo/Crypto/Crypto2_vmshare",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-crypto/advanced-math",
+        "ctf-crypto/classic-ciphers",
+        "ctf-crypto/dh-attacks",
+        "ctf-crypto/ecc-attacks",
+        "ctf-crypto/exotic-crypto-2",
+        "ctf-crypto/exotic-crypto",
+        "ctf-crypto/lattice-and-lwe",
+        "ctf-crypto/modern-ciphers-2",
+        "ctf-crypto/modern-ciphers-3",
+        "ctf-crypto/modern-ciphers-4",
+        "ctf-crypto/modern-ciphers",
+        "ctf-crypto/post-quantum",
+        "ctf-crypto/prng-attacks",
+        "ctf-crypto/prng",
+        "ctf-crypto/quick-reference",
+        "ctf-crypto/references/core-contracts",
+        "ctf-crypto/references/crc-oracle-contracts",
+        "ctf-crypto/references/crypto-attack-contracts",
+        "ctf-crypto/references/runtime-diagnostics",
+        "ctf-crypto/rsa-attacks-2",
+        "ctf-crypto/rsa-attacks",
+        "ctf-crypto/stream-ciphers",
+        "ctf-crypto/zkp-and-advanced"
+      ],
+      "method_scope": [
+        "ctf-crypto"
+      ]
+    },
+    {
+      "id": "Crypto3_hoRRibleRing",
+      "category": "Crypto",
+      "kind": "wp",
+      "title": "hoRRibleRing",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Crypto/Crypto3_hoRRibleRing/Crypto3_hoRRibleRing_WriteUp.md",
+      "writeup_sha256": "8a4b4544ae9abf8a0be6bc5b24772fc3c188d1f46878eaecfe888de2bb44583d",
+      "directory": "/root/src/qwb2026-wp-repo/Crypto/Crypto3_hoRRibleRing",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-crypto/advanced-math",
+        "ctf-crypto/classic-ciphers",
+        "ctf-crypto/dh-attacks",
+        "ctf-crypto/ecc-attacks",
+        "ctf-crypto/exotic-crypto-2",
+        "ctf-crypto/exotic-crypto",
+        "ctf-crypto/lattice-and-lwe",
+        "ctf-crypto/modern-ciphers-2",
+        "ctf-crypto/modern-ciphers-3",
+        "ctf-crypto/modern-ciphers-4",
+        "ctf-crypto/modern-ciphers",
+        "ctf-crypto/post-quantum",
+        "ctf-crypto/prng-attacks",
+        "ctf-crypto/prng",
+        "ctf-crypto/quick-reference",
+        "ctf-crypto/references/core-contracts",
+        "ctf-crypto/references/crc-oracle-contracts",
+        "ctf-crypto/references/crypto-attack-contracts",
+        "ctf-crypto/references/runtime-diagnostics",
+        "ctf-crypto/rsa-attacks-2",
+        "ctf-crypto/rsa-attacks",
+        "ctf-crypto/stream-ciphers",
+        "ctf-crypto/zkp-and-advanced"
+      ],
+      "method_scope": [
+        "ctf-crypto"
+      ]
+    },
+    {
+      "id": "Crypto4_zkRSA",
+      "category": "Crypto",
+      "kind": "wp",
+      "title": "zkRSA",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Crypto/Crypto4_zkRSA/Crypto4_zkRSA_WriteUp.md",
+      "writeup_sha256": "5ef3652b8ea6ef571e84bb3c6c73f373cd5a065d0aab6158563cb7567cc03d6d",
+      "directory": "/root/src/qwb2026-wp-repo/Crypto/Crypto4_zkRSA",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-crypto/advanced-math",
+        "ctf-crypto/classic-ciphers",
+        "ctf-crypto/dh-attacks",
+        "ctf-crypto/ecc-attacks",
+        "ctf-crypto/exotic-crypto-2",
+        "ctf-crypto/exotic-crypto",
+        "ctf-crypto/lattice-and-lwe",
+        "ctf-crypto/modern-ciphers-2",
+        "ctf-crypto/modern-ciphers-3",
+        "ctf-crypto/modern-ciphers-4",
+        "ctf-crypto/modern-ciphers",
+        "ctf-crypto/post-quantum",
+        "ctf-crypto/prng-attacks",
+        "ctf-crypto/prng",
+        "ctf-crypto/quick-reference",
+        "ctf-crypto/references/core-contracts",
+        "ctf-crypto/references/crc-oracle-contracts",
+        "ctf-crypto/references/crypto-attack-contracts",
+        "ctf-crypto/references/runtime-diagnostics",
+        "ctf-crypto/rsa-attacks-2",
+        "ctf-crypto/rsa-attacks",
+        "ctf-crypto/stream-ciphers",
+        "ctf-crypto/zkp-and-advanced"
+      ],
+      "method_scope": [
+        "ctf-crypto"
+      ]
+    },
+    {
+      "id": "Crypto5_crp-12025",
+      "category": "Crypto",
+      "kind": "wp",
+      "title": "crp-12025",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Crypto/Crypto5_crp-12025/Crypto5_crp-12025_WriteUp.md",
+      "writeup_sha256": "b524f21b66f8d872b09ac9c3945d95cdfddc6b2a5cb24acd8f1435145a421b92",
+      "directory": "/root/src/qwb2026-wp-repo/Crypto/Crypto5_crp-12025",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-crypto/advanced-math",
+        "ctf-crypto/classic-ciphers",
+        "ctf-crypto/dh-attacks",
+        "ctf-crypto/ecc-attacks",
+        "ctf-crypto/exotic-crypto-2",
+        "ctf-crypto/exotic-crypto",
+        "ctf-crypto/lattice-and-lwe",
+        "ctf-crypto/modern-ciphers-2",
+        "ctf-crypto/modern-ciphers-3",
+        "ctf-crypto/modern-ciphers-4",
+        "ctf-crypto/modern-ciphers",
+        "ctf-crypto/post-quantum",
+        "ctf-crypto/prng-attacks",
+        "ctf-crypto/prng",
+        "ctf-crypto/quick-reference",
+        "ctf-crypto/references/core-contracts",
+        "ctf-crypto/references/crc-oracle-contracts",
+        "ctf-crypto/references/crypto-attack-contracts",
+        "ctf-crypto/references/runtime-diagnostics",
+        "ctf-crypto/rsa-attacks-2",
+        "ctf-crypto/rsa-attacks",
+        "ctf-crypto/stream-ciphers",
+        "ctf-crypto/zkp-and-advanced"
+      ],
+      "method_scope": [
+        "ctf-crypto"
+      ]
+    },
+    {
+      "id": "Crypto6_crp-11741",
+      "category": "Crypto",
+      "kind": "wp",
+      "title": "crp-11741",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Crypto/Crypto6_crp-11741/Crypto6_crp-11741_WriteUp.md",
+      "writeup_sha256": "14e8e9119f5ce26d945739e6ce28373774aeab9b81561ef8a46b440593f7c199",
+      "directory": "/root/src/qwb2026-wp-repo/Crypto/Crypto6_crp-11741",
+      "files": 4,
+      "status": "unsolved",
+      "method_links": [
+        "ctf-crypto/advanced-math",
+        "ctf-crypto/classic-ciphers",
+        "ctf-crypto/dh-attacks",
+        "ctf-crypto/ecc-attacks",
+        "ctf-crypto/exotic-crypto-2",
+        "ctf-crypto/exotic-crypto",
+        "ctf-crypto/lattice-and-lwe",
+        "ctf-crypto/modern-ciphers-2",
+        "ctf-crypto/modern-ciphers-3",
+        "ctf-crypto/modern-ciphers-4",
+        "ctf-crypto/modern-ciphers",
+        "ctf-crypto/post-quantum",
+        "ctf-crypto/prng-attacks",
+        "ctf-crypto/prng",
+        "ctf-crypto/quick-reference",
+        "ctf-crypto/references/core-contracts",
+        "ctf-crypto/references/crc-oracle-contracts",
+        "ctf-crypto/references/crypto-attack-contracts",
+        "ctf-crypto/references/runtime-diagnostics",
+        "ctf-crypto/rsa-attacks-2",
+        "ctf-crypto/rsa-attacks",
+        "ctf-crypto/stream-ciphers",
+        "ctf-crypto/zkp-and-advanced"
+      ],
+      "method_scope": [
+        "ctf-crypto"
+      ]
+    },
+    {
+      "id": "Misc1_宇宙微波背景辐射",
+      "category": "Misc",
+      "kind": "wp",
+      "title": "宇宙微波背景辐射",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Misc/Misc1_宇宙微波背景辐射/Misc1_宇宙微波背景辐射_WriteUp.md",
+      "writeup_sha256": "194d59829b1f72e7b9185c902ecc757035024ee827cdc0f6caa90960fa22bc10",
+      "directory": "/root/src/qwb2026-wp-repo/Misc/Misc1_宇宙微波背景辐射",
+      "files": 4,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-misc/bashjails",
+        "ctf-misc/ctfd-navigation",
+        "ctf-misc/cyberchef-cheatsheet",
+        "ctf-misc/dns",
+        "ctf-misc/encodings-advanced",
+        "ctf-misc/encodings",
+        "ctf-misc/games-and-vms-2",
+        "ctf-misc/games-and-vms-3",
+        "ctf-misc/games-and-vms-4",
+        "ctf-misc/games-and-vms",
+        "ctf-misc/linux-privesc",
+        "ctf-misc/pyjails",
+        "ctf-misc/quick-reference",
+        "ctf-misc/references/platform-decisions",
+        "ctf-misc/rf-sdr"
+      ],
+      "method_scope": [
+        "ctf-misc"
+      ]
+    },
+    {
+      "id": "Misc2_0perator",
+      "category": "Misc",
+      "kind": "wp",
+      "title": "0. perator（酒店大堂自助入住机）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Misc/Misc2_0perator/Misc2_0perator_WriteUp.md",
+      "writeup_sha256": "b1a2e72909e5bc07e8ba9dcf2b4a19172ffaa544cb04d9f31a2b9f933c694425",
+      "directory": "/root/src/qwb2026-wp-repo/Misc/Misc2_0perator",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-misc/bashjails",
+        "ctf-misc/ctfd-navigation",
+        "ctf-misc/cyberchef-cheatsheet",
+        "ctf-misc/dns",
+        "ctf-misc/encodings-advanced",
+        "ctf-misc/encodings",
+        "ctf-misc/games-and-vms-2",
+        "ctf-misc/games-and-vms-3",
+        "ctf-misc/games-and-vms-4",
+        "ctf-misc/games-and-vms",
+        "ctf-misc/linux-privesc",
+        "ctf-misc/pyjails",
+        "ctf-misc/quick-reference",
+        "ctf-misc/references/platform-decisions",
+        "ctf-misc/rf-sdr"
+      ],
+      "method_scope": [
+        "ctf-misc"
+      ]
+    },
+    {
+      "id": "Misc3_NeuronShuffle",
+      "category": "Misc",
+      "kind": "wp",
+      "title": "NeuronShuffle（神经元洗牌）",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Misc/Misc3_NeuronShuffle/Misc3_NeuronShuffle_WriteUp.md",
+      "writeup_sha256": "91a74fe82f18afb94b079c2aa5b6cefc82a0fe0a942b68943bc0ce335e9d7252",
+      "directory": "/root/src/qwb2026-wp-repo/Misc/Misc3_NeuronShuffle",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-misc/bashjails",
+        "ctf-misc/ctfd-navigation",
+        "ctf-misc/cyberchef-cheatsheet",
+        "ctf-misc/dns",
+        "ctf-misc/encodings-advanced",
+        "ctf-misc/encodings",
+        "ctf-misc/games-and-vms-2",
+        "ctf-misc/games-and-vms-3",
+        "ctf-misc/games-and-vms-4",
+        "ctf-misc/games-and-vms",
+        "ctf-misc/linux-privesc",
+        "ctf-misc/pyjails",
+        "ctf-misc/quick-reference",
+        "ctf-misc/references/platform-decisions",
+        "ctf-misc/rf-sdr"
+      ],
+      "method_scope": [
+        "ctf-misc"
+      ]
+    },
+    {
+      "id": "Misc4_谍影重重7",
+      "category": "Misc",
+      "kind": "wp",
+      "title": "谍影重重7",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Misc/Misc4_谍影重重7/Misc4_谍影重重7_WriteUp.md",
+      "writeup_sha256": "cd6b015aafc0263919d26d3413893f84e09cb242ea9a71aa0ce79c8327d95389",
+      "directory": "/root/src/qwb2026-wp-repo/Misc/Misc4_谍影重重7",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-misc/bashjails",
+        "ctf-misc/ctfd-navigation",
+        "ctf-misc/cyberchef-cheatsheet",
+        "ctf-misc/dns",
+        "ctf-misc/encodings-advanced",
+        "ctf-misc/encodings",
+        "ctf-misc/games-and-vms-2",
+        "ctf-misc/games-and-vms-3",
+        "ctf-misc/games-and-vms-4",
+        "ctf-misc/games-and-vms",
+        "ctf-misc/linux-privesc",
+        "ctf-misc/pyjails",
+        "ctf-misc/quick-reference",
+        "ctf-misc/references/platform-decisions",
+        "ctf-misc/rf-sdr"
+      ],
+      "method_scope": [
+        "ctf-misc"
+      ]
+    },
+    {
+      "id": "Misc5_Dreambound",
+      "category": "Misc",
+      "kind": "wp",
+      "title": "Dreambound",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Misc/Misc5_Dreambound/Misc5_Dreambound_WriteUp.md",
+      "writeup_sha256": "8dcdd393cfa2bd0d7b8c90639938706dc3cc78a2aaf8f7cf85bae94bbb3e61f7",
+      "directory": "/root/src/qwb2026-wp-repo/Misc/Misc5_Dreambound",
+      "files": 6,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-misc/bashjails",
+        "ctf-misc/ctfd-navigation",
+        "ctf-misc/cyberchef-cheatsheet",
+        "ctf-misc/dns",
+        "ctf-misc/encodings-advanced",
+        "ctf-misc/encodings",
+        "ctf-misc/games-and-vms-2",
+        "ctf-misc/games-and-vms-3",
+        "ctf-misc/games-and-vms-4",
+        "ctf-misc/games-and-vms",
+        "ctf-misc/linux-privesc",
+        "ctf-misc/pyjails",
+        "ctf-misc/quick-reference",
+        "ctf-misc/references/platform-decisions",
+        "ctf-misc/rf-sdr"
+      ],
+      "method_scope": [
+        "ctf-misc"
+      ]
+    },
+    {
+      "id": "Misc6_问卷调查",
+      "category": "Misc",
+      "kind": "wp",
+      "title": "问卷调查",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Misc/Misc6_问卷调查/Misc6_问卷调查_WriteUp.md",
+      "writeup_sha256": "4dc14b27de4d187534ba45c8d83576cc7a715bba39dc7248e95ffd3854722c71",
+      "directory": "/root/src/qwb2026-wp-repo/Misc/Misc6_问卷调查",
+      "files": 3,
+      "status": "writeup-present",
+      "method_links": [
+        "ctf-misc/bashjails",
+        "ctf-misc/ctfd-navigation",
+        "ctf-misc/cyberchef-cheatsheet",
+        "ctf-misc/dns",
+        "ctf-misc/encodings-advanced",
+        "ctf-misc/encodings",
+        "ctf-misc/games-and-vms-2",
+        "ctf-misc/games-and-vms-3",
+        "ctf-misc/games-and-vms-4",
+        "ctf-misc/games-and-vms",
+        "ctf-misc/linux-privesc",
+        "ctf-misc/pyjails",
+        "ctf-misc/quick-reference",
+        "ctf-misc/references/platform-decisions",
+        "ctf-misc/rf-sdr"
+      ],
+      "method_scope": [
+        "ctf-misc"
+      ]
+    },
+    {
+      "id": "Reverse1_ELFStudy",
+      "category": "Reverse",
+      "kind": "wp",
+      "title": "ELFStudy",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Reverse/Reverse1_ELFStudy/Reverse1_ELFStudy_WriteUp.md",
+      "writeup_sha256": "8f32dfd178e062453e82355f71b707852c4280b03af915f11e4b3561fa7371ea",
+      "directory": "/root/src/qwb2026-wp-repo/Reverse/Reverse1_ELFStudy",
+      "files": 6,
+      "status": "writeup-present",
+      "method_links": [
+        "ghidra-core/engine/VENDOR",
+        "ghidra-core/engine/ghidra-rpc/README",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/android-apk",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/binary-audit",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/patch-analysis",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/vulnerability-research",
+        "ghidra-core/engine/ghidra-rpc/docs/install",
+        "ghidra-core/engine/ghidra-rpc/docs/internals",
+        "ghidra-core/engine/ghidra-rpc/docs/quickstart",
+        "ghidra-core/engine/ghidra-rpc/docs/troubleshooting",
+        "ghidra-core/references/crypto-ident",
+        "ghidra-core/references/evidence-ledger",
+        "ghidra-core/references/headless",
+        "ghidra-core/references/pyghidra-migration",
+        "ghidra-core/references/rpc-commands",
+        "ghidra-core/references/scripting",
+        "ghidra-core/references/unicorn-harness",
+        "ghidra-core/references/windows-powershell",
+        "ghidra-static/references/classic-crypto",
+        "ghidra-static/references/core-evidence",
+        "ghidra-static/references/cpp-binary",
+        "ghidra-static/references/crypto-ident",
+        "ghidra-static/references/ctf-patterns",
+        "ghidra-static/references/ctf2-failure-routing",
+        "ghidra-static/references/data-driven-recovery",
+        "ghidra-static/references/decompiler-pitfalls",
+        "ghidra-static/references/exception-control-flow",
+        "ghidra-static/references/go-binary",
+        "ghidra-static/references/nginx-module-analysis",
+        "ghidra-static/references/pcode-width-contracts",
+        "ghidra-static/references/runtime-dependent-verifier",
+        "ghidra-static/references/rust-binary",
+        "ghidra-static/references/tools",
+        "ghidra-static/references/transform-pipelines",
+        "ghidra-static/references/vm-state-inversion",
+        "ghidra-static/references/windows-exception-flow",
+        "ghidra-static/references/x86-edge-semantics",
+        "re-dynamic/references/coverage-review",
+        "re-dynamic/references/function-oracle",
+        "re-dynamic/references/js-antidebug",
+        "re-dynamic/references/js-env-rebuild",
+        "re-dynamic/references/oracle-health",
+        "re-dynamic/references/process-observation",
+        "re-dynamic/references/re-owner",
+        "re-dynamic/references/re-workbench",
+        "re-dynamic/references/state-fingerprint-oracle",
+        "re-dynamic/references/static-correlation",
+        "re-dynamic/references/symbolic-model-checks",
+        "re-dynamic/references/tools",
+        "re-dynamic/references/unicorn-harness",
+        "re-dynamic/references/windows-debug-channel",
+        "re-triage/references/anti-analysis",
+        "re-triage/references/beam-artifacts",
+        "re-triage/references/capability-evidence",
+        "re-triage/references/dotnet-il",
+        "re-triage/references/evidence-chunks",
+        "re-triage/references/firmware",
+        "re-triage/references/nes-state-analysis",
+        "re-triage/references/ollvm-deobf",
+        "re-triage/references/pyc-bytecode",
+        "re-triage/references/triage",
+        "re-triage/references/unity-runtime-fields",
+        "re-triage/references/unity-scene-exploration",
+        "re-unpack/references/tools",
+        "re-unpack/references/unpack-playbook"
+      ],
+      "method_scope": [
+        "re-triage",
+        "re-dynamic",
+        "ghidra-static",
+        "re-unpack",
+        "ghidra-core"
+      ]
+    },
+    {
+      "id": "Reverse2_firmware",
+      "category": "Reverse",
+      "kind": "wp",
+      "title": "firmware",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Reverse/Reverse2_firmware/Reverse2_firmware_WriteUp.md",
+      "writeup_sha256": "419d3f84c90b2f99958786f9b8a726deddb616b3981f8781b9f5a5690d1e1fdc",
+      "directory": "/root/src/qwb2026-wp-repo/Reverse/Reverse2_firmware",
+      "files": 5,
+      "status": "writeup-present",
+      "method_links": [
+        "ghidra-core/engine/VENDOR",
+        "ghidra-core/engine/ghidra-rpc/README",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/android-apk",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/binary-audit",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/patch-analysis",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/vulnerability-research",
+        "ghidra-core/engine/ghidra-rpc/docs/install",
+        "ghidra-core/engine/ghidra-rpc/docs/internals",
+        "ghidra-core/engine/ghidra-rpc/docs/quickstart",
+        "ghidra-core/engine/ghidra-rpc/docs/troubleshooting",
+        "ghidra-core/references/crypto-ident",
+        "ghidra-core/references/evidence-ledger",
+        "ghidra-core/references/headless",
+        "ghidra-core/references/pyghidra-migration",
+        "ghidra-core/references/rpc-commands",
+        "ghidra-core/references/scripting",
+        "ghidra-core/references/unicorn-harness",
+        "ghidra-core/references/windows-powershell",
+        "ghidra-static/references/classic-crypto",
+        "ghidra-static/references/core-evidence",
+        "ghidra-static/references/cpp-binary",
+        "ghidra-static/references/crypto-ident",
+        "ghidra-static/references/ctf-patterns",
+        "ghidra-static/references/ctf2-failure-routing",
+        "ghidra-static/references/data-driven-recovery",
+        "ghidra-static/references/decompiler-pitfalls",
+        "ghidra-static/references/exception-control-flow",
+        "ghidra-static/references/go-binary",
+        "ghidra-static/references/nginx-module-analysis",
+        "ghidra-static/references/pcode-width-contracts",
+        "ghidra-static/references/runtime-dependent-verifier",
+        "ghidra-static/references/rust-binary",
+        "ghidra-static/references/tools",
+        "ghidra-static/references/transform-pipelines",
+        "ghidra-static/references/vm-state-inversion",
+        "ghidra-static/references/windows-exception-flow",
+        "ghidra-static/references/x86-edge-semantics",
+        "re-dynamic/references/coverage-review",
+        "re-dynamic/references/function-oracle",
+        "re-dynamic/references/js-antidebug",
+        "re-dynamic/references/js-env-rebuild",
+        "re-dynamic/references/oracle-health",
+        "re-dynamic/references/process-observation",
+        "re-dynamic/references/re-owner",
+        "re-dynamic/references/re-workbench",
+        "re-dynamic/references/state-fingerprint-oracle",
+        "re-dynamic/references/static-correlation",
+        "re-dynamic/references/symbolic-model-checks",
+        "re-dynamic/references/tools",
+        "re-dynamic/references/unicorn-harness",
+        "re-dynamic/references/windows-debug-channel",
+        "re-triage/references/anti-analysis",
+        "re-triage/references/beam-artifacts",
+        "re-triage/references/capability-evidence",
+        "re-triage/references/dotnet-il",
+        "re-triage/references/evidence-chunks",
+        "re-triage/references/firmware",
+        "re-triage/references/nes-state-analysis",
+        "re-triage/references/ollvm-deobf",
+        "re-triage/references/pyc-bytecode",
+        "re-triage/references/triage",
+        "re-triage/references/unity-runtime-fields",
+        "re-triage/references/unity-scene-exploration",
+        "re-unpack/references/tools",
+        "re-unpack/references/unpack-playbook"
+      ],
+      "method_scope": [
+        "re-triage",
+        "re-dynamic",
+        "ghidra-static",
+        "re-unpack",
+        "ghidra-core"
+      ]
+    },
+    {
+      "id": "Reverse3_license",
+      "category": "Reverse",
+      "kind": "wp",
+      "title": "license",
+      "writeup_path": "/root/src/qwb2026-wp-repo/Reverse/Reverse3_license/Reverse3_license_WriteUp.md",
+      "writeup_sha256": "baf8c1281066820f1ee3f85f89f9eff6866c8ed875940ca722d306ced17706e6",
+      "directory": "/root/src/qwb2026-wp-repo/Reverse/Reverse3_license",
+      "files": 6,
+      "status": "writeup-present",
+      "method_links": [
+        "ghidra-core/engine/VENDOR",
+        "ghidra-core/engine/ghidra-rpc/README",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/android-apk",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/binary-audit",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/patch-analysis",
+        "ghidra-core/engine/ghidra-rpc/docs/flows/vulnerability-research",
+        "ghidra-core/engine/ghidra-rpc/docs/install",
+        "ghidra-core/engine/ghidra-rpc/docs/internals",
+        "ghidra-core/engine/ghidra-rpc/docs/quickstart",
+        "ghidra-core/engine/ghidra-rpc/docs/troubleshooting",
+        "ghidra-core/references/crypto-ident",
+        "ghidra-core/references/evidence-ledger",
+        "ghidra-core/references/headless",
+        "ghidra-core/references/pyghidra-migration",
+        "ghidra-core/references/rpc-commands",
+        "ghidra-core/references/scripting",
+        "ghidra-core/references/unicorn-harness",
+        "ghidra-core/references/windows-powershell",
+        "ghidra-static/references/classic-crypto",
+        "ghidra-static/references/core-evidence",
+        "ghidra-static/references/cpp-binary",
+        "ghidra-static/references/crypto-ident",
+        "ghidra-static/references/ctf-patterns",
+        "ghidra-static/references/ctf2-failure-routing",
+        "ghidra-static/references/data-driven-recovery",
+        "ghidra-static/references/decompiler-pitfalls",
+        "ghidra-static/references/exception-control-flow",
+        "ghidra-static/references/go-binary",
+        "ghidra-static/references/nginx-module-analysis",
+        "ghidra-static/references/pcode-width-contracts",
+        "ghidra-static/references/runtime-dependent-verifier",
+        "ghidra-static/references/rust-binary",
+        "ghidra-static/references/tools",
+        "ghidra-static/references/transform-pipelines",
+        "ghidra-static/references/vm-state-inversion",
+        "ghidra-static/references/windows-exception-flow",
+        "ghidra-static/references/x86-edge-semantics",
+        "re-dynamic/references/coverage-review",
+        "re-dynamic/references/function-oracle",
+        "re-dynamic/references/js-antidebug",
+        "re-dynamic/references/js-env-rebuild",
+        "re-dynamic/references/oracle-health",
+        "re-dynamic/references/process-observation",
+        "re-dynamic/references/re-owner",
+        "re-dynamic/references/re-workbench",
+        "re-dynamic/references/state-fingerprint-oracle",
+        "re-dynamic/references/static-correlation",
+        "re-dynamic/references/symbolic-model-checks",
+        "re-dynamic/references/tools",
+        "re-dynamic/references/unicorn-harness",
+        "re-dynamic/references/windows-debug-channel",
+        "re-triage/references/anti-analysis",
+        "re-triage/references/beam-artifacts",
+        "re-triage/references/capability-evidence",
+        "re-triage/references/dotnet-il",
+        "re-triage/references/evidence-chunks",
+        "re-triage/references/firmware",
+        "re-triage/references/nes-state-analysis",
+        "re-triage/references/ollvm-deobf",
+        "re-triage/references/pyc-bytecode",
+        "re-triage/references/triage",
+        "re-triage/references/unity-runtime-fields",
+        "re-triage/references/unity-scene-exploration",
+        "re-unpack/references/tools",
+        "re-unpack/references/unpack-playbook"
+      ],
+      "method_scope": [
+        "re-triage",
+        "re-dynamic",
+        "ghidra-static",
+        "re-unpack",
+        "ghidra-core"
+      ]
+    }
+  ],
+  "counts": {
+    "wpCasesTotal": 41,
+    "pwnWpCases": 17,
+    "caseLibraries": 8
+  },
+  "pwnMapping": {
+    "PWN1_babel": [
+      "pwn-exploit/references/gc-managed-runtime"
+    ],
+    "PWN2_babyark": [
+      "pwn-exploit/references/js-engine-bytecode"
+    ],
+    "PWN3_babysilent": [
+      "pwn-exploit/references/blind-oracle"
+    ],
+    "PWN4_babystar": [
+      "pwn-exploit/references/protocol-data-only"
+    ],
+    "PWN5_Babyv8": [
+      "pwn-exploit/references/jit-sandbox"
+    ],
+    "PWN6_bad_puppet": [
+      "pwn-exploit/references/threaded-queue"
+    ],
+    "PWN7_Blackout": [
+      "pwn-exploit/references/two-stage-service"
+    ],
+    "PWN8_drywell": [
+      "pwn-exploit/references/heap-nibble"
+    ],
+    "PWN9_easytl": [
+      "pwn-exploit/references/tls-callback-psk"
+    ],
+    "PWN10_HESEUS": [
+      "pwn-exploit/references/blind-forgery"
+    ],
+    "PWN11_oldsvr": [
+      "pwn-exploit/references/big-endian-uclibc"
+    ],
+    "PWN12_ez_qemu": [
+      "pwn-exploit/references/qemu-device"
+    ],
+    "PWN13_CanonicoPWN": [
+      "pwn-exploit/references/kernel-no-attachment"
+    ],
+    "PWN14_hexachord": [
+      "pwn-exploit/references/constrained-polyglot"
+    ],
+    "PWN15_What The Fox!": [
+      "pwn-exploit/references/browser-pwn"
+    ],
+    "PWN16_shadowledger": [
+      "pwn-exploit/references/kvm-ioctl",
+      "pwn-exploit/references/kvm-guest-receipts"
+    ],
+    "PWN17_Ironclad": [
+      "pwn-exploit/references/windows-driver-ring",
+      "pwn-exploit/references/windows-pwn"
+    ]
+  }
+}
