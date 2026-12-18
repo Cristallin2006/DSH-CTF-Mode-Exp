@@ -1,6 +1,7 @@
 # Experimental CTF mode profile (`ctf-mod-exp`)
 
 This repository is the standalone experimental version of `DSH-CTF-Mode`:
+`https://github.com/Cristallin2006/DSH-CTF-Mode-Exp` (private by default).
 supervised routing, one primary Solver, host method loading, `method_lookup`, and the complete
 WP method-card coverage collected for the QWB 2026 review.
 

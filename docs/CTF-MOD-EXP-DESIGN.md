@@ -8,7 +8,7 @@ V2 变更：放弃“同 profile 第二 preset”的方案，改为**独立 prof
 
 ## 实施结果（Phase 1）
 
-- 实验 worktree：`/root/src/DSH-CTF-Mode-Exp`（分支 `exp/ctf-mod-exp`，commit `fbe7b63`）；源仓库 `DSH-CTF-Mode` 的正式 main/release 未改。
+- 独立实验仓库：`/root/src/DSH-CTF-Mode-Exp`（GitHub `https://github.com/Cristallin2006/DSH-CTF-Mode-Exp`，分支 `main`，当前 tag `v0.8.0-exp.3`）；由原 `exp/ctf-mod-exp` 历史迁入，源仓库 `DSH-CTF-Mode` 的正式 main/release 未改。
 - 新 profile：`ctf-mod-exp`（由 web 模板创建，独立 `package.json`/`node_modules`/state）。
 - 实验插件包版本：`@cristallin2006/dsh-ctf-mode@0.8.0-exp.1`，通过 link 指向 worktree；正式 web profile 仍使用预装正式版本。
 - 启动 wrapper：`/usr/local/bin/dsh2`；`dsh2 web` → `dsh --profile ctf-mod-exp --port 3081`。测试时 3081 已成功启动并返回 Web 页面；测试实例已停止，3080 正式实例未受影响。
