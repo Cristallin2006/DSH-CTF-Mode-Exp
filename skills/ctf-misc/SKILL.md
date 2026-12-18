@@ -41,3 +41,13 @@ description: 处理编码与语言沙箱能力隔离、受限解释器、二维�
 需要评估 hint 或有限容器槽位时，按需读取 [platform-decisions.md](references/platform-decisions.md)，结合原材料、成本和信息价值；不以请求数充当分析进展。
 
 认证候选或多服务访问受阻时，按需读取同级 ctf-web 的 [有限候选实验卡](../ctf-web/references/login-evidence.md)，不加载整套 Web 正文。已有依据的有限集合可以分批完成；缺少新增依据时不自动扩大字典。网络后台任务的目标代次、期限与原生 job 生命周期由 analysis-session 的 job_scope 管理；这不等同于 SSH/FTP 请求额度控制。
+
+## 通用方法卡补充
+
+以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
+
+- [多帧时序稳定性隐写分析卡](references/time-correlation-frame-order.md)
+- [低权限桌面到特权组件加载链审计](references/kiosk-totp-component-build.md)
+- [从模型权重与哈希校验中恢复随机置换](references/predictable-seed-weight-placement.md)
+- [多层加密流量与远程桌面取证方法卡](references/traffic-console-credential-chain.md)
+- [白盒序列模型的离散对抗搜索](references/blackbox-model-discovery.md)

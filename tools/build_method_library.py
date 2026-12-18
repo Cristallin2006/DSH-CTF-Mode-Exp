@@ -46,6 +46,34 @@ PWN_MAP = {
     'PWN16_shadowledger': ['pwn-exploit/references/kvm-ioctl', 'pwn-exploit/references/kvm-guest-receipts'],
     'PWN17_Ironclad': ['pwn-exploit/references/windows-driver-ring', 'pwn-exploit/references/windows-pwn'],
 }
+NON_PWN_MAP = {
+    'Web2_cwp': ['ctf-web/references/web-batch-trust-boundaries'],
+    'Web3_ezphp': ['ctf-web/references/php-ssrf-session-pop'],
+    'Web4_ezstar': ['ctf-web/references/web-proxy-internal-binary'],
+    'Web5_ezcms': ['ctf-web/references/web-parser-trust-and-upload'],
+    'Web6_Crack a Little Smile': ['ctf-web/references/php-unserialize-lifecycle'],
+    'Web7_fault_web_and_fault_hash': ['ctf-web/references/web-auth-config-ci-cache'],
+    'Web8_vaultlink': ['ctf-web/references/url-parse-ssrf'],
+    'Web9_vaultlink_revenge': ['ctf-web/references/gateway-session-boundary'],
+    'Crypto1_frozen': ['ctf-crypto/references/falcon-tree-noisy-ls'],
+    'Crypto2_vmshare': ['ctf-crypto/references/custom-cipher-lane-mitm'],
+    'Crypto3_hoRRibleRing': ['ctf-crypto/references/ring-lwe-search'],
+    'Crypto4_zkRSA': ['ctf-crypto/references/zk-proof-record-recovery'],
+    'Crypto5_crp-12025': ['ctf-crypto/references/rsa-known-bits-fault'],
+    'Misc1_宇宙微波背景辐射': ['ctf-misc/references/time-correlation-frame-order'],
+    'Misc2_0perator': ['ctf-misc/references/kiosk-totp-component-build'],
+    'Misc3_NeuronShuffle': ['ctf-misc/references/predictable-seed-weight-placement'],
+    'Misc4_谍影重重7': ['ctf-misc/references/traffic-console-credential-chain'],
+    'Misc5_Dreambound': ['ctf-misc/references/blackbox-model-discovery'],
+    'Reverse1_ELFStudy': ['ghidra-static/references/elf-loader-slack-iframe'],
+    'Reverse2_firmware': ['re-triage/references/firmware-keymat-ota'],
+    'Reverse3_license': ['re-dynamic/references/trap-trace-instruction-decrypt'],
+}
+NO_CONTENT_MAP = {
+    'Web1_BlindReview': ['ctf-web/references/core-observations', 'ctf-web/references/differential-diagnostics'],
+    'Crypto6_crp-11741': ['ctf-crypto/references/crypto-attack-contracts'],
+    'Misc6_问卷调查': ['ctf-misc/quick-reference'],
+}
 ALIASES = {
     'pwn-exploit/references/gc-managed-runtime': ['ocaml', 'bytecode vm', 'compressed gc', 'gc', 'type confusion'],
     'pwn-exploit/references/js-engine-bytecode': ['abc', 'arkts', 'bytecode', 'interpreter', 'js engine'],
@@ -65,6 +93,27 @@ ALIASES = {
     'pwn-exploit/references/kvm-ioctl': ['kvm', 'vm-fd', 'ledger', 'receipt', 'mac oracle', 'fold'],
     'pwn-exploit/references/kvm-guest-receipts': ['kvm guest', 'ledger', 'receipt', 'guest', 'mac oracle', 'fold', 'nested virtualization'],
     'pwn-exploit/references/windows-driver-ring': ['windows', 'driver', 'ring', 'txn', 'siphash', 'mac oracle', 'token'],
+    'ctf-web/references/web-batch-trust-boundaries': ['batch', 'bulk', 'array mismatch', 'index', 'sql injection', 'identity', 'php shell', 'internal service', 'trust boundary'],
+    'ctf-web/references/php-ssrf-session-pop': ['ssrf', 'gopher', 'php session', 'redis', 'pop chain', 'deserialization', 'file write'],
+    'ctf-web/references/web-proxy-internal-binary': ['proxy', 'internal binary', 'custom protocol', 'heap', 'fake vtable', 'setcontext'],
+    'ctf-web/references/web-parser-trust-and-upload': ['nul byte', 'e-string', 'sql injection', 'blind exfil', 'image upload', 'polyglot'],
+    'ctf-web/references/php-unserialize-lifecycle': ['php', 'unserialize', 'drupal', 'pop chain', 'lifecycle', 'yaml cache', 'webshell'],
+    'ctf-web/references/web-auth-config-ci-cache': ['auth bypass', 'static path', 'remote config', 'environment', 'pty', 'ci cache', 'artifact poisoning'],
+    'ctf-web/references/url-parse-ssrf': ['url parser', 'ssrf', 'userinfo', 'backslash', 'hostname', 'whitelist', 'cloud metadata'],
+    'ctf-web/references/gateway-session-boundary': ['gateway', 'url parser', 'relay', 'websocket', 'session binding', 'diag', 'python object'],
+    'ctf-crypto/references/falcon-tree-noisy-ls': ['falcon', 'tree', 'least squares', 'bit flip', 'noise', 'lattice'],
+    'ctf-crypto/references/custom-cipher-lane-mitm': ['custom cipher', 'lane', 'meet-in-the-middle', 'key schedule', 'invertible'],
+    'ctf-crypto/references/ring-lwe-search': ['ring-lwe', 'lattice', 'bkz', 'search-lwe', 'cyclotomic'],
+    'ctf-crypto/references/zk-proof-record-recovery': ['zk', 'rsa', 'proof record', 'translation point', 'curve', 'challenge forgery'],
+    'ctf-crypto/references/rsa-known-bits-fault': ['rsa', 'known bits', 'coppersmith', 'lattice', 'fault injection', 'aes'],
+    'ctf-misc/references/time-correlation-frame-order': ['time correlation', 'frame reorder', 'strips', 'audio', 'container', 'flag assembly'],
+    'ctf-misc/references/kiosk-totp-component-build': ['kiosk', 'totp', 'qr', 'component', 'manifest', 'd-bus', 'privilege', 'native library', 'python import'],
+    'ctf-misc/references/predictable-seed-weight-placement': ['seed', 'prng', 'weights', 'neural network', 'shuffle', 'date', 'permutation', 'sha256'],
+    'ctf-misc/references/traffic-console-credential-chain': ['rdp', 'console', 'keyboard', 'vault', 'credential', 'traffic decryption', 'repository password'],
+    'ctf-misc/references/blackbox-model-discovery': ['blackbox', 'model', 'json', 'coordinate descent', 'batch search', 'discrete optimization', 'scoring'],
+    'ghidra-static/references/elf-loader-slack-iframe': ['elf', 'loader', 'segment slack', 'relocation', 'ifunc', 'runtime decrypt', 'loader-time'],
+    're-triage/references/firmware-keymat-ota': ['firmware', 'ota', 'keymat', 'decrypt', 'vm', 'extract'],
+    're-dynamic/references/trap-trace-instruction-decrypt': ['sigtrap', 'instruction decrypt', 'unicorn', 'trace', 'feistel', 'lookup table'],
 }
 DOMAIN_SKILLS = {
     'PWN': ['pwn-exploit'],
@@ -74,6 +123,7 @@ DOMAIN_SKILLS = {
     'Reverse': ['re-triage', 're-dynamic', 'ghidra-static', 're-unpack', 'ghidra-core'],
 }
 UNSOLVED = {'PWN': set(), 'Web': {'Web1_BlindReview'}, 'Crypto': {'Crypto6_crp-11741'}, 'Misc': set(), 'Reverse': set()}
+NO_METHOD_SOURCE = {'Web1_BlindReview', 'Crypto6_crp-11741', 'Misc6_问卷调查'}
 STOP = {'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'when', 'then', 'use', 'used', 'using', 'are', 'was', 'were', 'not', 'can', 'may', 'will', 'should', 'skill', 'references', 'md', 'of', 'to', 'in', 'on', 'a', 'an', 'is', 'be', 'by', 'or', 'as', 'at', 'it', 'if', 'after', 'before', 'about', '方法', '使用', '用于'}
 
 def sha(path: Path) -> str:
@@ -162,8 +212,9 @@ def main():
                 text = wp.read_text()
                 method_links = list(PWN_MAP.get(wdir.name, [])) if category == 'PWN' else []
                 if category != 'PWN':
-                    domain = DOMAIN_SKILLS[category]
-                    method_links = [m['id'] for m in methods if m['skill'] in domain]
+                    method_links = list(NON_PWN_MAP.get(wdir.name) or NO_CONTENT_MAP.get(wdir.name) or [])
+                    if not method_links:
+                        method_links = [m['id'] for m in methods if m['skill'] in DOMAIN_SKILLS[category]]
                 if category == 'PWN' and not method_links:
                     method_links = [m['id'] for m in methods if m['skill'] == PWN_SKILL]
                 cases.append({
@@ -175,7 +226,9 @@ def main():
                     'writeup_sha256': sha(wp),
                     'directory': str(wdir),
                     'files': sum(1 for _ in wdir.rglob('*') if _.is_file()),
-                    'status': 'unsolved' if wdir.name in UNSOLVED.get(category, set()) else 'writeup-present',
+                    'status': ('unsolved-no-method-source' if wdir.name in UNSOLVED.get(category, set()) else
+                               'trivial-no-method-source' if wdir.name in NO_METHOD_SOURCE else
+                               'writeup-present'),
                     'method_links': method_links,
                     'method_scope': DOMAIN_SKILLS[category],
                 })
@@ -196,7 +249,9 @@ def main():
     classified = len(methods) + len(skill_entries) + len(case_libraries)
     wp_entries = [c for c in cases if c['kind'] == 'wp']
     pwn_cases = [c for c in wp_entries if c['category'] == 'PWN']
+    non_pwn_cases = [c for c in wp_entries if c['category'] != 'PWN']
     pwn_case_ok = len(pwn_cases) == 17 and all(c['method_links'] for c in pwn_cases)
+    non_pwn_case_ok = len(non_pwn_cases) == 24 and all(c['method_links'] for c in non_pwn_cases)
     pwn_cards = [m for m in methods if m['skill'] == PWN_SKILL and m['reference'].startswith('references/')]
     missing_maps = [c['id'] for c in pwn_cases for ref in c['method_links'] if ref not in method_ids]
     dangling_methods = [m['id'] for m in methods if not (ROOT / m['path']).is_file()]
@@ -219,11 +274,14 @@ def main():
         'wpCasesTotal': len(wp_entries),
         'caseLedgerEntries': len(cases),
         'pwnWpCases': len(pwn_cases),
+        'nonPwnWpCases': len(non_pwn_cases),
+        'nonPwnAllMappedToMethods': non_pwn_case_ok,
         'pwnAllMappedToMethods': pwn_case_ok,
         'pwnMissingMethodTargets': missing_maps,
         'pwnMethodCards': len(pwn_cards),
         'newPwnCardsRequired': sorted(required_new),
         'newPwnCardsMissing': missing_new,
+        'noMethodSourceWpCases': sorted(NO_METHOD_SOURCE),
         'original17PwnCardsPresent': all((SKILLS / 'pwn-exploit/references' / f).exists() for f in [
             'tls-callback-psk.md','big-endian-uclibc.md','blind-oracle.md','gc-managed-runtime.md','js-engine-bytecode.md','protocol-data-only.md','decoy-triage.md','jit-sandbox.md','kvm-ioctl.md','kernel-no-attachment.md','heap-nibble.md','blind-forgery.md','qemu-device.md','threaded-queue.md','two-stage-service.md','leak-finding.md','browser-pwn.md']),
         'allMethodFilesClassified': classified == all_count and not dangling_methods and not dup_ids,
@@ -259,6 +317,8 @@ def main():
         f'- Generated: {payload["generatedAt"]}',
         f'- Skills markdown files: {all_count} (method entries {len(methods)}, skill entries {len(skill_entries)}, case libraries {len(case_libraries)}, unclassified {all_count - classified})',
         f'- WP writeups: {len(wp_entries)} (PWN {len(pwn_cases)}), all PWN WPs mapped: {pwn_case_ok}',
+        f'- Non-PWN WP writeups: {len(non_pwn_cases)}, all mapped: {non_pwn_case_ok}',
+        f'- No-substantive-WP cases (unsolved/trivial; mapped to generic base methods): {", ".join(sorted(NO_METHOD_SOURCE))}',
         f'- PWN method-card references: {len(pwn_cards)} (17 original cards preserved: {checks["original17PwnCardsPresent"]}; new 3 cards present: {not missing_new})',
         f'- Duplicate method IDs: {dup_ids}; dangling method paths: {len(dangling_methods)}',
         '',
@@ -274,11 +334,14 @@ def main():
     lines += ['', '## PWN WP coverage', '', '| WP | method card(s) |', '|---|---|']
     for c in pwn_cases:
         lines.append('| `' + c['id'] + '` | ' + ', '.join('`'+x+'`' for x in c['method_links']) + ' |')
+    lines += ['', '## Non-PWN WP coverage', '', '| WP | method card(s) |', '|---|---|']
+    for c in non_pwn_cases:
+        lines.append('| `' + c['id'] + '` | ' + ', '.join('`'+x+'`' for x in c['method_links']) + ' |')
     lines += ['', '## All WP cases', '', '| category | cases | PWN mapped |', '|---|---|---|']
     for category in ('PWN','Web','Crypto','Misc','Reverse'):
         subset = [c for c in cases if c['kind']=='wp' and c['category']==category]
         lines.append(f'| {category} | {len(subset)} | {sum(1 for c in subset if c["method_links"])} |')
-    lines += ['', '## Notes', '', '- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 3 newly added PWN cards, all other skill references, and the analysis/engineering references.', '- WP entries store paths and hashes, not WP content; no WP flag or writeup is returned by method_lookup.', '- The 17 original card bodies are preserved unchanged; this pass adds the three missing PWN cards and the catalog/audit rather than rewriting existing methods.']
+    lines += ['', '## Notes', '', '- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), all other skill references, and the analysis/engineering references.', '- WP entries store paths and hashes, not WP content; no WP flag or writeup is returned by method_lookup.', '- The 17 original PWN card bodies are preserved unchanged; this pass adds 24 WP method cards and the catalog/audit rather than rewriting existing methods.', '- Web1/Crypto6 have no solved writeup content and Misc6 is a survey; they remain ledger entries with generic top-level method links (no fabricated WP method).']
     (OUT / 'COMPLETENESS.md').write_text('\n'.join(lines) + '\n')
     print(json.dumps(checks, ensure_ascii=False, indent=2))
     if not checks['allMethodFilesClassified'] or missing_new or not checks['original17PwnCardsPresent']:

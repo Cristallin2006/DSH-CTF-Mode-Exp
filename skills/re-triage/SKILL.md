@@ -53,3 +53,9 @@ Unity 的输入校验与场景探索按用户目标及实际入口分流；NES �
 | `references/pyc-bytecode.md` | pyc/PyInstaller 样本：magic→版本判定、反编译器选择矩阵、PyArmor 识别 |
 | `references/firmware.md` | 固件镜像：binwalk/熵判型、文件系统提取、ARM/MIPS 基址反推导入 Ghidra |
 | `references/ollvm-deobf.md` | OLLVM 混淆的工具级执行：选型决策表、手工 deflat、claripy 化简 |
+
+## 通用方法卡补充
+
+以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
+
+- [多架构固件与 OTA 升级包的校验链逆向及加密载荷分析](references/firmware-keymat-ota.md)

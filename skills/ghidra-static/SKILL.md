@@ -62,3 +62,9 @@ description: 恢复二进制函数语义、控制流/数据流、常量与算法
 - [tools](references/tools.md)：当前问题涉及文件名对应专题时按需读取。
 - [windows-exception-flow](references/windows-exception-flow.md)：当前问题涉及文件名对应专题时按需读取。
 - [x86-edge-semantics](references/x86-edge-semantics.md)：当前问题涉及文件名对应专题时按需读取。
+
+## 通用方法卡补充
+
+以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
+
+- [ELF 加载期重定位壳与可逆校验分析](references/elf-loader-slack-iframe.md)

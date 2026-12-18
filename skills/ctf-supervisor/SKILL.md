@@ -14,6 +14,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 3. 派发前 `dsh_orchestration enable` 必须使用 `max_parallel: 1`。
 4. 同一时间只允许一个主 Solver。不得添加 observer、第二个 primary 或在主 Solver 未结束时另开 Solver。
 5. 主 Solver 的 `add` 必须提供非空 `skill_plan.required`；至少包含与目标匹配的专业 skill。方法卡必须写入 `references`（如 `references/browser-pwn.md`），由宿主完整加载。
+   - `add` 前必须先调用 `method_lookup`；host 会检查当前会话的 lookup 回执。若 lookup 返回了结果，Solver 的至少一个 method reference 必须来自该结果；无匹配时可继续用基础方法卡。
 6. 不要只依赖“已调用 skill 工具”或摘要；以 `skill_delivery`/宿主回执为准。缺卡、缺交付、计划为空时先修正，不进入执行。
 7. 派发前调用 `method_lookup`：用当前观察/标签检索，把返回的 `skill` 和 `reference` 写入 Solver 的 `skill_plan`；可用 `skills` 限定域。不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
 8. 监管自己保持证据意识：候选/局部成就不等于目标接受；最终结果由 Solver 提供证据、你复核。

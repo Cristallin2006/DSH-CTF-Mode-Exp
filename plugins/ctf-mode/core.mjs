@@ -21,7 +21,7 @@ export class CtfMode {
   state(agent){
     if(!isMain(agent))throw Error('CTF route selection belongs to the main session');
     const id=agent.session.header.id;
-    if(!this.sessions.has(id))this.sessions.set(id,{mode:null,preference:this.mode==='auto'?this.defaultPreference():this.mode,reason:null,plan:null,revision:0,verified:null,prepared:null,error:null});
+    if(!this.sessions.has(id))this.sessions.set(id,{mode:null,preference:this.mode==='auto'?this.defaultPreference():this.mode,reason:null,plan:null,revision:0,verified:null,prepared:null,error:null,methodLookupCalled:false,methodRefs:new Set()});
     return this.sessions.get(id);
   }
   status(agent){
@@ -49,7 +49,7 @@ export class CtfMode {
     if(input.mode==='solo'&&orchestration?.current_run)throw Error('Disable/drain the existing orchestration run before selecting solo; CTF mode never cancels work implicitly');
     if(s.revision!==revision)throw Error('CTF state changed; refresh and retry');
     input.signal?.throwIfAborted();
-    s.mode=input.mode;s.reason=input.reason;s.plan=plan;s.revision++;s.verified=null;s.prepared=null;s.error=null;
+    s.mode=input.mode;s.reason=input.reason;s.plan=plan;s.revision++;s.verified=null;s.prepared=null;s.error=null;s.methodLookupCalled=false;s.methodRefs=new Set();
     return this.status(agent);
   }
   setPreference(agent,preference,expectedRevision){
@@ -152,6 +152,13 @@ export class CtfMode {
       if(!required.length)return {kind:'deny',reason:'Supervised mode requires a non-empty skill_plan.required for the primary Solver'};
       const references=required.flatMap(v=>Array.isArray(v.references)?v.references:[]).filter(v=>typeof v==='string'&&v.trim());
       if(!references.length)return {kind:'deny',reason:'Supervised mode requires at least one method-card reference in the primary Solver skill_plan'};
+      const s=this.state(exec.agent);
+      if(!s.methodLookupCalled)return {kind:'deny',reason:'Call method_lookup with current observations before adding the primary Solver'};
+      if(s.methodRefs.size>0){
+        const planned=required.flatMap(v=>Array.isArray(v.references)?v.references.map(reference=>`${v.name}:${reference}`):[]);
+        if(!planned.some(key=>s.methodRefs.has(key)))
+          return {kind:'deny',reason:'At least one Solver method-card reference must come from the current method_lookup results'};
+      }
       let health;
       try{health=await this.orchestrationHealth(exec.agent);}catch(error){return {kind:'deny',reason:'Orchestration health unavailable: '+String(error.message).slice(0,200)};}
       if(health?.current_run?.unsettled)return {kind:'deny',reason:'A primary Solver is still running; steer or follow up it instead of adding another'};
@@ -178,4 +185,12 @@ export class CtfMode {
   }
   forget(agent){this.sessions.delete(agent?.session?.header?.id);}
   close(){this.sessions.clear();}
+  recordMethodLookup(agent,result){
+    if(!isMain(agent))return;
+    const s=this.state(agent);
+    s.methodLookupCalled=true;
+    for(const match of Array.isArray(result?.matches)?result.matches:[]){
+      if(typeof match?.skill==='string'&&typeof match?.reference==='string')s.methodRefs.add(`${match.skill}:${match.reference}`);
+    }
+  }
 }

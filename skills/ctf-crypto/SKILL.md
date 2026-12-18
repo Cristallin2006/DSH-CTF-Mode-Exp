@@ -45,3 +45,13 @@ SMT、剥离、代数化简、枚举按结构与代价选择，无统一固定�
 | 需要 Z3 解约束 | `zkp-and-advanced.md` 的 Z3 指南 + `advanced-math.md` |
 
 `quick-reference.md` 用于专题不明时的速查；只读取当前相关资料。
+
+## 通用方法卡补充
+
+以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
+
+- [含噪浮点树结构的数值一致性审计与鲁棒验证](references/falcon-tree-noisy-ls.md)
+- [双阶段可逆分组变换：中间相遇与部分状态指纹匹配](references/custom-cipher-lane-mitm.md)
+- [环上小噪声分布的识别与证据验证](references/ring-lwe-search.md)
+- [证明协议中随机数生成器可预测性与宽松验证器的组合风险](references/zk-proof-record-recovery.md)
+- [已知部分因子的 RSA 小根恢复与单因子解密](references/rsa-known-bits-fault.md)

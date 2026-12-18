@@ -33,8 +33,10 @@ export async function apply(ctx,config={}){
   const lookup={name:'method_lookup',description:'Search the experimental CTF method catalog by current observations and optional tags/skills. Returns ranked method cards with skill and reference paths, why they matched, summaries, and headings. Pass the selected skill/reference to the Solver skill_plan; host loads complete cards. It does not read the private WP case ledger, run target tools, start workers, or grant permissions.',
     parameters:{type:'object',properties:{observations:string,tags:strings,skills:strings,limit:{type:'integer',minimum:1,maximum:12}},required:['observations'],additionalProperties:false},
     output:{schema:{type:'string'},render(_args,value){return [{type:'text',text:value}];}},
-    async execute(args){
-      return JSON.stringify(searchMethods(args));
+    async execute(args,exec){
+      const result=searchMethods(args);
+      if(isMain(exec?.agent))mode.recordMethodLookup(exec.agent,result);
+      return JSON.stringify(result);
     }};
   ctx.effect(()=>ctx.tools.register(lookup),'ctf-mode: method catalog lookup');
 }

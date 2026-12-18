@@ -39,9 +39,11 @@ assert.equal((await call('dsh_orchestration', {action: 'enable', options: {max_p
 assert.equal((await call('dsh_orchestration', {action: 'enable', options: {max_parallel: 1}})), null);
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [], none_reason: 'no'}}})).kind, 'deny');
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture'}]}}})).kind, 'deny');
+assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})).kind, 'deny');
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', role: 'observer', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture'}]}}})).kind, 'deny');
+mode.recordMethodLookup(a, {matches: [{skill: 'ctf-misc', reference: 'references/fixture.md'}]});
 run = {task: 'fixture-task', state: 'running', unsettled: true};
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})).kind, 'deny');
 run = null;
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})), null);
-console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'observer rejected', 'one unsettled primary solver at a time'], externalModelCalls: 0, externalTargetRequests: 0}));
+console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'method_lookup required before add', 'observer rejected', 'one unsettled primary solver at a time'], externalModelCalls: 0, externalTargetRequests: 0}));

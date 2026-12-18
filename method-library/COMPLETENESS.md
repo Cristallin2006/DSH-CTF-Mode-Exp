@@ -1,8 +1,10 @@
 # Experimental CTF method library: completeness report
 
-- Generated: 2026-12-18T08:25:13.468119+00:00
-- Skills markdown files: 241 (method entries 215, skill entries 18, case libraries 8, unclassified 0)
+- Generated: 2026-12-18T08:41:29.480838+00:00
+- Skills markdown files: 262 (method entries 236, skill entries 18, case libraries 8, unclassified 0)
 - WP writeups: 41 (PWN 17), all PWN WPs mapped: True
+- Non-PWN WP writeups: 24, all mapped: True
+- No-substantive-WP cases (unsolved/trivial; mapped to generic base methods): Crypto6_crp-11741, Misc6_问卷调查, Web1_BlindReview
 - PWN method-card references: 48 (17 original cards preserved: True; new 3 cards present: True)
 - Duplicate method IDs: 0; dangling method paths: 0
 
@@ -43,6 +45,35 @@ Case-library files (excluded from method_lookup):
 | `PWN8_drywell` | `pwn-exploit/references/heap-nibble` |
 | `PWN9_easytl` | `pwn-exploit/references/tls-callback-psk` |
 
+## Non-PWN WP coverage
+
+| WP | method card(s) |
+|---|---|
+| `Web1_BlindReview` | `ctf-web/references/core-observations`, `ctf-web/references/differential-diagnostics` |
+| `Web2_cwp` | `ctf-web/references/web-batch-trust-boundaries` |
+| `Web3_ezphp` | `ctf-web/references/php-ssrf-session-pop` |
+| `Web4_ezstar` | `ctf-web/references/web-proxy-internal-binary` |
+| `Web5_ezcms` | `ctf-web/references/web-parser-trust-and-upload` |
+| `Web6_Crack a Little Smile` | `ctf-web/references/php-unserialize-lifecycle` |
+| `Web7_fault_web_and_fault_hash` | `ctf-web/references/web-auth-config-ci-cache` |
+| `Web8_vaultlink` | `ctf-web/references/url-parse-ssrf` |
+| `Web9_vaultlink_revenge` | `ctf-web/references/gateway-session-boundary` |
+| `Crypto1_frozen` | `ctf-crypto/references/falcon-tree-noisy-ls` |
+| `Crypto2_vmshare` | `ctf-crypto/references/custom-cipher-lane-mitm` |
+| `Crypto3_hoRRibleRing` | `ctf-crypto/references/ring-lwe-search` |
+| `Crypto4_zkRSA` | `ctf-crypto/references/zk-proof-record-recovery` |
+| `Crypto5_crp-12025` | `ctf-crypto/references/rsa-known-bits-fault` |
+| `Crypto6_crp-11741` | `ctf-crypto/references/crypto-attack-contracts` |
+| `Misc1_宇宙微波背景辐射` | `ctf-misc/references/time-correlation-frame-order` |
+| `Misc2_0perator` | `ctf-misc/references/kiosk-totp-component-build` |
+| `Misc3_NeuronShuffle` | `ctf-misc/references/predictable-seed-weight-placement` |
+| `Misc4_谍影重重7` | `ctf-misc/references/traffic-console-credential-chain` |
+| `Misc5_Dreambound` | `ctf-misc/references/blackbox-model-discovery` |
+| `Misc6_问卷调查` | `ctf-misc/quick-reference` |
+| `Reverse1_ELFStudy` | `ghidra-static/references/elf-loader-slack-iframe` |
+| `Reverse2_firmware` | `re-triage/references/firmware-keymat-ota` |
+| `Reverse3_license` | `re-dynamic/references/trap-trace-instruction-decrypt` |
+
 ## All WP cases
 
 | category | cases | PWN mapped |
@@ -55,6 +86,7 @@ Case-library files (excluded from method_lookup):
 
 ## Notes
 
-- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 3 newly added PWN cards, all other skill references, and the analysis/engineering references.
+- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), all other skill references, and the analysis/engineering references.
 - WP entries store paths and hashes, not WP content; no WP flag or writeup is returned by method_lookup.
-- The 17 original card bodies are preserved unchanged; this pass adds the three missing PWN cards and the catalog/audit rather than rewriting existing methods.
+- The 17 original PWN card bodies are preserved unchanged; this pass adds 24 WP method cards and the catalog/audit rather than rewriting existing methods.
+- Web1/Crypto6 have no solved writeup content and Misc6 is a survey; they remain ledger entries with generic top-level method links (no fabricated WP method).

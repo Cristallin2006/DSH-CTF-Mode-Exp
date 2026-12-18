@@ -10,20 +10,21 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 215, 'method count');
+check(index.methods.length === 236, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 241, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 262, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-checks.push('241 skill markdown files classified (215 methods, 18 skill entries, 8 case libraries)');
+checks.push('262 skill markdown files classified (236 methods, 18 skill entries, 8 case libraries)');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
 check(wpCases.length === 41, '41 WP cases');
 check(pwnCases.length === 17, '17 PWN WP cases');
 check(pwnCases.every(item => item.method_links.length > 0), 'PWN WPs mapped');
-check(pwnCases.every(item => item.method_links.every(id => methods.has(id))), 'PWN method targets resolve');
+check(wpCases.every(item => item.method_links.length > 0), 'all WPs mapped');
+check(wpCases.every(item => item.method_links.every(id => methods.has(id))), 'WP method targets resolve');
 check(wpCases.every(item => existsSync(item.writeup_path)), 'WP writeups exist');
 check(['PWN14_hexachord','PWN16_shadowledger','PWN17_Ironclad'].every(id => pwnCases.find(item => item.id === id)?.method_links.some(link => methods.has(link))), 'new PWN WP cards mapped');
 check(methods.has('pwn-exploit/references/constrained-polyglot'), 'constraint card indexed');
@@ -31,7 +32,33 @@ check(methods.has('pwn-exploit/references/kvm-guest-receipts'), 'KVM guest card 
 check(methods.has('pwn-exploit/references/windows-driver-ring'), 'Windows driver card indexed');
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
-checks.push('41 WPs in ledger; 17/17 PWN mapped; all method targets resolve; 3 new PWN cards present');
+checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
+
+const nonPwn = [
+  'ctf-web/references/web-batch-trust-boundaries',
+  'ctf-web/references/php-ssrf-session-pop',
+  'ctf-web/references/web-proxy-internal-binary',
+  'ctf-web/references/web-parser-trust-and-upload',
+  'ctf-web/references/php-unserialize-lifecycle',
+  'ctf-web/references/web-auth-config-ci-cache',
+  'ctf-web/references/url-parse-ssrf',
+  'ctf-web/references/gateway-session-boundary',
+  'ctf-crypto/references/falcon-tree-noisy-ls',
+  'ctf-crypto/references/custom-cipher-lane-mitm',
+  'ctf-crypto/references/ring-lwe-search',
+  'ctf-crypto/references/zk-proof-record-recovery',
+  'ctf-crypto/references/rsa-known-bits-fault',
+  'ctf-misc/references/time-correlation-frame-order',
+  'ctf-misc/references/kiosk-totp-component-build',
+  'ctf-misc/references/predictable-seed-weight-placement',
+  'ctf-misc/references/traffic-console-credential-chain',
+  'ctf-misc/references/blackbox-model-discovery',
+  'ghidra-static/references/elf-loader-slack-iframe',
+  're-triage/references/firmware-keymat-ota',
+  're-dynamic/references/trap-trace-instruction-decrypt',
+];
+check(nonPwn.every(id => methods.has(id)), '21 non-PWN cards indexed');
+checks.push('24 new WP method cards indexed across web/crypto/misc/reverse plus 3 PWN cards');
 
 const original = [
   'tls-callback-psk','big-endian-uclibc','blind-oracle','gc-managed-runtime','js-engine-bytecode','protocol-data-only','decoy-triage','jit-sandbox','kvm-ioctl','kernel-no-attachment','heap-nibble','blind-forgery','qemu-device','threaded-queue','two-stage-service','leak-finding','browser-pwn',
@@ -50,6 +77,11 @@ const casesQueries = [
   ['TLS PSK callback fork oracle', 'pwn-exploit/references/tls-callback-psk'],
   ['no output seccomp blind oracle', 'pwn-exploit/references/blind-oracle'],
   ['heap high nibble key oracle unsorted', 'pwn-exploit/references/heap-nibble'],
+  ['batch execution SQL injection identity PHP shell', 'ctf-web/references/web-batch-trust-boundaries'],
+  ['SSRF PHP session deserialization Redis POP chain', 'ctf-web/references/php-ssrf-session-pop'],
+  ['Falcon tree bit flip least squares recovery', 'ctf-crypto/references/falcon-tree-noisy-ls'],
+  ['kiosk TOTP component manifest build boundary', 'ctf-misc/references/kiosk-totp-component-build'],
+  ['trap instruction decryption Unicorn execution trace', 're-dynamic/references/trap-trace-instruction-decrypt'],
 ];
 for (const [query, expected] of casesQueries) {
   const result = searchMethods({observations: query, limit: 5});

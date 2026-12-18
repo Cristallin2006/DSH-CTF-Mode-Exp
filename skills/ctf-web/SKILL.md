@@ -59,3 +59,16 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 ## 登录受阻与请求成本
 
 认证信息不完整、准备候选尝试、响应同质或服务退化时，读取 [login-evidence.md](references/login-evidence.md)。受控任务使用 dsh_control，普通网络脚本不自动受其预算约束。
+
+## 通用方法卡补充
+
+以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
+
+- [多信任边界串联：从批量执行器错位到高权限服务的通用排查方法卡](references/web-batch-trust-boundaries.md)
+- [SSRF 到 PHP Session 对象注入的链式审计方法卡](references/php-ssrf-session-pop.md)
+- [通过反向代理审计内网二进制服务](references/web-proxy-internal-binary.md)
+- [Web 应用多层信任边界与输入解析一致性审计](references/web-parser-trust-and-upload.md)
+- [PHP 不可信反序列化与对象生命周期安全审计](references/php-unserialize-lifecycle.md)
+- [Web 鉴权、动态配置与 CI 缓存信任链安全审计](references/web-auth-config-ci-cache.md)
+- [URL 解析差异导致的 SSRF 风险审计](references/url-parse-ssrf.md)
+- [多层网关解析一致性与权限边界验证](references/gateway-session-boundary.md)
