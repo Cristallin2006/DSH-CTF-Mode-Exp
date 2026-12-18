@@ -150,6 +150,8 @@ export class CtfMode {
       if(options.role==='observer')return {kind:'deny',reason:'Supervised mode permits one primary Solver, not an observer'};
       const required=Array.isArray(options.skill_plan?.required)?options.skill_plan.required.filter(v=>v&&typeof v.name==='string'&&v.name):[];
       if(!required.length)return {kind:'deny',reason:'Supervised mode requires a non-empty skill_plan.required for the primary Solver'};
+      const references=required.flatMap(v=>Array.isArray(v.references)?v.references:[]).filter(v=>typeof v==='string'&&v.trim());
+      if(!references.length)return {kind:'deny',reason:'Supervised mode requires at least one method-card reference in the primary Solver skill_plan'};
       let health;
       try{health=await this.orchestrationHealth(exec.agent);}catch(error){return {kind:'deny',reason:'Orchestration health unavailable: '+String(error.message).slice(0,200)};}
       if(health?.current_run?.unsettled)return {kind:'deny',reason:'A primary Solver is still running; steer or follow up it instead of adding another'};
