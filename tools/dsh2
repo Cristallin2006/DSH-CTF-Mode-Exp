@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+# dsh2 web -> boot the isolated experimental CTF profile on port 3081.
+# The optional leading "web" is accepted for parity with `dsh web`.
+if [ "${1:-}" = "web" ]; then shift; fi
+has_port=0
+for arg in "$@"; do
+  case "$arg" in
+    --port|--port=*) has_port=1 ;;
+  esac
+done
+if [ "$has_port" -eq 0 ]; then
+  set -- --port 3081 "$@"
+fi
+exec dsh --profile ctf-mod-exp "$@"
