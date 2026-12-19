@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0-exp.6 — Phase 1 Web/Reverse adapters and old-session replay, 2026-12-19
+
+- Add conservative Web adapters: loop-aware Bash/curl command parsing, target-origin filtering from task/target hints, method/query/body parameter extraction, canonical origin/endpoint/parameter nodes, and attempt bridges. No tool execution and no raw query/cookie/header values in the map.
+- Add conservative Reverse adapters: per-task sha256sum binary mapping, Ghidra RPC command parsing with shell-loop expansion, function-by-hash/VA nodes, binary membership edges, and attempt bridges. Non-function RPC subcommands (e.g. read-bytes) do not become function nodes.
+- Extend host capture to run domain adapters with the current Solver result content and store derived nodes/edges in the event log/projections. Adapter state is scoped per task; no extra agent or Solver tool is created.
+- Add `tools/evaluate-topology-sessions.mjs` to replay v3/v4 session logs locally, compare two replays structurally, and check a session expectation manifest without printing raw tool content.
+- Local old-session evaluation (not committed as raw data): 10 Web/Reverse sessions replayed stably; 6 curated sessions passed required/forbidden node/edge checks using the prior solving logs. Coverage limits remain documented: Web extraction is limited to statically readable Bash/web-fetch requests; sessions without target metadata do not get guessed origins; UI and Solver read access remain unimplemented.
+
 ## 0.8.0-exp.5 — Phase 0 supervised topology service, 2026-12-19
 
 - Add the experimental `ctf-topology` host plugin and `dsh_ctf_topology` supervisor tool. It automatically captures active primary-Solver tool results from DSH `tools/result` into a separate SQLite exploration map; every tool call becomes an Intent/Attempt/Observation DAG with evidence references. It does not store tool arguments/content, call a model, execute target tools, dispatch work, or grant permissions.

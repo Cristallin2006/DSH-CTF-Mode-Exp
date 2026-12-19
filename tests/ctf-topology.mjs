@@ -14,7 +14,10 @@ process.env.DSH_HOME=temp;
 function analysisFixture(){
   const db=new DatabaseSync(path.join(analysisRoot,'state.sqlite3'));
   db.exec(`CREATE TABLE orch_runs(task TEXT PRIMARY KEY,owner TEXT NOT NULL,host TEXT NOT NULL,pid INTEGER NOT NULL,identity TEXT NOT NULL,data TEXT NOT NULL);
-    CREATE TABLE orch_work(id TEXT PRIMARY KEY,task TEXT NOT NULL,epoch TEXT NOT NULL,work_key TEXT NOT NULL,data TEXT NOT NULL,UNIQUE(task,epoch,work_key));`);
+    CREATE TABLE orch_work(id TEXT PRIMARY KEY,task TEXT NOT NULL,epoch TEXT NOT NULL,work_key TEXT NOT NULL,data TEXT NOT NULL,UNIQUE(task,epoch,work_key));
+    CREATE TABLE tasks(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+    CREATE TABLE targets(task TEXT,id TEXT,generation INTEGER,data TEXT,PRIMARY KEY(task,id,generation));`);
+  db.prepare('INSERT INTO tasks VALUES(?,?)').run('task-1',JSON.stringify({constraints:{target:'http://127.0.0.1:18080'}}));
   const run={epoch:'epoch-1',state:'enabled',targets:[{id:'service',generation:1}]};
   db.prepare('INSERT INTO orch_runs VALUES(?,?,?,?,?,?)').run('task-1','main-session','fixture',1,'fixture',JSON.stringify(run));
   const work={id:'solver-1',task:'task-1',epoch:'epoch-1',key:'s1',role:'solver',assignment_kind:'primary',state:'running',child:'solver-session'};
@@ -29,8 +32,8 @@ function fakeContext(){
 
 const mainAgent={session:{header:{id:'main-session',cwd:'/fixture'}}};
 const solverAgent={session:{header:{id:'solver-session',origin:'subagent',parentSession:'main-session',cwd:'/fixture'}}};
-function toolResult(agent,{name='bash',callId='call-1',isError=false}={}){
-  return [{name,callId,agent,arguments:{command:'echo secret-should-not-be-copied'}},{isError,content:[{type:'text',text:'secret-result-should-not-be-copied'}]}];
+function toolResult(agent,{name='bash',callId='call-1',isError=false,command='echo secret-should-not-be-copied',result='secret-result-should-not-be-copied'}={}){
+  return [{name,callId,agent,arguments:{command}},{isError,content:[{type:'text',text:result}]}];
 }
 
 analysisFixture();
@@ -93,6 +96,30 @@ assert.equal(result.counts.events,2,'captured event survives a later Solver stat
 assert.equal(result.counts.nodes,5);
 assert.equal(result.counts.edges,4);
 
+// Task target hints flow into the Web adapter; raw target/query values are not
+// copied, and the bridge from the attempt remains present.
+{
+  const db=new DatabaseSync(path.join(analysisRoot,'state.sqlite3'));
+  const row=db.prepare('SELECT data FROM orch_work WHERE id=?').get('solver-1');
+  const work=JSON.parse(row.data);work.state='running';
+  db.prepare('UPDATE orch_work SET data=? WHERE id=?').run(JSON.stringify(work),'solver-1');
+  db.close();
+}
+emit(toolResult(solverAgent,{callId:'call-web',command:'curl -sS "http://127.0.0.1:18080/login?token=rawquery"'}));
+view=JSON.parse(await mapTool.execute({action:'view',options:{limit:50}},{agent:mainAgent}));
+const webEndpoint=view.nodes.find(n=>n.kind==='web.endpoint');
+assert.ok(webEndpoint,'task target hints should feed the Web adapter');
+assert.equal(webEndpoint.key,'web:endpoint:GET:http://127.0.0.1:18080/login');
+assert.equal(JSON.stringify(view).includes('rawquery'),false,'Web query value must not be copied');
+assert(view.edges.some(e=>e.kind==='OBSERVED'&&e.src.includes('call-web')));
+
+const reverseHash='ab'.repeat(32);
+emit(toolResult(solverAgent,{callId:'call-hash',command:'sha256sum ./chall',result:`${reverseHash}  ./chall`}));
+emit(toolResult(solverAgent,{callId:'call-decompile',command:'python3 "$SK/rpc_driver.py" decompile ./chall 0x401000'}));
+view=JSON.parse(await mapTool.execute({action:'view',options:{limit:50}},{agent:mainAgent}));
+assert(view.nodes.some(n=>n.key===`rev:binary:${reverseHash}`),'live result text must seed Reverse binary mapping');
+assert(view.nodes.some(n=>n.key===`rev:function:${reverseHash}:401000`),'live Bash result must feed Reverse function extraction');
+
 // Subagents cannot call the Supervisor map tool.
 await assert.rejects(()=>mapTool.execute({action:'overview'},{agent:solverAgent}),/main-session supervisor/i);
 
@@ -108,4 +135,4 @@ assert.equal(fs.existsSync(path.join(temp,'analysis-state')),false);
 
 for(const dispose of fake.effects)await dispose();
 fs.rmSync(temp,{recursive:true,force:true});
-console.log(JSON.stringify({ok:true,checks:['host tool-result capture','supervisor self-call excluded','idempotent duplicate','generic DAG/evidence','review revision conflict','review queue low-risk filter','diff','main-session-only tool','experiment path guard','no raw args/content copied','no production analysis-state path'],externalModelCalls:0,externalTargetRequests:0}));
+console.log(JSON.stringify({ok:true,checks:['host tool-result capture','supervisor self-call excluded','idempotent duplicate','generic DAG/evidence','review revision conflict','review queue low-risk filter','diff','target hints feed Web adapter','query value not copied','live Reverse hash and function extraction','main-session-only tool','experiment path guard','no raw args/content copied','no production analysis-state path'],externalModelCalls:0,externalTargetRequests:0}));

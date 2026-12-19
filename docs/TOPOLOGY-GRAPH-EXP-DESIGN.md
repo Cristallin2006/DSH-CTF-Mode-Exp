@@ -1,6 +1,6 @@
 # 实验版拓扑图与探索地图设计
 
-状态：**Phase 0 已实现并做合成验证**（宿主捕获、通用意图/尝试/观察 DAG、主会话只读/复核工具、独立状态库与隔离门）；Web/Reverse 域适配器、覆盖记录生产者、UI 与 Solver 查询尚未实现。  
+状态：**Phase 0 与 Phase 1 的 Web/Reverse 保守适配器、旧会话重放评估已实现**；可视化 UI、覆盖记录生产者、Solver 只读查询、Web 录包代理与 Pwn/Crypto/Misc 适配器尚未实现。
 范围：`DSH-CTF-Mode-Exp` / `ctf-mod-exp` profile。正式 `web` profile、3080 服务、正式 `DSH-CTF-Mode` 仓库保持不变。  
 基线：现有实验版为固定 `supervised`：**主会话是监管指挥（兼复核），唯一一个 primary Solver 负责解题**；没有独立 supervisor、没有 Observer，`max_parallel=1`。本方案不增加第三个 agent。
 

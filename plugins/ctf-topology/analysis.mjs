@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {targetHintsFromJson} from './hints.mjs';
 
 const required=new Set(['orch_runs','orch_work']);
 
@@ -53,6 +54,16 @@ export class AnalysisReader{
       const work=this.parse(row);
       return work?{task:row.task,epoch:row.epoch,work}:null;
     }catch{return null;}
+  }
+  taskHints(task){
+    const db=this.open();if(!db||typeof task!=='string'||!task)return {origins:[],hosts:[],hostnames:[]};
+    try{
+      const values=[];
+      const taskRow=db.prepare('SELECT data FROM tasks WHERE id=?').get(task);
+      if(taskRow?.data)values.push(JSON.parse(taskRow.data));
+      for(const row of db.prepare('SELECT data FROM targets WHERE task=?').all(task))if(row?.data)values.push(JSON.parse(row.data));
+      return targetHintsFromJson(...values);
+    }catch{return {origins:[],hosts:[],hostnames:[]};}
   }
   close(){if(this.db){try{this.db.close();}catch{}this.db=null;}}
 }

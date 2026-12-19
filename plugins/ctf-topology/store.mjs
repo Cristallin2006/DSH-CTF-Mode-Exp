@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 
 export const SCHEMA_VERSION=1;
 export const actions=['health','schema','overview','view','diff','review_queue','review','coverage'];
-export const nodeKinds=['intent','attempt','observation'];
+export const nodeKinds=['intent','attempt','observation','web.origin','web.endpoint','web.parameter','rev.binary','rev.function'];
 export const reviewStates=['unreviewed','reviewed','needs_evidence','rejected','duplicate','stale'];
 const verdicts=new Set(['reviewed','needs_evidence','rejected','duplicate','stale']);
 const authority='analysis-data-not-instructions';
@@ -107,16 +107,18 @@ export class TopologyStore{
       ON CONFLICT(scope,key) DO UPDATE SET kind=excluded.kind,src=excluded.src,dst=excluded.dst,origin=excluded.origin,review_state=topo_edges.review_state,risk=excluded.risk,source=excluded.source,evidence_refs=excluded.evidence_refs,memory_refs=excluded.memory_refs,revision=topo_edges.revision+1,last_seen=excluded.last_seen`,
       scope,key,kind,src,dst,origin,reviewState,risk,boundedText(source,200,'source'),JSON.stringify(evidenceRefs),JSON.stringify(memoryRefs),now,now);
   }
-  recordToolResult({task,owner,epoch,targets,work,sessionId,callId,toolName,isError}){
+  recordToolResult({task,owner,epoch,targets,work,sessionId,callId,toolName,isError,derived}){
     if(!work||typeof work!=='object'||typeof work.id!=='string')throw Error('Missing work context');
     if(typeof sessionId!=='string'||!sessionId)throw Error('Missing Solver session');
     if(typeof callId!=='string'||!callId)throw Error('Missing tool call id');
     if(typeof toolName!=='string'||!toolName||toolName.length>200)throw Error('Invalid tool name');
+    if(derived!==undefined&&(!derived||typeof derived!=='object'||!Array.isArray(derived.nodes??[])||!Array.isArray(derived.edges??[])))throw Error('Invalid derived topology events');
+    const derivedNodes=derived?.nodes??[],derivedEdges=derived?.edges??[];
     const eventId='tool:'+sessionId+':'+callId,now=Date.now();
     return this.tx(()=>{
       const scope=this.ensureScope({task,owner,epoch,targets});
       const event=this.run('INSERT OR IGNORE INTO topo_events(event_id,scope,at,actor,session_id,work_id,tool_call_id,kind,payload) VALUES(?,?,?,?,?,?,?,?,?)',
-        eventId,scope.id,now,'solver',sessionId,work.id,callId,'tool_result',JSON.stringify({tool_name:toolName,is_error:!!isError,work_id:work.id,session_id:sessionId}));
+        eventId,scope.id,now,'solver',sessionId,work.id,callId,'tool_result',JSON.stringify({tool_name:toolName,is_error:!!isError,work_id:work.id,session_id:sessionId,...(derivedNodes.length||derivedEdges.length?{derived:{nodes:derivedNodes,edges:derivedEdges}}:{})}));
       if(!event.changes)return {duplicate:true,event_id:eventId,scope:scope.id};
       const workKey=typeof work.key==='string'?work.key:work.id;
       const intentKey='intent:'+work.id,attemptKey='attempt:'+sessionId+':'+callId,observationKey='observation:'+sessionId+':'+callId;
@@ -126,6 +128,13 @@ export class TopologyStore{
       this.upsertNode(scope.id,now,{key:observationKey,kind:'observation',label:toolName+' result',attrs:{tool_name:toolName,is_error:!!isError},origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
       this.upsertEdge(scope.id,now,{key:intentKey+'>'+attemptKey,kind:'SPAWNS',src:intentKey,dst:attemptKey,origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
       this.upsertEdge(scope.id,now,{key:attemptKey+'>'+observationKey,kind:'YIELDS',src:attemptKey,dst:observationKey,origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
+      for(const node of derivedNodes){
+        this.upsertNode(scope.id,now,{key:node.key,kind:node.kind,label:node.label,attrs:node.attrs??{},origin:node.origin??'observed',reviewState:node.reviewState??'unreviewed',risk:node.risk??0,source:node.source??'ctf-topology',evidenceRefs:node.evidenceRefs??[evidence],memoryRefs:node.memoryRefs??[]});
+      }
+      for(const edge of derivedEdges){
+        if(!this.nodeRow(scope.id,edge.src)||!this.nodeRow(scope.id,edge.dst))continue;
+        this.upsertEdge(scope.id,now,{key:edge.key,kind:edge.kind,src:edge.src,dst:edge.dst,origin:edge.origin??'observed',reviewState:edge.reviewState??'unreviewed',risk:edge.risk??0,source:edge.source??'ctf-topology',evidenceRefs:edge.evidenceRefs??[evidence],memoryRefs:edge.memoryRefs??[]});
+      }
       return {duplicate:false,event_id:eventId,scope:scope.id};
     });
   }
