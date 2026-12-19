@@ -9,7 +9,7 @@
 | `analysis-memory` | 结构化记忆、目标地图 v1、可选参考导航与工作区方法库 v1、`dsh_handoff` 材料交接，以及独立的只读有限协作 |
 | `analysis-control` | 按宿主导入策略控制 HTTP(S) 预算、速率、origin 与 vault 引用 |
 | `analysis-orchestration` 0.8.1 | 实验性专职编排、持续型 Solver、重要前提失效、受限记忆召回与第二角度复核 |
-| `ctf-topology` | Phase 1 宿主自动探索拓扑：监听 Solver 工具结果，通用 DAG + Web/Reverse 保守适配器，独立 `topology-state-exp` 库，主会话只读/复核与实验客户端只读拓扑图；无第三个 agent、无目标执行 |
+| `ctf-topology` | Phase 1 宿主自动探索拓扑：监听 Solver 工具结果，通用 DAG（安全动作标签）+ Web/Reverse/Artifact 保守适配器，独立 `topology-state-exp` 库，主会话只读/复核与实验客户端只读拓扑图/重任务时间线；无第三个 agent、无目标执行 |
 
 要求 Linux 原生文件系统上的独立状态目录（不要放到 WSL `/mnt/` 盘）。验收宿主为 DSH 0.1.5-rc.3、Node.js 24.21.0，需原生 SQLite 和持续型子代理接口。
 

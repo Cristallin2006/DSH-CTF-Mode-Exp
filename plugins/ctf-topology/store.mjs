@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 
 export const SCHEMA_VERSION=1;
 export const actions=['health','schema','overview','view','diff','review_queue','review','coverage'];
-export const nodeKinds=['intent','attempt','observation','web.origin','web.endpoint','web.parameter','rev.binary','rev.function'];
+export const nodeKinds=['intent','attempt','observation','web.origin','web.endpoint','web.parameter','rev.binary','rev.function','artifact.file'];
 export const reviewStates=['unreviewed','reviewed','needs_evidence','rejected','duplicate','stale'];
 const verdicts=new Set(['reviewed','needs_evidence','rejected','duplicate','stale']);
 const authority='analysis-data-not-instructions';
@@ -122,25 +122,27 @@ export class TopologyStore{
       ON CONFLICT(scope,key) DO UPDATE SET kind=excluded.kind,src=excluded.src,dst=excluded.dst,origin=excluded.origin,review_state=topo_edges.review_state,risk=excluded.risk,source=excluded.source,evidence_refs=excluded.evidence_refs,memory_refs=excluded.memory_refs,revision=topo_edges.revision+1,last_seen=excluded.last_seen`,
       scope,key,kind,src,dst,origin,reviewState,risk,boundedText(source,200,'source'),JSON.stringify(evidenceRefs),JSON.stringify(memoryRefs),now,now);
   }
-  recordToolResult({task,owner,epoch,targets,work,sessionId,callId,toolName,isError,derived}){
+  recordToolResult({task,owner,epoch,targets,work,sessionId,callId,toolName,isError,derived,actionLabel}){
     if(!work||typeof work!=='object'||typeof work.id!=='string')throw Error('Missing work context');
     if(typeof sessionId!=='string'||!sessionId)throw Error('Missing Solver session');
     if(typeof callId!=='string'||!callId)throw Error('Missing tool call id');
     if(typeof toolName!=='string'||!toolName||toolName.length>200)throw Error('Invalid tool name');
+    if(actionLabel!==undefined&&(typeof actionLabel!=='string'||!actionLabel||actionLabel.length>500))throw Error('Invalid action label');
     if(derived!==undefined&&(!derived||typeof derived!=='object'||!Array.isArray(derived.nodes??[])||!Array.isArray(derived.edges??[])))throw Error('Invalid derived topology events');
     const derivedNodes=derived?.nodes??[],derivedEdges=derived?.edges??[];
     const eventId='tool:'+sessionId+':'+callId,now=Date.now();
+    const action=actionLabel??toolName;
     return this.tx(()=>{
       const scope=this.ensureScope({task,owner,epoch,targets});
       const event=this.run('INSERT OR IGNORE INTO topo_events(event_id,scope,at,actor,session_id,work_id,tool_call_id,kind,payload) VALUES(?,?,?,?,?,?,?,?,?)',
-        eventId,scope.id,now,'solver',sessionId,work.id,callId,'tool_result',JSON.stringify({tool_name:toolName,is_error:!!isError,work_id:work.id,session_id:sessionId,...(derivedNodes.length||derivedEdges.length?{derived:{nodes:derivedNodes,edges:derivedEdges}}:{})}));
+        eventId,scope.id,now,'solver',sessionId,work.id,callId,'tool_result',JSON.stringify({tool_name:toolName,action_label:action,is_error:!!isError,work_id:work.id,session_id:sessionId,...(derivedNodes.length||derivedEdges.length?{derived:{nodes:derivedNodes,edges:derivedEdges}}:{})}));
       if(!event.changes)return {duplicate:true,event_id:eventId,scope:scope.id};
       const workKey=typeof work.key==='string'?work.key:work.id;
       const intentKey='intent:'+work.id,attemptKey='attempt:'+sessionId+':'+callId,observationKey='observation:'+sessionId+':'+callId;
       const evidence='tool:'+sessionId+':'+callId;
       this.upsertNode(scope.id,now,{key:intentKey,kind:'intent',label:'Intent '+workKey,attrs:{work_id:work.id,work_key:workKey,state:work.state??null,role:work.role??'solver'},origin:'observed',source:'analysis-orchestration',evidenceRefs:['orchestration:'+work.id]});
-      this.upsertNode(scope.id,now,{key:attemptKey,kind:'attempt',label:toolName,attrs:{tool_name:toolName,is_error:!!isError,work_id:work.id,session_id:sessionId},origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
-      this.upsertNode(scope.id,now,{key:observationKey,kind:'observation',label:toolName+' result',attrs:{tool_name:toolName,is_error:!!isError},origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
+      this.upsertNode(scope.id,now,{key:attemptKey,kind:'attempt',label:action,attrs:{tool_name:toolName,is_error:!!isError,work_id:work.id,session_id:sessionId},origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
+      this.upsertNode(scope.id,now,{key:observationKey,kind:'observation',label:action+' result',attrs:{tool_name:toolName,is_error:!!isError},origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
       this.upsertEdge(scope.id,now,{key:intentKey+'>'+attemptKey,kind:'SPAWNS',src:intentKey,dst:attemptKey,origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
       this.upsertEdge(scope.id,now,{key:attemptKey+'>'+observationKey,kind:'YIELDS',src:attemptKey,dst:observationKey,origin:'observed',source:'host.tools.result',evidenceRefs:[evidence]});
       for(const node of derivedNodes){
@@ -228,11 +230,11 @@ export class TopologyStore{
   }
   snapshot(scopeId,{mode='target',limit=120}={}){
     if(!['target','exploration'].includes(mode))throw Error('Invalid snapshot mode');
-    if(!Number.isInteger(limit)||limit<1||limit>200)throw Error('Invalid snapshot limit');
+    if(!Number.isInteger(limit)||limit<1||limit>1000)throw Error('Invalid snapshot limit');
     const scope=this.scope(scopeId);
     if(!scope)return {scope:null,mode,nodes:[],edges:[],candidateCount:0,truncated:false,selected:{nodes:0,edges:0},totals:{nodes:0,edges:0},byKind:{},reviewQueueCount:0,authority};
-    const allowed=mode==='target'?new Set(['web.origin','web.endpoint','web.parameter','rev.binary','rev.function']):new Set(['intent','attempt','observation']);
-    const ranks=mode==='target'?{'web.origin':0,'rev.binary':0,'web.endpoint':1,'rev.function':1,'web.parameter':2}:{intent:0,attempt:1,observation:2};
+    const allowed=mode==='target'?new Set(['web.origin','web.endpoint','web.parameter','rev.binary','rev.function','artifact.file']):new Set(['intent','attempt','observation']);
+    const ranks=mode==='target'?{'web.origin':0,'rev.binary':0,'artifact.file':0,'web.endpoint':1,'rev.function':1,'web.parameter':2}:{intent:0,attempt:1,observation:2};
     const nodes=this.all('SELECT * FROM topo_nodes WHERE scope=?',scopeId),allEdges=this.all('SELECT * FROM topo_edges WHERE scope=? ORDER BY key',scopeId);
     const candidates=nodes.filter(row=>allowed.has(row.kind));
     let selected;

@@ -33,8 +33,8 @@ function fakeContext(){
 
 const mainAgent={session:{header:{id:'main-session',cwd:'/fixture'}}};
 const solverAgent={session:{header:{id:'solver-session',origin:'subagent',parentSession:'main-session',cwd:'/fixture'}}};
-function toolResult(agent,{name='bash',callId='call-1',isError=false,command='echo secret-should-not-be-copied',result='secret-result-should-not-be-copied'}={}){
-  return [{name,callId,agent,arguments:{command}},{isError,content:[{type:'text',text:result}]}];
+function toolResult(agent,{name='bash',callId='call-1',isError=false,command='echo secret-should-not-be-copied',result='secret-result-should-not-be-copied',description}={}){
+  return [{name,callId,agent,arguments:{command,...(description?{description}:{})}},{isError,content:[{type:'text',text:result}]}];
 }
 
 analysisFixture();
@@ -106,13 +106,15 @@ assert.equal(result.counts.edges,4);
   db.prepare('UPDATE orch_work SET data=? WHERE id=?').run(JSON.stringify(work),'solver-1');
   db.close();
 }
-emit(toolResult(solverAgent,{callId:'call-web',command:'curl -sS "http://127.0.0.1:18080/login?token=rawquery"'}));
+emit(toolResult(solverAgent,{callId:'call-web',command:'curl -sS "http://127.0.0.1:18080/login?token=rawquery"',description:'Fetch login endpoint'}));
 view=JSON.parse(await mapTool.execute({action:'view',options:{limit:50}},{agent:mainAgent}));
 const webEndpoint=view.nodes.find(n=>n.kind==='web.endpoint');
 assert.ok(webEndpoint,'task target hints should feed the Web adapter');
 assert.equal(webEndpoint.key,'web:endpoint:GET:http://127.0.0.1:18080/login');
 assert.equal(JSON.stringify(view).includes('rawquery'),false,'Web query value must not be copied');
 assert(view.edges.some(e=>e.kind==='OBSERVED'&&e.src.includes('call-web')));
+assert(view.nodes.some(n=>n.kind==='attempt'&&n.label==='Fetch login endpoint'),'safe Bash description must label the attempt');
+assert(view.nodes.some(n=>n.kind==='observation'&&n.label==='Fetch login endpoint result'),'observation label must follow the safe action label');
 
 const reverseHash='ab'.repeat(32);
 emit(toolResult(solverAgent,{callId:'call-hash',command:'sha256sum ./chall',result:`${reverseHash}  ./chall`}));

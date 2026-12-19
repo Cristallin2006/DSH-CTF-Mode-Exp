@@ -9,7 +9,7 @@ const empty=(sessionId,mode,live,reason,scope=null)=>({session_id:sessionId,live
 export function topologySnapshot({session_id,mode='target',limit=120,analysisRoot,topologyRoot}){
   if(typeof session_id!=='string'||!sessionPattern.test(session_id))throw Error('Invalid session identity');
   if(!['target','exploration'].includes(mode))throw Error('Invalid topology mode');
-  if(!Number.isInteger(limit)||limit<1||limit>200)throw Error('Invalid topology limit');
+  if(!Number.isInteger(limit)||limit<1||limit>1000)throw Error('Invalid topology limit');
   const analysis=new AnalysisReader(analysisRoot);
   let store;
   try{

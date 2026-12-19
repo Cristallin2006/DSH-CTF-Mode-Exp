@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {TopologyStore} from '../plugins/ctf-topology/store.mjs';
 import {DomainAdapters} from '../plugins/ctf-topology/adapters.mjs';
 import {targetHintsFromJson,mergeHints} from '../plugins/ctf-topology/hints.mjs';
+import {actionSummary} from '../plugins/ctf-topology/labels.mjs';
 
 const excludedTools=new Set(['dsh_ctf','analysis_session','skill','method_lookup','dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_knowledge','dsh_orchestration','dsh_target_map','dsh_ctf_topology','dsh_solver_feedback','dsh_solver_memory','get_goal','create_goal','ask_user_question','present','office_render','web_search']);
 const baseDefault='/root/.dsh/sessions';
@@ -43,9 +44,19 @@ function readEvents(file){
   const events=[];for(const line of text.split('\n')){if(!line.trim())continue;try{events.push(JSON.parse(line));}catch{}}
   return events;
 }
+function collectContent(value,out){
+  if(!Array.isArray(value))return;
+  for(const block of value){
+    if(block?.type==='text'&&typeof block.text==='string')out.text.push(block.text);
+    if(block?.isError===true)out.isError=true;
+    if(Array.isArray(block?.content))collectContent(block.content,out);
+  }
+}
 function contentText(value){
-  if(!Array.isArray(value))return '';
-  return value.filter(block=>block?.type==='text'&&typeof block.text==='string').map(block=>block.text).join('\n');
+  const out={text:[],isError:false};collectContent(value,out);return out.text.join('\n');
+}
+function contentError(value){
+  const out={text:[],isError:false};collectContent(value,out);return out.isError;
 }
 function parseSession(file){
   const events=readEvents(file);
@@ -61,10 +72,11 @@ function parseSession(file){
       const data=event.data??{},message=data.message??data;
       const callId=message?.source?.callId??message?.toolCallId??data.callId;
       if(!callId)continue;
-      results.set(callId,{text:contentText(message?.content??data.content),isError:!!(message?.isError??data.isError),seq:event.seq});
+      const content=message?.content??data.content;
+      results.set(callId,{text:contentText(content),isError:message?.isError===true||data.isError===true||contentError(content),seq:event.seq});
     }
   }
-  let hints={origins:[],hosts:[],hostnames:[]};
+  let hints={origins:[],hosts:[],hostnames:[],files:[]};
   for(const call of calls.values())if(call.name==='analysis_session'&&call.args?.options?.data)hints=mergeHints(hints,targetHintsFromJson(call.args.options.data));
   return {events,header,titles,calls,results,hints};
 }
@@ -82,14 +94,20 @@ function replayGraph(session,extraHints){
     const attemptKey=`attempt:${solverSession}:${call.callId}`,evidenceRef=`tool:${solverSession}:${call.callId}`;
     let derived={nodes:[],edges:[]};
     try{derived=adapters.extract({toolName:call.name,args:call.args,resultText:result.text,hints,evidenceRef,attemptKey});}catch{}
-    store.recordToolResult({task,owner,epoch,targets:[{id:'replay',generation:1}],work,sessionId:solverSession,callId:call.callId,toolName:call.name,isError:result.isError,derived});
+    store.recordToolResult({task,owner,epoch,targets:[{id:'replay',generation:1}],work,sessionId:solverSession,callId:call.callId,toolName:call.name,isError:result.isError,derived,actionLabel:actionSummary(call.name,call.args)});
     calls++;
   }
   const nodes=store.all('SELECT key,kind,label,attrs,origin,review_state,risk,source,evidence_refs,memory_refs,revision FROM topo_nodes ORDER BY key');
   const edges=store.all('SELECT key,kind,src,dst,origin,review_state,risk,source,evidence_refs,memory_refs,revision FROM topo_edges ORDER BY key');
   const events=store.all('SELECT event_id,kind,payload FROM topo_events ORDER BY seq');
   const digest=createHash('sha256').update(JSON.stringify({nodes,edges})).digest('hex');
-  const summary={calls,skipped,nodes:nodes.length,edges:edges.length,events:events.length,digest,nodeKeys:nodes.map(row=>row.key),edgeKeys:edges.map(row=>row.key),nodeKinds:Object.fromEntries([...new Set(nodes.map(row=>row.kind))].sort().map(kind=>[kind,nodes.filter(row=>row.kind===kind).length]))};
+  const scope=store.all('SELECT id FROM topo_scopes ORDER BY rowid LIMIT 1')[0]?.id;
+  const snapshots=scope?{
+    target:store.snapshot(scope,{mode:'target',limit:1000}),
+    exploration:store.snapshot(scope,{mode:'exploration',limit:1000})
+  }:null;
+  const labelSamples=snapshots?[...new Set(snapshots.exploration.nodes.filter(row=>row.kind==='attempt').map(row=>row.label))].slice(0,8):[];
+  const summary={calls,skipped,nodes:nodes.length,edges:edges.length,events:events.length,digest,nodeKeys:nodes.map(row=>row.key),edgeKeys:edges.map(row=>row.key),nodeKinds:Object.fromEntries([...new Set(nodes.map(row=>row.kind))].sort().map(kind=>[kind,nodes.filter(row=>row.kind===kind).length])),labelSamples,snapshots:snapshots?{target:{selected:snapshots.target.selected,nodes:snapshots.target.nodes.length,truncated:snapshots.target.truncated},exploration:{selected:snapshots.exploration.selected,nodes:snapshots.exploration.nodes.length,truncated:snapshots.exploration.truncated}}:null};
   store.close();fs.rmSync(root,{recursive:true,force:true});
   return summary;
 }

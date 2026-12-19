@@ -1,14 +1,25 @@
 import assert from 'node:assert/strict';
 import {WebAdapter} from '../plugins/ctf-topology/profiles/web.mjs';
 import {ReverseAdapter} from '../plugins/ctf-topology/profiles/reverse.mjs';
+import {ArtifactAdapter} from '../plugins/ctf-topology/profiles/artifact.mjs';
 import {DomainAdapters} from '../plugins/ctf-topology/adapters.mjs';
 import {targetHintsFromJson,mergeHints} from '../plugins/ctf-topology/hints.mjs';
+import {actionSummary} from '../plugins/ctf-topology/labels.mjs';
 
 // Target hints are intentionally narrow: URL fields contribute exact origins;
 // bare host:port endpoints contribute host-level hints.
 const hints=mergeHints(targetHintsFromJson({constraints:{target:'https://target.test:8443'}}),targetHintsFromJson({endpoint:'10.0.0.7:8080'}));
 assert.deepEqual(hints.origins,['https://target.test:8443']);
 assert.deepEqual(hints.hosts,['10.0.0.7:8080']);
+const fileHints=mergeHints(
+  targetHintsFromJson({sample:'/root/src/qwb-fw/qwb2026_firmware.tar.gz'}),
+  targetHintsFromJson({constraints:{attachment:{path:'/tmp/ExceLLM.xlsx',sha256:'cd'.repeat(32),bytes:42}}})
+);
+assert.deepEqual(fileHints.files.map(file=>file.path),['/root/src/qwb-fw/qwb2026_firmware.tar.gz','/tmp/ExceLLM.xlsx']);
+assert.deepEqual(fileHints.files.find(file=>file.path==='/tmp/ExceLLM.xlsx'),{path:'/tmp/ExceLLM.xlsx',sha256:'cd'.repeat(32),bytes:42});
+assert.equal(actionSummary('bash',{command:'cat raw-secret',description:'Inspect\t attachment'}),'Inspect attachment');
+assert.equal(actionSummary('read',{file_path:'/tmp/work/sharedStrings.xml'}),'read sharedStrings.xml');
+assert.equal(actionSummary('bash',{command:'cat raw-secret'}),'bash');
 
 const web=new WebAdapter();
 const cmd=[
@@ -61,7 +72,18 @@ assert(objdumpResult.nodes.some(n=>n.key===`rev:function:${hash}:151d`&&n.label=
 assert(objdumpResult.edges.some(e=>e.kind==='HAS_FUNCTION'&&e.dst===`rev:function:${hash}:151d`));
 assert.equal(JSON.stringify(objdumpResult).includes('--no-show-raw-insn'),false,'raw static reverse command must not be copied');
 
+const artifact=new ArtifactAdapter();
+const artifactHash='cd'.repeat(32);
+const artifactResult=artifact.extract({toolName:'bash',args:{command:'sha256sum "$F"'},resultText:`${artifactHash}  /tmp/ExceLLM.xlsx`,hints:fileHints,evidenceRef:'tool:artifact',attemptKey:'attempt:artifact'});
+assert.deepEqual(artifactResult.nodes.map(node=>node.key),[`artifact:file:${artifactHash}`]);
+assert.equal(artifactResult.nodes[0].kind,'artifact.file');
+assert.equal(artifactResult.nodes[0].label,'ExceLLM.xlsx');
+assert.equal(artifactResult.nodes[0].attrs.bytes,42);
+assert.equal(JSON.stringify(artifactResult).includes('sha256sum'),false,'raw artifact command must not be copied');
+const mismatched=artifact.extract({toolName:'bash',args:{command:'sha256sum "$F"'},resultText:`${'ef'.repeat(32)}  /tmp/ExceLLM.xlsx`,hints:fileHints,evidenceRef:'tool:artifact2',attemptKey:'attempt:artifact2'});
+assert.equal(mismatched.nodes.length,0,'a known target hash mismatch must not be relabeled as the target');
+
 const both=new DomainAdapters();
 const merged=both.extract({toolName:'bash',args:{command:'curl -sS https://target.test:8443/ping'},resultText:'',hints:{origins:['https://target.test:8443'],hosts:[],hostnames:[]},evidenceRef:'tool:merge',attemptKey:'attempt:merge'});
 assert(merged.nodes.some(n=>n.kind==='web.endpoint'));
-console.log(JSON.stringify({ok:true,checks:['narrow target hints','loop-expanded Web endpoints','method/body/query parameter extraction','external/unresolved URL exclusion','raw values not copied','Web bridge edge','reverse hash mapping','reverse loop-expanded functions','static nm/objdump function extraction','non-function RPC segment excluded','raw command not copied','merged adapter output'],externalModelCalls:0,externalTargetRequests:0}));
+console.log(JSON.stringify({ok:true,checks:['narrow target hints','file target hints','bounded action labels','loop-expanded Web endpoints','method/body/query parameter extraction','external/unresolved URL exclusion','raw values not copied','Web bridge edge','reverse hash mapping','reverse loop-expanded functions','static nm/objdump function extraction','non-function RPC segment excluded','artifact target file observation','raw command not copied','merged adapter output'],externalModelCalls:0,externalTargetRequests:0}));

@@ -56,14 +56,14 @@ export class AnalysisReader{
     }catch{return null;}
   }
   taskHints(task){
-    const db=this.open();if(!db||typeof task!=='string'||!task)return {origins:[],hosts:[],hostnames:[]};
+    const db=this.open();if(!db||typeof task!=='string'||!task)return {origins:[],hosts:[],hostnames:[],files:[]};
     try{
       const values=[];
       const taskRow=db.prepare('SELECT data FROM tasks WHERE id=?').get(task);
       if(taskRow?.data)values.push(JSON.parse(taskRow.data));
       for(const row of db.prepare('SELECT data FROM targets WHERE task=?').all(task))if(row?.data)values.push(JSON.parse(row.data));
       return targetHintsFromJson(...values);
-    }catch{return {origins:[],hosts:[],hostnames:[]};}
+    }catch{return {origins:[],hosts:[],hostnames:[],files:[]};}
   }
   close(){if(this.db){try{this.db.close();}catch{}this.db=null;}}
 }

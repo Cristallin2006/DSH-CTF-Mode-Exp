@@ -1,6 +1,6 @@
 # 实验版拓扑图与探索地图设计
 
-状态：**Phase 0、Phase 1 的 Web/Reverse 保守适配器、旧会话重放评估与只读拓扑 UI 面板已实现**；Reverse 已覆盖 Ghidra RPC 与常见 `nm`/`objdump` 静态工具，探索图显示工具尝试与结果配对。覆盖记录生产者、UI 的覆盖/队列明细、Solver 只读查询、Web 录包代理与 Pwn/Crypto/Misc 适配器尚未实现。
+状态：**Phase 0、Phase 1 的 Web/Reverse/Artifact 保守适配器、旧会话重放评估与只读拓扑 UI 面板已实现**；Reverse 已覆盖 Ghidra RPC 与常见 `nm`/`objdump` 静态工具，目标图可显示附件/样本文件实体，重任务探索视图默认使用时间线。覆盖记录生产者、UI 的覆盖/队列明细、Solver 只读查询、Web 录包代理与 Pwn/Crypto/Misc 深度适配器尚未实现。
 范围：`DSH-CTF-Mode-Exp` / `ctf-mod-exp` profile。正式 `web` profile、3080 服务、正式 `DSH-CTF-Mode` 仓库保持不变。  
 基线：现有实验版为固定 `supervised`：**主会话是监管指挥（兼复核），唯一一个 primary Solver 负责解题**；没有独立 supervisor、没有 Observer，`max_parallel=1`。本方案不增加第三个 agent。
 
@@ -633,7 +633,7 @@ Reverse 第一版优先解析实验环境内 `ghidra-core` 的结构化 JSON 输
 
 **验收**：真实任务的 Web/Reverse 关键节点/边能从工具事件自动生成；UI 显示事件增量；高风险项可复核；不增加 agent；正式 3080 无变化。
 
-**当前实现记录**：Web/Reverse 适配器与旧会话重放评估见 `0.8.0-exp.6`；只读 UI 通过实验 `ctfUi.topology` remote 读取同一隔离库，会话头提供目标图/探索图、节点证据详情、计数与 2 秒轮询。`0.8.0-exp.8` 修复探索图遗漏观察节点的问题，并让 Reverse 适配器识别 `nm`/`objdump` 等静态工具。当前 UI 尚未显示覆盖明细和完整复核队列，Web 录包代理与 Solver 只读查询仍待做。历史工具事件不会自动重算；已有会话需要新的 Solver 工具事件（或后续 backfill 功能）。
+**当前实现记录**：Web/Reverse 适配器与旧会话重放评估见 `0.8.0-exp.6`；只读 UI 通过实验 `ctfUi.topology` remote 读取同一隔离库，会话头提供目标图/探索图、节点证据详情、计数与 2 秒轮询。`0.8.0-exp.8` 修复探索图遗漏观察节点的问题，并让 Reverse 适配器识别 `nm`/`objdump` 等静态工具。`0.8.0-exp.9` 增加安全动作标签、附件/样本 Artifact 目标节点，以及超过 80 个节点时的默认时间线视图；旧 v3 会话日志的嵌套工具结果也能被重放器读取。当前 UI 尚未显示覆盖明细和完整复核队列，Web 录包代理与 Solver 只读查询仍待做。历史工具事件不会自动重算；已有会话需要新的 Solver 工具事件（或后续 backfill 功能）。
 
 ### Phase 2：复核质量与准确性机制
 

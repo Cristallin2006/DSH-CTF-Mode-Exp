@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0-exp.9 — Heavy-task timeline, safe action labels, and target-file artifacts, 2026-12-19
+
+- Add bounded non-command labels for generic Attempt/Observation nodes: Bash descriptions, read/write/edit basenames, glob/grep patterns, with tool name fallback. Labels are stored in the event payload and node label; raw commands and outputs are still not copied.
+- Add an Artifact profile: explicit task/target file hints (attachment/sample/path with optional sha256/bytes) plus sha256sum observations produce `artifact.file` target nodes. Reverse binary deduplication avoids duplicate artifact/binary nodes for the same hash.
+- Default the experimental UI exploration view to a scrollable action timeline when the subgraph exceeds 80 nodes; keep an explicit timeline/graph switch. Timeline rows show chronological action labels, tool names and success/error state; selecting an attempt also shows its observations. Meta counts now show current-view/scope totals.
+- Fix the old-session replay parser to collect nested `tool-result` blocks. This specifically fixes the v3 QWB firmware reverse session, whose 297 calls were previously replayed with empty result text and therefore produced no target nodes.
+- Verify the heavy QWB firmware reverse session after these changes: 297 calls, 4 binary nodes, 18 function nodes, 22 target nodes, 595 exploration nodes, all 595 selected by the UI snapshot; deterministic replay remains stable. Replay of the XLSX session with its attachment hint produces a target `artifact.file` node and 105 exploration nodes.
+- Existing topology rows already recorded before this release keep their old labels and target coverage until new tool events or a future backfill; restart the experimental host to load the new code.
+
 ## 0.8.0-exp.8 — Topology follow-up: exploration results and static reverse coverage, 2026-12-19
 
 - Fix the exploration snapshot selection bug: `YIELDS` observations were skipped because the selector required both endpoints to be already selected. Selected attempts now carry their observations, and the UI no longer shows a 20-attempt star with 20 hidden results.

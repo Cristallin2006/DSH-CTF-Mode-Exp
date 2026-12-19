@@ -31,6 +31,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 ## 拓扑观察（可选）
 
 - 目标是 HTTP/网络服务时，先在 `analysis_session` 的 target/初始化数据中记录目标 endpoint；宿主只从明确目标提示匹配 Web origin，不根据外部 URL 猜测目标。
+- 目标是本地文件/附件时，把 `path`、`sha256`、`bytes`（至少 path）写入初始化数据或 target 的文件字段；宿主用其把目标图绑定到 `artifact.file` 节点，并从实际 `sha256sum` 结果补充文件身份。
 - 派发前可在 `analysis_session` 记录任务与目标代次；宿主会自动把 primary Solver 的工具结果写入独立拓扑库，当前不需要 Solver 调用画图工具。
 - 等待或复核时可按需调用 `dsh_ctf_topology` 的 `overview`/`view`/`review_queue`；它只读、可增量复核，不执行目标、不派单、不增加 agent，也不证明目标完成。没有目标提示时 Web/Reverse 适配器可能只留下通用尝试记录。
 - 人可以在实验客户端（`ctf-exp`）会话头的“拓扑”面板查看目标图/探索图；该面板通过 `ctfUi` remote 只读同一拓扑库，每 2 秒刷新，不写图、不派单。

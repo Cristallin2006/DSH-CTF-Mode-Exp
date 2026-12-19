@@ -8,7 +8,7 @@ WP method-card coverage collected for the QWB 2026 review.
 ## What is included
 
 - `plugins/ctf-mode/`: fixed `supervised` preset support, host gates, `method_lookup`.
-- `plugins/ctf-topology/`: host-side exploration map for primary-Solver tool events, generic intent/attempt/observation DAG, conservative Web/Reverse adapters, isolated `topology-state-exp` storage, the main-session `dsh_ctf_topology` inspection tool, and a read-only `ctf-exp` client topology panel supplied through the experimental `ctfUi` remote.
+- `plugins/ctf-topology/`: host-side exploration map for primary-Solver tool events, generic intent/attempt/observation DAG with bounded action labels, conservative Web/Reverse/Artifact adapters, isolated `topology-state-exp` storage, the main-session `dsh_ctf_topology` inspection tool, and a read-only `ctf-exp` client topology panel with a timeline view for large explorations supplied through the experimental `ctfUi` remote.
 - `method-library/method-index.json`: read-only method catalog for `method_lookup`.
 - `method-library/case-ledger.json`: private WP ledger (paths/hashes/method links; no WP text).
 - `method-library/COMPLETENESS.md`: generated coverage report.
