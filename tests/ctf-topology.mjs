@@ -131,6 +131,8 @@ assert.equal(JSON.stringify(projected).includes('rawquery'),false);
 let exploration=topologySnapshot({session_id:'main-session',mode:'exploration',limit:20,analysisRoot,topologyRoot});
 assert(exploration.nodes.some(n=>n.kind==='attempt'));
 assert(exploration.nodes.some(n=>n.kind==='intent'));
+assert(exploration.nodes.some(n=>n.kind==='observation'),'exploration snapshot must include observations paired with selected attempts');
+assert(exploration.edges.some(e=>e.kind==='YIELDS'),'exploration snapshot must preserve attempt-to-observation edges');
 assert.equal(exploration.nodes.some(n=>n.kind==='web.endpoint'),false);
 let missing=topologySnapshot({session_id:'no-such-session',mode:'target',limit:20,analysisRoot,topologyRoot});
 assert.equal(missing.live,false);

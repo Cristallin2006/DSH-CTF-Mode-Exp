@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0-exp.8 — Topology follow-up: exploration results and static reverse coverage, 2026-12-19
+
+- Fix the exploration snapshot selection bug: `YIELDS` observations were skipped because the selector required both endpoints to be already selected. Selected attempts now carry their observations, and the UI no longer shows a 20-attempt star with 20 hidden results.
+- Extend the Reverse adapter to recognize `sha256sum`-identified binaries used by static tools (`nm`, `objdump`, `readelf`, `strings`, `file`). Defined `T/t` symbols and objdump function headers become `rev.function` nodes with binary→function and attempt→binary/function edges; undefined/data symbols are excluded. It does not copy raw commands or command output.
+- Make the exploration graph legible: attempts are numbered in chronological order, observations are aligned with their parent attempt, edges carry direction arrows, and the UI explains that it records tool calls/results rather than internal reasoning or plain text.
+- Improve target-mode empty-state copy and document that historical events already present in the topology store are not reprocessed by this change; a host restart plus a new Solver session is needed for static reverse target nodes.
+- Add adapter and UI coverage for nm/objdump extraction, observation preservation, ordering, directed arrows, and target/exploration semantics.
+
 ## 0.8.0-exp.7 — Read-only topology web panel, 2026-12-19
 
 - Extend the experimental `ctfUi` remote service with `topology`: validates session/mode/limit, resolves the current main-session orchestration run, and returns a bounded read-only snapshot from the isolated `topology-state-exp` store. Missing runs/store/scope return an explicit empty state instead of guessing or creating data.

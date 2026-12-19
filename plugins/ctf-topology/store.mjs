@@ -244,7 +244,7 @@ export class TopologyStore{
       const maxAttempts=Math.max(0,Math.min(attempts.length,Math.floor((limit-selectedRows.length)/2)));
       for(const attempt of attempts.slice(0,maxAttempts)){selectedRows.push(attempt);chosen.add(attempt.key);}
       for(const edge of yields){
-        if(!chosen.has(edge.src)||!chosen.has(edge.dst)||selectedRows.length>=limit)continue;
+        if(!chosen.has(edge.src)||selectedRows.length>=limit)continue;
         const row=candidates.find(item=>item.key===edge.dst);
         if(row&&!selectedRows.some(item=>item.key===row.key)){selectedRows.push(row);chosen.add(row.key);}
       }

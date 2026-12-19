@@ -2,11 +2,14 @@
 import {expandForLoops,shellSegments,shellTokens,looksUnresolved} from '../shell.mjs';
 
 export const profile='reverse';
-export const version=1;
-const source='ctf-topology.reverse@1';
+export const version=2;
+const source='ctf-topology.reverse@2';
 const functionSubcommands=new Set(['decompile','disassemble','create-function','xrefs-to','functions']);
 const functionAddressPattern=/^0x([0-9a-fA-F]{1,16})$/;
 const hashPattern=/\b([a-fA-F0-9]{64})\s+\*?([^\s'"]+)/g;
+const staticToolPattern=/\b(?:file|nm|objdump|readelf|strings)\b/;
+const nmSymbolPattern=/^\s*([0-9a-fA-F]{8,16})\s+([Tt])\s+([^\s@]+)(?:@\S+)?\s*$/;
+const objdumpHeaderPattern=/^\s*([0-9a-fA-F]{1,16})\s+<([^>\s]+)>:\s*$/;
 
 function basename(value){const parts=String(value).replace(/\\/g,'/').split('/');return parts.at(-1)||String(value);}
 function canonicalVa(hex){try{return BigInt('0x'+hex).toString(16);}catch{return null;}}
@@ -39,6 +42,15 @@ function collectFunctionAddrs(value,out){
   if(value.result)collectFunctionAddrs(value.result,out);
 }
 function functionLabel(addr,name){return name?`${name} (0x${addr})`:`0x${addr}`;}
+function mergeSymbol(target,text,pattern,nameIndex,reject=''){
+  for(const line of text.split(/\r?\n/)){
+    const match=pattern.exec(line);
+    if(!match)continue;
+    const va=canonicalVa(match[1]),name=match[nameIndex];
+    if(!va||!name||(reject&&reject.test(name)))continue;
+    if(!target.has(va)||!target.get(va))target.set(va,name);
+  }
+}
 
 export class ReverseAdapter{
   constructor(){this.hashByBase=new Map();this.hashByPath=new Map();this.pathsByHash=new Map();}
@@ -87,41 +99,55 @@ export class ReverseAdapter{
         if(hash.length===64&&path)this.rememberHash(hash,path);
       }
     }
-    if(!/rpc_driver\.py/.test(command))return {nodes:[],edges:[]};
+    const hasRpc=/rpc_driver\.py/.test(command),hasStatic=staticToolPattern.test(command);
+    if(!hasRpc&&!hasStatic)return {nodes:[],edges:[]};
     const expanded=expandForLoops(command);
     let processed=0;
     for(const variant of expanded.variants){
       for(const segment of shellSegments(variant)){
         if(processed++>2000)break;
-        if(!/rpc_driver\.py/.test(segment))continue;
+        const rpc=/rpc_driver\.py/.test(segment),staticTool=staticToolPattern.test(segment);
+        if(!rpc&&!staticTool)continue;
         const tokens=shellTokens(segment);
-        const rpc=tokens.findIndex(token=>token.includes('rpc_driver.py'));
-        if(rpc<0)continue;
-        const subIndex=tokens.findIndex((token,index)=>index>rpc&&functionSubcommands.has(token));
-        if(subIndex<0)continue;
-        const sub=tokens[subIndex];
         const hash=this.binaryForTokens(tokens);
         if(!hash)continue;
-        addNode(this.binaryNode(hash,evidenceRef));
-        const addresses=new Set();
-        for(const token of tokens.slice(subIndex+1)){
-          const m=functionAddressPattern.exec(token);
-          if(m){const va=canonicalVa(m[1]);if(va)addresses.add(va);}
+        if(rpc){
+          const rpcIndex=tokens.findIndex(token=>token.includes('rpc_driver.py'));
+          const subIndex=rpcIndex<0?-1:tokens.findIndex((token,index)=>index>rpcIndex&&functionSubcommands.has(token));
+          if(subIndex>=0){
+            const sub=tokens[subIndex];
+            addNode(this.binaryNode(hash,evidenceRef));
+            const addresses=new Set();
+            for(const token of tokens.slice(subIndex+1)){
+              const m=functionAddressPattern.exec(token);
+              if(m){const va=canonicalVa(m[1]);if(va)addresses.add(va);}
+            }
+            const resultObjects=jsonObjects(text);
+            // Only use result JSON to discover function lists when the command is
+            // not a multi-target loop; otherwise section-to-target attribution is ambiguous.
+            if(sub==='functions'&&addresses.size===0&&expanded.variants.length===1){
+              for(const object of resultObjects)collectFunctionAddrs(object,addresses);
+            }
+            for(const va of addresses)addNode(this.functionNode(hash,va,null,evidenceRef));
+            if(attemptKey)addEdge({key:`rev:edge:${attemptKey}>OBSERVED>rev:binary:${hash}`,kind:'OBSERVED',src:attemptKey,dst:`rev:binary:${hash}`});
+            for(const node of [...nodes.values()].filter(n=>n.kind==='rev.function'&&n.key.startsWith(`rev:function:${hash}:`))){
+              if(attemptKey)addEdge({key:`rev:edge:${attemptKey}>OBSERVED>${node.key}`,kind:'OBSERVED',src:attemptKey,dst:node.key});
+              addEdge({key:`rev:edge:rev:binary:${hash}>HAS_FUNCTION>${node.key}`,kind:'HAS_FUNCTION',src:`rev:binary:${hash}`,dst:node.key});
+            }
+          }
         }
-        const resultObjects=jsonObjects(text);
-        // Only use result JSON to discover function lists when the command is
-        // not a multi-target loop; otherwise section-to-target attribution is ambiguous.
-        if(sub==='functions'&&addresses.size===0&&expanded.variants.length===1){
-          for(const object of resultObjects)collectFunctionAddrs(object,addresses);
-        }
-        for(const va of addresses){
-          const node=this.functionNode(hash,va,null,evidenceRef);
-          addNode(node);
-        }
-        if(attemptKey)addEdge({key:`rev:edge:${attemptKey}>OBSERVED>rev:binary:${hash}`,kind:'OBSERVED',src:attemptKey,dst:`rev:binary:${hash}`});
-        for(const node of [...nodes.values()].filter(n=>n.kind==='rev.function'&&n.key.startsWith(`rev:function:${hash}:`))){
-          if(attemptKey)addEdge({key:`rev:edge:${attemptKey}>OBSERVED>${node.key}`,kind:'OBSERVED',src:attemptKey,dst:node.key});
-          addEdge({key:`rev:edge:rev:binary:${hash}>HAS_FUNCTION>${node.key}`,kind:'HAS_FUNCTION',src:`rev:binary:${hash}`,dst:node.key});
+        if(staticTool){
+          addNode(this.binaryNode(hash,evidenceRef));
+          if(attemptKey)addEdge({key:`rev:edge:${attemptKey}>OBSERVED>rev:binary:${hash}`,kind:'OBSERVED',src:attemptKey,dst:`rev:binary:${hash}`});
+          const symbols=new Map();
+          if(/\bnm\b/.test(segment))mergeSymbol(symbols,text,nmSymbolPattern,3,/^_/);
+          if(/\bobjdump\b/.test(segment))mergeSymbol(symbols,text,objdumpHeaderPattern,2,/@/);
+          for(const [va,name] of symbols){
+            const node=this.functionNode(hash,va,name,evidenceRef);
+            addNode(node);
+            if(attemptKey)addEdge({key:`rev:edge:${attemptKey}>OBSERVED>${node.key}`,kind:'OBSERVED',src:attemptKey,dst:node.key});
+            addEdge({key:`rev:edge:rev:binary:${hash}>HAS_FUNCTION>${node.key}`,kind:'HAS_FUNCTION',src:`rev:binary:${hash}`,dst:node.key});
+          }
         }
       }
     }

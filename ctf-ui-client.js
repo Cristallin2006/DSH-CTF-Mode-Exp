@@ -77,26 +77,70 @@ window.__ModuleLoader__.load({id:'@cristallin2006/dsh-ctf-mode',factory:require=
     }
     return 1;
   }
-  function topoLayout(nodes,mode){
-    const width=1000,height=560,cx=width/2,cy=height/2,layers=[[],[],[]];
+  function nodeTime(node){return Number(node.first_seen??node.last_seen??0)||0;}
+  function topoLayout(nodes,edges,mode){
+    const width=1000,height=560,cx=width/2,cy=height/2,positions=new Map();
+    const ring=(layer,rx,ry)=>{const n=layer.length;for(let i=0;i<n;i++){const angle=-Math.PI/2+(2*Math.PI*i)/Math.max(n,1);positions.set(layer[i].key,{x:cx+rx*Math.cos(angle),y:cy+ry*Math.sin(angle)});}};
+    if(mode==='exploration'){
+      const intents=nodes.filter(node=>node.kind==='intent').sort((a,b)=>nodeTime(a)-nodeTime(b)||a.key.localeCompare(b.key));
+      const attempts=nodes.filter(node=>node.kind==='attempt').sort((a,b)=>nodeTime(a)-nodeTime(b)||a.key.localeCompare(b.key));
+      if(intents.length===1)positions.set(intents[0].key,{x:cx,y:cy});else ring(intents,75,55);
+      const angles=new Map();
+      for(let i=0;i<attempts.length;i++){
+        const angle=-Math.PI/2+(2*Math.PI*i)/Math.max(attempts.length,1);
+        angles.set(attempts[i].key,angle);
+        positions.set(attempts[i].key,{x:cx+285*Math.cos(angle),y:cy+155*Math.sin(angle)});
+      }
+      const children=new Map();
+      for(const edge of edges){
+        if(edge.kind!=='YIELDS'||!angles.has(edge.src))continue;
+        if(!children.has(edge.src))children.set(edge.src,[]);
+        children.get(edge.src).push(edge.dst);
+      }
+      const placed=new Set(positions.keys());
+      for(const [attemptKey,angle] of angles){
+        const kids=(children.get(attemptKey)??[]).filter(key=>!placed.has(key)).sort((a,b)=>a.localeCompare(b));
+        for(let j=0;j<kids.length;j++){
+          const offset=(j-(kids.length-1)/2)*0.16;
+          positions.set(kids[j],{x:cx+385*Math.cos(angle+offset),y:cy+220*Math.sin(angle+offset)});
+          placed.add(kids[j]);
+        }
+      }
+      const rest=nodes.filter(node=>!placed.has(node.key)).sort((a,b)=>nodeTime(a)-nodeTime(b)||a.key.localeCompare(b.key));
+      ring(rest,385,220);
+      for(const node of nodes)if(!positions.has(node.key))positions.set(node.key,{x:cx,y:cy});
+      return {width,height,positions};
+    }
+    const layers=[[],[],[]];
     for(const node of nodes)layers[Math.max(0,Math.min(2,topoRank(node.kind,mode)))].push(node);
     for(const layer of layers)layer.sort((a,b)=>a.key.localeCompare(b.key));
-    const positions=new Map();
-    const ring=(layer,rx,ry)=>{const n=layer.length;for(let i=0;i<n;i++){const angle=-Math.PI/2+(2*Math.PI*i)/Math.max(n,1);positions.set(layer[i].key,{x:cx+rx*Math.cos(angle),y:cy+ry*Math.sin(angle)});}};
     if(layers[0].length===1)positions.set(layers[0][0].key,{x:cx,y:cy});else ring(layers[0],75,55);
     ring(layers[1],285,155);ring(layers[2],385,220);
     return {width,height,positions};
   }
   function TopologyGraph({nodes,edges,mode,selectedKey,onSelect}){
-    const layout=React.useMemo(()=>topoLayout(nodes,mode),[nodes,mode]);
-    const showAll=nodes.length<=60;
+    const layout=React.useMemo(()=>topoLayout(nodes,edges,mode),[nodes,edges,mode]);
+    const showAll=mode==='exploration'?nodes.length<=80:nodes.length<=60;
     const lines=edges.filter(edge=>layout.positions.has(edge.src)&&layout.positions.has(edge.dst));
+    const attempts=nodes.filter(node=>node.kind==='attempt').sort((a,b)=>nodeTime(a)-nodeTime(b)||a.key.localeCompare(b.key));
+    const order=new Map(attempts.map((node,index)=>[node.key,index+1]));
+    const parents=new Map(edges.filter(edge=>edge.kind==='YIELDS').map(edge=>[edge.dst,edge.src]));
+    const labelFor=node=>{
+      const base=String(node.label??node.key).replace(/\s+/g,' ').slice(0,32);
+      if(mode==='exploration'&&node.kind==='attempt')return `${order.get(node.key)??'?'}. ${base}`;
+      if(mode==='exploration'&&node.kind==='observation'&&order.has(parents.get(node.key)))return `${order.get(parents.get(node.key))}. ${base}`;
+      return base;
+    };
     return h('svg',{className:'ctf-topology-graph',viewBox:`0 0 ${layout.width} ${layout.height}`,role:'img','aria-label':'目标探索拓扑图'},
-      h('g',{fill:'none',stroke:'#8a93a3',strokeOpacity:.35},...lines.map(edge=>{const a=layout.positions.get(edge.src),b=layout.positions.get(edge.dst);return h('line',{key:edge.key,x1:a.x,y1:a.y,x2:b.x,y2:b.y,strokeWidth:1});})),
+      h('defs',null,h('marker',{id:'ctf-topology-arrow',markerWidth:8,markerHeight:8,refX:7,refY:4,orient:'auto',markerUnits:'strokeWidth'},h('path',{d:'M0 0 L8 4 L0 8 z',fill:'#8a93a3'}))),
+      h('g',{fill:'none',stroke:'#8a93a3',strokeOpacity:.35},...lines.map(edge=>{
+        const a=layout.positions.get(edge.src),b=layout.positions.get(edge.dst),dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1;
+        return h('line',{key:edge.key,x1:a.x+dx/length*5,y1:a.y+dy/length*5,x2:b.x-dx/length*8,y2:b.y-dy/length*8,strokeWidth:1,markerEnd:'url(#ctf-topology-arrow)'});
+      })),
       ...nodes.map(node=>{
         const point=layout.positions.get(node.key)??{x:layout.width/2,y:layout.height/2};
         const selected=node.key===selectedKey,rank=topoRank(node.kind,mode);
-        const label=String(node.label??node.key).replace(/\s+/g,' ').slice(0,32);
+        const label=labelFor(node);
         return h('g',{key:node.key,className:'ctf-topology-node',transform:`translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`,onClick:()=>onSelect(node.key)},
           h('title',null,`${node.label??node.key} · ${node.kind}`),
           h('circle',{r:selected?8:4.5,fill:topologyFill[node.kind]??'#9aa4b2',stroke:selected?'#fff':'none',strokeWidth:selected?2:0}),
@@ -129,7 +173,9 @@ window.__ModuleLoader__.load({id:'@cristallin2006/dsh-ctf-mode',factory:require=
     const empty=data&&!nodes.length?(
       data.reason==='no-supervised-run'?'当前会话没有监管运行上下文。':
       data.reason==='no-topology-scope'?'尚未产生拓扑作用域；派发 Solver 并开始运行后宿主会自动记录。':
-      data.reason==='topology-unavailable'?'拓扑库不可用。':'尚无拓扑节点。'
+      data.reason==='topology-unavailable'?'拓扑库不可用。':
+      mode==='target'?'尚无目标实体节点。目标图只包含已识别的 Web/Reverse 领域观察；旧会话的已记录事件不会自动重算，通用意图、尝试和结果只进入探索图。':
+      '尚无探索节点。派发 Solver 后宿主会自动记录工具尝试与结果。'
     ):null;
     return h('div',{className:'ctf-controls'},
       h('button',{className:'ctf-trigger',type:'button',ref:trigger,'aria-haspopup':'dialog','aria-expanded':open,'aria-controls':panelId,title:'目标与探索拓扑（只读）',onClick:()=>setOpen(true)},'拓扑'),
@@ -138,13 +184,16 @@ window.__ModuleLoader__.load({id:'@cristallin2006/dsh-ctf-mode',factory:require=
           h('button',{type:'button',onClick:()=>load(true)},'刷新'),
           h('button',{type:'button',onClick:close,'aria-label':'关闭拓扑'},'关闭'))),
         h('div',{className:'ctf-topology-tabs'},h('button',{type:'button','aria-pressed':mode==='target',onClick:()=>switchMode('target')},'目标图'),h('button',{type:'button','aria-pressed':mode==='exploration',onClick:()=>switchMode('exploration')},'探索图')),
+        h('p',{className:'ctf-topology-msg'},mode==='target'
+          ?'目标图：宿主从已识别的 Web/Reverse 领域工具观察中提取目标实体与关系。'
+          :'探索图：意图（工作项）→ 尝试（Solver 工具调用）→ 观察（工具结果）；不记录内部推理或普通文本回复。'),
         h('div',{className:'ctf-topology-meta'},
           h('span',null,data?(data.live?'运行中':'未运行/已暂停'):'读取中'),
           h('span',null,`节点 ${data?.totals?.nodes??0}`),
           h('span',null,`边 ${data?.totals?.edges??0}`),
           h('span',null,`待复核 ${data?.reviewQueueCount??0}`)),
         error?h('p',{className:'ctf-error',role:'alert'},error):null,
-        data?.truncated?h('p',{className:'ctf-topology-msg'},`仅显示 ${data.selected.nodes} / ${data.candidateCount} 个领域节点。`):null,
+        data?.truncated?h('p',{className:'ctf-topology-msg'},`仅显示 ${data.selected.nodes} / ${data.candidateCount} 个节点。`):null,
         !data&&!error?h('p',{className:'ctf-topology-msg'},'读取中…'):null,
         empty?h('p',{className:'ctf-topology-msg'},empty):null,
         nodes.length?h(React.Fragment,null,

@@ -49,7 +49,19 @@ const reverseJson=JSON.stringify(reverseResult);
 assert.equal(reverseJson.includes('2cd78'),false,'read-bytes offset must not become a function');
 assert.equal(reverseJson.includes('rpc_driver'),false,'raw shell command must not be copied');
 
+// Static reverse tools are common in non-Ghidra solves. nm/objdump add named
+// functions only when the command resolves to one known binary hash.
+const nmResult=reverse.extract({toolName:'bash',args:{command:'nm -C ./chall | head -80'},resultText:'0000000000001565 T flipBits\n00000000000016b9 T expand\n0000000000001a2d t teehee\n0000000000002000 r SBOX\n                 U puts@GLIBC_2.2.5',hints:null,evidenceRef:'tool:nm',attemptKey:'attempt:nm'});
+assert(nmResult.nodes.some(n=>n.key===`rev:binary:${hash}`));
+assert(nmResult.nodes.some(n=>n.key===`rev:function:${hash}:1565`&&n.label==='flipBits (0x1565)'));
+assert(nmResult.nodes.some(n=>n.key===`rev:function:${hash}:16b9`));
+assert.equal(nmResult.nodes.some(n=>n.label.includes('SBOX')||n.label.includes('puts')),false,'data and undefined symbols must not become functions');
+const objdumpResult=reverse.extract({toolName:'bash',args:{command:'objdump -d --no-show-raw-insn ./chall'},resultText:'000000000000151d <anti_debug>:\n    151d: ret\n0000000000001a2d <teehee>:\n    1a2d: ret\nDisassembly of section .text:\n',hints:null,evidenceRef:'tool:objdump',attemptKey:'attempt:objdump'});
+assert(objdumpResult.nodes.some(n=>n.key===`rev:function:${hash}:151d`&&n.label==='anti_debug (0x151d)'));
+assert(objdumpResult.edges.some(e=>e.kind==='HAS_FUNCTION'&&e.dst===`rev:function:${hash}:151d`));
+assert.equal(JSON.stringify(objdumpResult).includes('--no-show-raw-insn'),false,'raw static reverse command must not be copied');
+
 const both=new DomainAdapters();
 const merged=both.extract({toolName:'bash',args:{command:'curl -sS https://target.test:8443/ping'},resultText:'',hints:{origins:['https://target.test:8443'],hosts:[],hostnames:[]},evidenceRef:'tool:merge',attemptKey:'attempt:merge'});
 assert(merged.nodes.some(n=>n.kind==='web.endpoint'));
-console.log(JSON.stringify({ok:true,checks:['narrow target hints','loop-expanded Web endpoints','method/body/query parameter extraction','external/unresolved URL exclusion','raw values not copied','Web bridge edge','reverse hash mapping','reverse loop-expanded functions','non-function RPC segment excluded','raw command not copied','merged adapter output'],externalModelCalls:0,externalTargetRequests:0}));
+console.log(JSON.stringify({ok:true,checks:['narrow target hints','loop-expanded Web endpoints','method/body/query parameter extraction','external/unresolved URL exclusion','raw values not copied','Web bridge edge','reverse hash mapping','reverse loop-expanded functions','static nm/objdump function extraction','non-function RPC segment excluded','raw command not copied','merged adapter output'],externalModelCalls:0,externalTargetRequests:0}));
