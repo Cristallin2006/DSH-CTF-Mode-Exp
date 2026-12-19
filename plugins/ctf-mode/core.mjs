@@ -49,7 +49,14 @@ export class CtfMode {
     if(input.mode==='solo'&&orchestration?.current_run)throw Error('Disable/drain the existing orchestration run before selecting solo; CTF mode never cancels work implicitly');
     if(s.revision!==revision)throw Error('CTF state changed; refresh and retry');
     input.signal?.throwIfAborted();
-    s.mode=input.mode;s.reason=input.reason;s.plan=plan;s.revision++;s.verified=null;s.prepared=null;s.error=null;s.methodLookupCalled=false;s.methodRefs=new Set();
+    let prepared=null;
+    if(input.validate){
+      const candidate=await this.assemble(agent,{...s,mode:input.mode,reason:input.reason,plan},revision+1,input.signal);
+      if(s.revision!==revision)throw Error('CTF state changed; refresh and retry');
+      input.signal?.throwIfAborted();
+      prepared={state:'prepared',...candidate};
+    }
+    s.mode=input.mode;s.reason=input.reason;s.plan=plan;s.revision++;s.verified=null;s.prepared=prepared;s.error=null;s.methodLookupCalled=false;s.methodRefs=new Set();
     return this.status(agent);
   }
   setPreference(agent,preference,expectedRevision){
@@ -60,45 +67,53 @@ export class CtfMode {
     s.preference=preference;s.revision++;s.verified=null;s.prepared=null;
     return this.status(agent);
   }
+  async assemble(agent,s,revision,signal){
+    await this.checkHooks(agent);signal?.throwIfAborted();
+    if(!this.ctx.skills||typeof this.render!=='function'||!this.ctx.tools.get('skill',agent)||!this.ctx.tools.get('dsh_ctf',agent))
+      throw Error('CTF preset needs the native scoped skill loader and route tool');
+    const baseNames=new Set(['ctf-mode','analysis-session']);
+    const required=[{name:'ctf-mode',reason:'CTF routing and evidence boundaries',references:[]},
+                    {name:'analysis-session',reason:'Hook/state interface and evidence continuity',references:[]}];
+    if(['orchestrated','supervised'].includes(s.mode)){required.push({name:'analysis-orchestration',reason:'Selected coordinator role',references:[]});baseNames.add('analysis-orchestration');}
+    if(s.mode==='supervised'){required.push({name:'ctf-supervisor',reason:'Supervisor role and host-enforced skill loading',references:[]});baseNames.add('ctf-supervisor');}
+    for(const item of s.plan?.required??[]){
+      const prior=required.find(p=>p.name===item.name);
+      if(prior)prior.references=[...new Set([...prior.references,...item.references])];else required.push(item);
+    }
+    const lookup={cwd:agent.session.header.cwd,scope:agent,signal};
+    const catalog=await this.ctx.skills.list(lookup),blocks=[],materials=[];let specialistBytes=0;
+    for(const request of required){
+      signal?.throwIfAborted();
+      if(!catalog.find(v=>v.name===request.name)?.invocation?.modelInvocable)throw Error('Required CTF skill unavailable: '+request.name);
+      const skill=await this.ctx.skills.get(request.name,lookup);
+      if(skill?.name!==request.name||!skill.invocation?.modelInvocable||typeof skill.content!=='string')throw Error('Required CTF skill unavailable: '+request.name);
+      const body=this.render(skill);blocks.push(body);
+      const isBase=baseNames.has(request.name);
+      if(!isBase)specialistBytes+=Buffer.byteLength(body);
+      const resolved=await this.policy(skill,request.references),metadata={name:request.name,body_sha256:hash(skill.content),references:[]};
+      for(const reference of resolved.references){
+        const data=await this.read(skill.resourceBase.path,reference);
+        blocks.push('[Required reference '+request.name+'/'+reference+']\n'+data.content);
+        if(!isBase||request.references.includes(reference))specialistBytes+=data.bytes;
+        metadata.references.push({path:reference,sha256:data.sha256});
+      }
+      materials.push(metadata);
+      if(specialistBytes>65536)throw Error('CTF material bundle exceeds 64 KiB ('+specialistBytes+' B > 65536 B); narrow specialist selection (in supervised mode use skill_plan={required:[],none_reason:"..."} or 1-2 triage skills in dsh_ctf select, and assign specialist skills to the Solver in dsh_orchestration add)');
+    }
+    const routing={preference:s.preference,locked_mode:this.mode==='auto'?null:this.mode,mode:s.mode??'selection_required',reason:s.reason,revision,none_reason:s.plan?.none_reason??null};
+    const bundle='[DSH CTF preset '+hash(JSON.stringify({routing,materials}))+']\n'+
+      'Host-loaded complete skill bodies and required references; current user constraints and native tool permissions remain authoritative. Delivery does not prove understanding. Select a route with dsh_ctf before execution.\n'+JSON.stringify(routing)+'\n\n'+blocks.join('\n\n');
+    if(Buffer.byteLength(bundle)>131072)throw Error('CTF material bundle exceeds 64 KiB specialist / 128 KiB total cap; narrow specialist selection');
+    return {text:bundle,materials,revision};
+  }
   async prepare(agent,signal){
     const s=this.state(agent),revision=s.revision;
     s.verified=null;
     try{
-      await this.checkHooks(agent);signal?.throwIfAborted();
-      if(!this.ctx.skills||typeof this.render!=='function'||!this.ctx.tools.get('skill',agent)||!this.ctx.tools.get('dsh_ctf',agent))
-        throw Error('CTF preset needs the native scoped skill loader and route tool');
-      const required=[{name:'ctf-mode',reason:'CTF routing and evidence boundaries',references:[]},
-                      {name:'analysis-session',reason:'Hook/state interface and evidence continuity',references:[]}];
-      if(['orchestrated','supervised'].includes(s.mode))required.push({name:'analysis-orchestration',reason:'Selected coordinator role',references:[]});
-      if(s.mode==='supervised')required.push({name:'ctf-supervisor',reason:'Supervisor role and host-enforced skill loading',references:[]});
-      for(const item of s.plan?.required??[]){
-        const prior=required.find(p=>p.name===item.name);
-        if(prior)prior.references=[...new Set([...prior.references,...item.references])];else required.push(item);
-      }
-      const lookup={cwd:agent.session.header.cwd,scope:agent,signal};
-      const catalog=await this.ctx.skills.list(lookup),blocks=[],materials=[];let bytes=0;
-      for(const request of required){
-        signal?.throwIfAborted();
-        if(!catalog.find(v=>v.name===request.name)?.invocation?.modelInvocable)throw Error('Required CTF skill unavailable: '+request.name);
-        const skill=await this.ctx.skills.get(request.name,lookup);
-        if(skill?.name!==request.name||!skill.invocation?.modelInvocable||typeof skill.content!=='string')throw Error('Required CTF skill unavailable: '+request.name);
-        const body=this.render(skill);blocks.push(body);bytes+=Buffer.byteLength(body);
-        const resolved=await this.policy(skill,request.references),metadata={name:request.name,body_sha256:hash(skill.content),references:[]};
-        for(const reference of resolved.references){
-          const data=await this.read(skill.resourceBase.path,reference);
-          blocks.push('[Required reference '+request.name+'/'+reference+']\n'+data.content);bytes+=data.bytes;
-          metadata.references.push({path:reference,sha256:data.sha256});
-        }
-        materials.push(metadata);
-        if(bytes>65536)throw Error('CTF material bundle exceeds 64 KiB; narrow specialist selection');
-      }
-      const routing={preference:s.preference,locked_mode:this.mode==='auto'?null:this.mode,mode:s.mode??'selection_required',reason:s.reason,revision,none_reason:s.plan?.none_reason??null};
-      const bundle='[DSH CTF preset '+hash(JSON.stringify({routing,materials}))+']\n'+
-        'Host-loaded complete skill bodies and required references; current user constraints and native tool permissions remain authoritative. Delivery does not prove understanding. Select a route with dsh_ctf before execution.\n'+JSON.stringify(routing)+'\n\n'+blocks.join('\n\n');
-      if(Buffer.byteLength(bundle)>65536)throw Error('CTF material bundle exceeds 64 KiB');
+      const candidate=await this.assemble(agent,s,revision,signal);
       signal?.throwIfAborted();
       if(s.revision!==revision)throw Error('CTF selection changed during assembly; assemble the current revision');
-      s.prepared={state:'prepared',text:bundle,materials,revision};s.error=null;
+      s.prepared={state:'prepared',...candidate};s.error=null;
     }catch(error){
       signal?.throwIfAborted();
       s.prepared={state:'blocked',revision};s.error=String(error.message).slice(0,500);
@@ -183,7 +198,9 @@ export class CtfMode {
     if(['analysis_session','dsh_orchestration'].includes(exec.name)&&['health','schema'].includes(exec.arguments?.action))return null;
     try{await this.checkHooks(exec.agent);}catch(error){return {kind:'deny',reason:String(error.message)};}
     const s=this.state(exec.agent);
-    if(!s.mode)return {kind:'deny',reason:'CTF route selection required: call dsh_ctf select with a mode, reason and skill_plan'};
+    if(!s.mode)return {kind:'deny',reason:this.mode==='supervised'
+      ?'CTF route selection required: call dsh_ctf select with mode="supervised", reason and skill_plan (use {required:[],none_reason:"..."} before triage; Solver skills are assigned later in dsh_orchestration add)'
+      :'CTF route selection required: call dsh_ctf select with a mode, reason and skill_plan'};
     if(s.verified!==s.revision||s.prepared?.state!=='delivered')return {kind:'deny',reason:'Current CTF skill selection must be host-delivered before execution; wait for the next model step'};
     if(['orchestrated','supervised'].includes(s.mode)&&!coordination.has(exec.name))return {kind:'deny',reason:'CTF coordinator delegates execution through dsh_orchestration; it does not run execution tools directly'};
     if(s.mode==='supervised'){

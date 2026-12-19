@@ -9,7 +9,9 @@ description: 已启用 CTF 实验预设时的主会话入口：固定监管编�
 
 ## 启动与角色
 
-收到题目后先核对完整题面、附件/实例、用户目标和现有约束，再调用 `dsh_ctf select mode=supervised`，给出任务相关理由和 skill_plan。宿主会加载本入口、supervisor 指令、analysis-session 和 analysis-orchestration。
+收到题目后先核对完整题面、附件/实例、用户目标和现有约束，再第一时间调用 `dsh_ctf select mode=supervised`，给出任务相关理由和主会话 `skill_plan`。宿主会自动为主会话加载本入口、`ctf-supervisor`、`analysis-session` 和 `analysis-orchestration`：
+- `dsh_ctf select` 中的 `skill_plan` 仅加载到**主会话监管自身**（受 64 KiB 专业材料上限约束）。若当前具体题型未知或多题连续评测（如 Benchmark 平台尚未拉取题目列表），直接传 `skill_plan: { required: [], none_reason: "主会话负责监管协调，待探明具体题目后通过 method_lookup 为主 Solver 装载领域技能与方法卡" }`（或仅选 1~2 项明确分诊技能），**切勿在 `dsh_ctf select` 中一次性塞入所有领域的技能包**；
+- 非空领域 `skill_plan` 与 `references/*.md` 方法卡强制门禁针对的是**唯一主 Solver**（在 `method_lookup` 之后通过 `dsh_orchestration add / set_skills / followup` 传入）。
 
 主会话职责：
 

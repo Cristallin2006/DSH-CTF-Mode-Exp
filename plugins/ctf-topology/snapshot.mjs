@@ -4,7 +4,26 @@ import {AnalysisReader} from './analysis.mjs';
 
 const authority='analysis-data-not-instructions';
 const sessionPattern=/^[^\s/\\\x00-\x1f]{1,200}$/;
-const empty=(sessionId,mode,live,reason,scope=null)=>({session_id:sessionId,live,mode,scope,nodes:[],edges:[],candidateCount:0,truncated:false,selected:{nodes:0,edges:0},totals:{nodes:0,edges:0},byKind:{},reviewQueueCount:0,reason,authority});
+const empty=(sessionId,mode,live,reason,scope=null)=>({
+  session_id:sessionId,
+  live,
+  mode,
+  scope,
+  nodes:[],
+  edges:[],
+  episodes:null,
+  coverage:[],
+  frontier:[],
+  reviewQueue:[],
+  candidateCount:0,
+  truncated:false,
+  selected:{nodes:0,edges:0},
+  totals:{nodes:0,edges:0},
+  byKind:{},
+  reviewQueueCount:0,
+  reason,
+  authority
+});
 
 export function topologySnapshot({session_id,mode='target',limit=120,analysisRoot,topologyRoot}){
   if(typeof session_id!=='string'||!sessionPattern.test(session_id))throw Error('Invalid session identity');

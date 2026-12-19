@@ -123,18 +123,35 @@ view=JSON.parse(await mapTool.execute({action:'view',options:{limit:50}},{agent:
 assert(view.nodes.some(n=>n.key===`rev:binary:${reverseHash}`),'live result text must seed Reverse binary mapping');
 assert(view.nodes.some(n=>n.key===`rev:function:${reverseHash}:401000`),'live Bash result must feed Reverse function extraction');
 
+// Coverage ledger, frontier action, Episode DAG folding, and conservative attribute preservation.
+emit(toolResult(solverAgent,{callId:'call-nm',command:'nm -C ./chall',result:`0000000000401000 T solve_main\n0000000000401200 T helper_unseen\n`,description:'Read ELF symbol table'}));
+emit(toolResult(solverAgent,{callId:'call-decompile-2',command:'python3 "$SK/rpc_driver.py" decompile ./chall 0x401000',description:'Decompile solve_main'}));
+view=JSON.parse(await mapTool.execute({action:'view',options:{focus:[`rev:function:${reverseHash}:401000`],radius:0}},{agent:mainAgent}));
+assert.equal(view.nodes[0].label,'solve_main (0x401000)','subsequent unnamed RPC decompile must not erase previously learned symbol name');
+assert.equal(view.nodes[0].attrs.analyzed,true,'analyzed flag must merge monotonically');
+
+const cov=JSON.parse(await mapTool.execute({action:'coverage'},{agent:mainAgent}));
+assert(cov.items.some(c=>c.module==='reverse.functions'&&c.status==='partial'&&c.inputs===2&&c.outputs===1),'coverage ledger must record partial function analysis 1/2');
+const front=JSON.parse(await mapTool.execute({action:'frontier',options:{limit:20}},{agent:mainAgent}));
+assert(front.items.some(item=>item.key===`rev:function:${reverseHash}:401200`&&item.category==='unanalyzed_function'),'frontier must surface unanalyzed discovered function');
+const rqAfterWeb=JSON.parse(await mapTool.execute({action:'review_queue',options:{limit:10}},{agent:mainAgent}));
+assert(rqAfterWeb.items.some(item=>item.key==='web:endpoint:GET:http://127.0.0.1:18080/login'),'sensitive auth endpoint must enter supervisor review queue');
+
 // The UI projection is a read-only view over the same store and session scope.
 let projected=topologySnapshot({session_id:'main-session',mode:'target',limit:50,analysisRoot,topologyRoot});
 assert.equal(projected.live,true);
 assert.equal(projected.mode,'target');
-assert(projected.nodes.some(n=>n.kind==='web.endpoint'));
+assert(projected.nodes.some(n=>n.kind==='web.endpoint'&&n.touch?.count>=1),'target snapshot must attach cross-graph touch counts');
 assert(projected.nodes.some(n=>n.kind==='rev.function'));
+assert(Array.isArray(projected.coverage)&&projected.coverage.length>=1,'snapshot must expose coverage ledger');
+assert(Array.isArray(projected.frontier)&&projected.frontier.length>=1,'snapshot must expose frontier items');
 assert.equal(JSON.stringify(projected).includes('rawquery'),false);
 let exploration=topologySnapshot({session_id:'main-session',mode:'exploration',limit:20,analysisRoot,topologyRoot});
 assert(exploration.nodes.some(n=>n.kind==='attempt'));
 assert(exploration.nodes.some(n=>n.kind==='intent'));
 assert(exploration.nodes.some(n=>n.kind==='observation'),'exploration snapshot must include observations paired with selected attempts');
 assert(exploration.edges.some(e=>e.kind==='YIELDS'),'exploration snapshot must preserve attempt-to-observation edges');
+assert(Array.isArray(exploration.episodes?.nodes)&&exploration.episodes.nodes.some(n=>n.kind==='episode'),'exploration snapshot must provide folded Episode DAG');
 assert.equal(exploration.nodes.some(n=>n.kind==='web.endpoint'),false);
 let missing=topologySnapshot({session_id:'no-such-session',mode:'target',limit:20,analysisRoot,topologyRoot});
 assert.equal(missing.live,false);

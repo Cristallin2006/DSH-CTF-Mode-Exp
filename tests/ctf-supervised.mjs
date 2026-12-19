@@ -62,4 +62,30 @@ run = {task: 'fixture-task', state: 'running', unsettled: true};
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})).kind, 'deny');
 run = null;
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']}]}}})), null);
-console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'supervisor topology read allowed', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'method_lookup required before add', 'root references rejected and latest lookup overwrite', 'set_skills/followup cannot bypass plan gate', 'observer rejected', 'one active/pending/returned primary solver at a time'], externalModelCalls: 0, externalTargetRequests: 0}));
+
+// Base 4 supervisor skills (~32 KiB) do not starve the 64 KiB specialist budget,
+// and validated dsh_ctf select rejects oversized/invalid plans as recoverable tool errors without bricking enterStep.
+bodies.set('ctf-mode', 'm'.repeat(4000));
+bodies.set('analysis-session', 's'.repeat(12000));
+bodies.set('analysis-orchestration', 'o'.repeat(11000));
+bodies.set('ctf-supervisor', 'v'.repeat(5500));
+bodies.set('ctf-misc', 'x'.repeat(48000));
+await mode.select(a, {mode: 'supervised', reason: 'Multi-domain benchmark triage', validate: true, skill_plan: {required: [{name: 'ctf-misc', reason: 'Triage', references: ['references/extra.md']}]}});
+await mode.enterStep(a, {kind: 'continue', messages: []}, new AbortController().signal);
+assert.equal(mode.status(a).verified, true, '32.5 KiB base + 48 KiB specialist fits within 64 KiB specialist / 128 KiB total budget');
+
+const revBefore = mode.status(a).revision;
+bodies.set('ctf-misc', 'x'.repeat(70000));
+await assert.rejects(
+  mode.select(a, {mode: 'supervised', reason: 'Too broad specialist selection', validate: true, skill_plan: {required: [{name: 'ctf-misc', reason: 'All domains'}]}}),
+  /exceeds 64 KiB/,
+  'validated dsh_ctf select must reject oversized specialist selection directly at tool call time'
+);
+assert.equal(mode.status(a).revision, revBefore, 'failed validated select must not advance revision or brick session state');
+assert.equal(mode.status(a).verified, true, 'prior delivered admission remains valid after rejected select');
+await mode.enterStep(a, {kind: 'continue', messages: []}, new AbortController().signal);
+await mode.select(a, {mode: 'supervised', reason: 'Benchmark coordinator delegates domain loading to Solver', validate: true, skill_plan: {required: [], none_reason: 'Untriaged multi-challenge benchmark; specialist skills load on Solver'}});
+await mode.enterStep(a, {kind: 'continue', messages: []}, new AbortController().signal);
+assert.equal(mode.status(a).verified, true, 'empty supervisor skill_plan with none_reason recovers cleanly');
+
+console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'supervisor topology read allowed', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'method_lookup required before add', 'root references rejected and latest lookup overwrite', 'set_skills/followup cannot bypass plan gate', 'observer rejected', 'one active/pending/returned primary solver at a time', '32 KiB base skills decoupled from 64 KiB specialist budget', 'validated dsh_ctf select rejects oversized plans atomically without bricking enterStep'], externalModelCalls: 0, externalTargetRequests: 0}));

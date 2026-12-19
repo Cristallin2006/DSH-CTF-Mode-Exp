@@ -1,4 +1,4 @@
-/** Bounded, non-command labels for generic Attempt/Observation nodes. */
+/** Bounded, non-command labels for generic Attempt/Observation/Feedback nodes. */
 const MAX=140;
 function clean(value){return String(value).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,MAX);}
 function basename(value){const parts=String(value).replace(/\\/g,'/').split('/');return parts.at(-1)||String(value);}
@@ -16,6 +16,12 @@ export function actionSummary(toolName,args={}){
   }
   if(name==='grep'&&typeof args?.pattern==='string'){
     const label=clean(args.pattern);if(label)return clean('grep '+label);
+  }
+  if(name==='web_fetch'){
+    const raw=Array.isArray(args?.urls)?args.urls[0]:args?.url;
+    if(typeof raw==='string'){
+      try{const u=new URL(raw);return clean(`web_fetch ${u.origin}${u.pathname}`);}catch{}
+    }
   }
   return name;
 }

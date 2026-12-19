@@ -19,7 +19,7 @@ export async function apply(ctx,config={}){
   ctx.on('agent/disposed',({agent})=>mode.forget(agent));
   ctx.effect(()=>()=>mode.close(),'ctf-mode: release session-local routes');
   const string={type:'string'},strings={type:'array',items:string};
-  const tool={name:'dsh_ctf',description:'CTF preset status and explicit route selection. select mode=solo|orchestrated|supervised, task-specific reason, skill_plan={required:[{name,reason,references?:[]}]} or {required:[],none_reason}. In supervised mode the main session is the supervisor and must delegate to one primary Solver; the host requires a non-empty Solver skill_plan and rejects execution by the supervisor. Host loads complete selected bodies before the next model step. Does not start workers, change permissions or cancel existing work.',
+  const tool={name:'dsh_ctf',description:'CTF preset status and explicit route selection. select mode=solo|orchestrated|supervised, task-specific reason, skill_plan={required:[{name,reason,references?:[]}]} or {required:[],none_reason}. dsh_ctf select loads skill_plan into the main session (64 KiB specialist cap). In supervised mode the host already auto-loads ctf-mode, analysis-session, analysis-orchestration and ctf-supervisor into the main supervisor: pass skill_plan={required:[],none_reason:"Supervisor coordinates; specialist skills load on Solver"} (or 1-2 narrow triage skills) when challenges/domains are untriaged, and pass the non-empty Solver skill_plan with references/*.md later to dsh_orchestration add after method_lookup. Host loads complete selected bodies before the next model step. Does not start workers, change permissions or cancel existing work.',
     parameters:{type:'object',properties:{action:{enum:['status','select']},mode:{enum:['solo','orchestrated','supervised']},reason:string,
       skill_plan:{type:'object',properties:{required:{type:'array',maxItems:8,items:{type:'object',properties:{name:string,reason:string,references:strings},required:['name','reason'],additionalProperties:false}},none_reason:string},required:['required'],additionalProperties:false}},required:['action'],additionalProperties:false},
     output:{schema:{type:'string'},render(_args,value){return [{type:'text',text:value}];}},
@@ -27,7 +27,7 @@ export async function apply(ctx,config={}){
       if(!isMain(exec?.agent))throw Error('CTF route tool is for the main session');
       if(args.action==='status')return JSON.stringify(mode.status(exec.agent));
       if(args.action!=='select')throw Error('Unknown CTF action');
-      return JSON.stringify(await mode.select(exec.agent,{...args,signal:exec.signal}));
+      return JSON.stringify(await mode.select(exec.agent,{...args,signal:exec.signal,validate:true}));
     }};
   ctx.effect(()=>ctx.tools.register(tool),'ctf-mode: explicit mode selection');
   const lookup={name:'method_lookup',description:'Search the experimental CTF method catalog by current observations and optional tags/skills. Returns ranked method cards with skill/reference paths, injectable (true only for references/*.md), why they matched, summaries, and headings. Pass only injectable skill/reference pairs to the Solver skill_plan; root-level method files cannot be injected. It does not read the private WP case ledger, run target tools, start workers, or grant permissions.',

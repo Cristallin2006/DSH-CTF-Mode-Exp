@@ -1,6 +1,6 @@
 # 实验版拓扑图与探索地图设计
 
-状态：**Phase 0、Phase 1 的 Web/Reverse/Artifact 保守适配器、旧会话重放评估与只读拓扑 UI 面板已实现**；Reverse 已覆盖 Ghidra RPC 与常见 `nm`/`objdump` 静态工具，目标图可显示附件/样本文件实体，重任务探索视图默认使用时间线。覆盖记录生产者、UI 的覆盖/队列明细、Solver 只读查询、Web 录包代理与 Pwn/Crypto/Misc 深度适配器尚未实现。
+状态：**Phase 0、Phase 1 与 Phase 2 核心闭环已实现（`0.8.0-exp.10`）**：支持三源融合采集（`analysis-state-exp` 直连同步 + 宿主只读文件指纹/ZIP 成员血缘 + 升级版 Web/Reverse/Artifact/Service 四域适配器）、Shell 变量与 `cd` 解析、`readelf`/`objdump` `CALLS` 调用边、确定性探索阶段簇（Episode DAG）折叠、覆盖账本（`topo_coverage`）自动生产、`frontier` 前沿查询、非零 `risk` 复核队列、历史会话幂等 Backfill，以及自左向右分层 DAG 与跨图联动只读 UI。Web 本地透明录包代理、Solver 只读查询与 A/B 效率对比仍待后续阶段实施。
 范围：`DSH-CTF-Mode-Exp` / `ctf-mod-exp` profile。正式 `web` profile、3080 服务、正式 `DSH-CTF-Mode` 仓库保持不变。  
 基线：现有实验版为固定 `supervised`：**主会话是监管指挥（兼复核），唯一一个 primary Solver 负责解题**；没有独立 supervisor、没有 Observer，`max_parallel=1`。本方案不增加第三个 agent。
 

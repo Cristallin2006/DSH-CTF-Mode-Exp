@@ -7,6 +7,7 @@ import zlib from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {TopologyStore} from '../plugins/ctf-topology/store.mjs';
 import {DomainAdapters} from '../plugins/ctf-topology/adapters.mjs';
+import {AnalysisReader} from '../plugins/ctf-topology/analysis.mjs';
 import {targetHintsFromJson,mergeHints} from '../plugins/ctf-topology/hints.mjs';
 import {actionSummary} from '../plugins/ctf-topology/labels.mjs';
 
@@ -14,10 +15,11 @@ const excludedTools=new Set(['dsh_ctf','analysis_session','skill','method_lookup
 const baseDefault='/root/.dsh/sessions';
 
 function argsParser(argv){
-  const out={base:baseDefault,sessions:[],expect:null,json:false};
+  const out={base:baseDefault,analysisRoot:null,sessions:[],expect:null,json:false};
   for(let i=0;i<argv.length;i++){
     const arg=argv[i];
     if(arg==='--base')out.base=argv[++i];
+    else if(arg==='--analysis-root')out.analysisRoot=argv[++i];
     else if(arg==='--expect')out.expect=argv[++i];
     else if(arg==='--json')out.json=true;
     else if(arg.startsWith('--'))throw Error('Unknown option '+arg);
@@ -29,11 +31,14 @@ function argsParser(argv){
 function findSession(input,base){
   if(fs.existsSync(input)&&fs.statSync(input).isFile())return path.resolve(input);
   const projects=fs.readdirSync(base,{withFileTypes:true}).filter(entry=>entry.isDirectory());
+  const candidates=[input,input.startsWith('session-')?input.slice(8):`session-${input}`];
   for(const project of projects){
-    const dir=path.join(base,project.name,input);
-    if(!fs.existsSync(dir))continue;
-    for(const name of ['session.v4.jsonl.zstd','session.v4.jsonl','session.v3.jsonl.zstd','session.v3.jsonl']){
-      const file=path.join(dir,name);if(fs.existsSync(file))return file;
+    for(const cand of candidates){
+      const dir=path.join(base,project.name,cand);
+      if(!fs.existsSync(dir))continue;
+      for(const name of ['session.v4.jsonl.zstd','session.v4.jsonl','session.v3.jsonl.zstd','session.v3.jsonl']){
+        const file=path.join(dir,name);if(fs.existsSync(file))return file;
+      }
     }
   }
   throw Error('Session not found: '+input);
@@ -76,26 +81,31 @@ function parseSession(file){
       results.set(callId,{text:contentText(content),isError:message?.isError===true||data.isError===true||contentError(content),seq:event.seq});
     }
   }
-  let hints={origins:[],hosts:[],hostnames:[],files:[]};
+  let hints={origins:[],hosts:[],hostnames:[],files:[],workspaces:[],services:[]};
   for(const call of calls.values())if(call.name==='analysis_session'&&call.args?.options?.data)hints=mergeHints(hints,targetHintsFromJson(call.args.options.data));
   return {events,header,titles,calls,results,hints};
 }
-function replayGraph(session,extraHints){
+function replayGraph(session,extraHints,structured=null){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-topology-replay-'));
   const store=new TopologyStore(root);
-  const adapters=new DomainAdapters();
+  const adapters=new DomainAdapters({allowDisk:true});
   const solverSession='replay-solver-'+session.header?.id,owner='replay-main-'+session.header?.id,task='replay-task-'+session.header?.id,epoch='replay-epoch-'+session.header?.id;
   const work={id:'replay-work',key:'replay',role:'solver',assignment_kind:'primary',state:'running',child:solverSession};
   const hints=mergeHints(session.hints,extraHints);
-  let calls=0,skipped=0;
+  let calls=0,skipped=0,step=0;
+  const baseTs=1797600000000;
   for(const call of session.calls.values()){
     if(excludedTools.has(call.name))continue;
     const result=session.results.get(call.callId);if(!result){skipped++;continue;}
+    step++;
     const attemptKey=`attempt:${solverSession}:${call.callId}`,evidenceRef=`tool:${solverSession}:${call.callId}`;
     let derived={nodes:[],edges:[]};
     try{derived=adapters.extract({toolName:call.name,args:call.args,resultText:result.text,hints,evidenceRef,attemptKey});}catch{}
-    store.recordToolResult({task,owner,epoch,targets:[{id:'replay',generation:1}],work,sessionId:solverSession,callId:call.callId,toolName:call.name,isError:result.isError,derived,actionLabel:actionSummary(call.name,call.args)});
+    store.recordToolResult({task,owner,epoch,targets:[{id:'replay',generation:1}],work,sessionId:solverSession,callId:call.callId,toolName:call.name,isError:result.isError,derived,actionLabel:actionSummary(call.name,call.args),at:baseTs+step});
     calls++;
+  }
+  if(structured){
+    store.syncStructuredState({task,owner,epoch,targets:[{id:'replay',generation:1}],state:'finished',structured:{...structured,hints,works:[{work}]}});
   }
   const nodes=store.all('SELECT key,kind,label,attrs,origin,review_state,risk,source,evidence_refs,memory_refs,revision FROM topo_nodes ORDER BY key');
   const edges=store.all('SELECT key,kind,src,dst,origin,review_state,risk,source,evidence_refs,memory_refs,revision FROM topo_edges ORDER BY key');
@@ -107,32 +117,56 @@ function replayGraph(session,extraHints){
     exploration:store.snapshot(scope,{mode:'exploration',limit:1000})
   }:null;
   const labelSamples=snapshots?[...new Set(snapshots.exploration.nodes.filter(row=>row.kind==='attempt').map(row=>row.label))].slice(0,8):[];
-  const summary={calls,skipped,nodes:nodes.length,edges:edges.length,events:events.length,digest,nodeKeys:nodes.map(row=>row.key),edgeKeys:edges.map(row=>row.key),nodeKinds:Object.fromEntries([...new Set(nodes.map(row=>row.kind))].sort().map(kind=>[kind,nodes.filter(row=>row.kind===kind).length])),labelSamples,snapshots:snapshots?{target:{selected:snapshots.target.selected,nodes:snapshots.target.nodes.length,truncated:snapshots.target.truncated},exploration:{selected:snapshots.exploration.selected,nodes:snapshots.exploration.nodes.length,truncated:snapshots.exploration.truncated}}:null};
+  const summary={
+    calls,skipped,nodes:nodes.length,edges:edges.length,events:events.length,digest,
+    nodeKeys:nodes.map(row=>row.key),edgeKeys:edges.map(row=>row.key),
+    nodeKinds:Object.fromEntries([...new Set(nodes.map(row=>row.kind))].sort().map(kind=>[kind,nodes.filter(row=>row.kind===kind).length])),
+    edgeKinds:Object.fromEntries([...new Set(edges.map(row=>row.kind))].sort().map(kind=>[kind,edges.filter(row=>row.kind===kind).length])),
+    episodesCount:snapshots?.exploration?.episodes?.nodes?.length??0,
+    coverage:snapshots?.target?.coverage??[],
+    frontierCount:snapshots?.target?.frontier?.length??0,
+    labelSamples,
+    snapshots:snapshots?{
+      target:{selected:snapshots.target.selected,nodes:snapshots.target.nodes.length,truncated:snapshots.target.truncated},
+      exploration:{selected:snapshots.exploration.selected,nodes:snapshots.exploration.nodes.length,truncated:snapshots.exploration.truncated}
+    }:null
+  };
   store.close();fs.rmSync(root,{recursive:true,force:true});
   return summary;
 }
 function main(argv){
   const opts=argsParser(argv);
   const expectations=opts.expect?JSON.parse(fs.readFileSync(opts.expect,'utf8')):{};
+  const analysis=opts.analysisRoot?new AnalysisReader(path.resolve(opts.analysisRoot)):null;
   const sessions=[];
   let ok=true;
-  for(const input of opts.sessions){
-    const file=findSession(input,opts.base),session=parseSession(file),id=session.header?.id??path.basename(path.dirname(file));
-    const expected=expectations[id]??{};
-    const first=replayGraph(session,expected.hints),second=replayGraph(session,expected.hints);
-    const stable=first.digest===second.digest&&first.nodes===second.nodes&&first.edges===second.edges&&first.events===second.events;
-    const requiredNodes=expected.requiredNodes??[],requiredEdges=expected.requiredEdges??[],forbiddenNodes=expected.forbiddenNodes??[];
-    const missingNodes=requiredNodes.filter(key=>!first.nodeKeys.includes(key));
-    const missingEdges=requiredEdges.filter(key=>!first.edgeKeys.includes(key));
-    const forbidden=forbiddenNodes.filter(key=>first.nodeKeys.includes(key));
-    if(!stable||missingNodes.length||missingEdges.length||forbidden.length)ok=false;
-    sessions.push({id,preset:session.header?.agentPreset??null,title:session.titles.at(-1)??'',file,stable,summary:first,accuracy:{requiredNodes:requiredNodes.length,missingNodes,requiredEdges:requiredEdges.length,missingEdges,forbiddenNodes:forbidden},hints:session.hints});
+  try{
+    for(const input of opts.sessions){
+      const file=findSession(input,opts.base),session=parseSession(file),id=session.header?.id??path.basename(path.dirname(file));
+      const expected=expectations[id]??{};
+      let analysisHints=null,structured=null;
+      if(analysis){
+        const found=analysis.workByChild(id);
+        if(found){
+          analysisHints=analysis.taskHints(found.task);
+          structured=analysis.taskStructuredState(found.task,found.epoch);
+        }
+      }
+      const combinedHints=mergeHints(analysisHints,expected.hints);
+      const first=replayGraph(session,combinedHints,structured),second=replayGraph(session,combinedHints,structured);
+      const stable=first.digest===second.digest&&first.nodes===second.nodes&&first.edges===second.edges&&first.events===second.events;
+      const requiredNodes=expected.requiredNodes??[],requiredEdges=expected.requiredEdges??[],forbiddenNodes=expected.forbiddenNodes??[];
+      const missingNodes=requiredNodes.filter(key=>!first.nodeKeys.includes(key));
+      const missingEdges=requiredEdges.filter(key=>!first.edgeKeys.includes(key));
+      const forbidden=forbiddenNodes.filter(key=>first.nodeKeys.includes(key));
+      if(!stable||missingNodes.length||missingEdges.length||forbidden.length)ok=false;
+      sessions.push({id,preset:session.header?.agentPreset??null,title:session.titles.at(-1)??'',file,stable,summary:first,accuracy:{requiredNodes:requiredNodes.length,missingNodes,requiredEdges:requiredEdges.length,missingEdges,forbiddenNodes:forbidden},hints:mergeHints(session.hints,combinedHints)});
+    }
+  }finally{
+    analysis?.close();
   }
   const output={ok,sessions};
-  if(opts.json)console.log(JSON.stringify(output,null,2));
-  else {
-    console.log(JSON.stringify(output,null,2));
-  }
+  console.log(JSON.stringify(output,null,2));
   if(!ok)process.exitCode=1;
 }
 try{main(process.argv.slice(2));}catch(error){console.error(String(error?.stack??error));process.exit(1);}
