@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0-exp.7 — Read-only topology web panel, 2026-12-19
+
+- Extend the experimental `ctfUi` remote service with `topology`: validates session/mode/limit, resolves the current main-session orchestration run, and returns a bounded read-only snapshot from the isolated `topology-state-exp` store. Missing runs/store/scope return an explicit empty state instead of guessing or creating data.
+- Add a `拓扑` header action for `ctf-exp` sessions: read-only dialog with `目标图`/`探索图` tabs, a deterministic SVG graph, selected-node evidence/detail panel, live/total/review-queue counts, and 2-second polling while open. The graph picker caps displayed domain/exploration nodes and reports truncation.
+- Add read-only store mode and snapshot projection for target vs exploration scopes, including canonical keys, evidence references and review counts; no raw tool output or write path is added to the UI.
+- Configure `dsh-ctf-ui` with `topologyStateRoot` in the exp patch and bundle builder; keep both client entrypoints synchronized and covered by the client codec/remote-contract tests.
+- This is the first UI increment only. Coverage-ledger UI, Web packet-capture proxy, Solver read access, and Pwn/Crypto/Misc adapters remain unimplemented; the 3081 experiment host needs a restart to load the new host/client code.
+
 ## 0.8.0-exp.6 — Phase 1 Web/Reverse adapters and old-session replay, 2026-12-19
 
 - Add conservative Web adapters: loop-aware Bash/curl command parsing, target-origin filtering from task/target hints, method/query/body parameter extraction, canonical origin/endpoint/parameter nodes, and attempt bridges. No tool execution and no raw query/cookie/header values in the map.

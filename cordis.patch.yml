@@ -34,6 +34,7 @@
       name: '@cristallin2006/dsh-ctf-mode'
       config:
         stateRoot: !!js dshHomePath('analysis-state-exp')
+        topologyStateRoot: !!js dshHomePath('topology-state-exp')
     - id: ctf-mode-package-skills
       name: '@cristallin2006/dsh-ctf-mode/package-skills'
 

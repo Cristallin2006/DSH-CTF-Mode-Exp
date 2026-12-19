@@ -33,6 +33,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 目标是 HTTP/网络服务时，先在 `analysis_session` 的 target/初始化数据中记录目标 endpoint；宿主只从明确目标提示匹配 Web origin，不根据外部 URL 猜测目标。
 - 派发前可在 `analysis_session` 记录任务与目标代次；宿主会自动把 primary Solver 的工具结果写入独立拓扑库，当前不需要 Solver 调用画图工具。
 - 等待或复核时可按需调用 `dsh_ctf_topology` 的 `overview`/`view`/`review_queue`；它只读、可增量复核，不执行目标、不派单、不增加 agent，也不证明目标完成。没有目标提示时 Web/Reverse 适配器可能只留下通用尝试记录。
+- 人可以在实验客户端（`ctf-exp`）会话头的“拓扑”面板查看目标图/探索图；该面板通过 `ctfUi` remote 只读同一拓扑库，每 2 秒刷新，不写图、不派单。
 6. 主 Solver 返回后 review 证据；只把已验证范围写进结论。需要续做时优先 followup 同一 Solver。
 7. 收尾用 orchestration review/resolve/finish；不要把 finish 当成题目完成。
 

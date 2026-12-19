@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {apply} from '../plugins/ctf-topology/index.mjs';
+import {topologySnapshot} from '../plugins/ctf-topology/snapshot.mjs';
 
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-ctf-topology-'));
 const analysisRoot=path.join(temp,'analysis-state-exp');
@@ -120,6 +121,21 @@ view=JSON.parse(await mapTool.execute({action:'view',options:{limit:50}},{agent:
 assert(view.nodes.some(n=>n.key===`rev:binary:${reverseHash}`),'live result text must seed Reverse binary mapping');
 assert(view.nodes.some(n=>n.key===`rev:function:${reverseHash}:401000`),'live Bash result must feed Reverse function extraction');
 
+// The UI projection is a read-only view over the same store and session scope.
+let projected=topologySnapshot({session_id:'main-session',mode:'target',limit:50,analysisRoot,topologyRoot});
+assert.equal(projected.live,true);
+assert.equal(projected.mode,'target');
+assert(projected.nodes.some(n=>n.kind==='web.endpoint'));
+assert(projected.nodes.some(n=>n.kind==='rev.function'));
+assert.equal(JSON.stringify(projected).includes('rawquery'),false);
+let exploration=topologySnapshot({session_id:'main-session',mode:'exploration',limit:20,analysisRoot,topologyRoot});
+assert(exploration.nodes.some(n=>n.kind==='attempt'));
+assert(exploration.nodes.some(n=>n.kind==='intent'));
+assert.equal(exploration.nodes.some(n=>n.kind==='web.endpoint'),false);
+let missing=topologySnapshot({session_id:'no-such-session',mode:'target',limit:20,analysisRoot,topologyRoot});
+assert.equal(missing.live,false);
+assert.equal(missing.reason,'no-supervised-run');
+
 // Subagents cannot call the Supervisor map tool.
 await assert.rejects(()=>mapTool.execute({action:'overview'},{agent:solverAgent}),/main-session supervisor/i);
 
@@ -135,4 +151,4 @@ assert.equal(fs.existsSync(path.join(temp,'analysis-state')),false);
 
 for(const dispose of fake.effects)await dispose();
 fs.rmSync(temp,{recursive:true,force:true});
-console.log(JSON.stringify({ok:true,checks:['host tool-result capture','supervisor self-call excluded','idempotent duplicate','generic DAG/evidence','review revision conflict','review queue low-risk filter','diff','target hints feed Web adapter','query value not copied','live Reverse hash and function extraction','main-session-only tool','experiment path guard','no raw args/content copied','no production analysis-state path'],externalModelCalls:0,externalTargetRequests:0}));
+console.log(JSON.stringify({ok:true,checks:['host tool-result capture','supervisor self-call excluded','idempotent duplicate','generic DAG/evidence','review revision conflict','review queue low-risk filter','diff','target hints feed Web adapter','query value not copied','live Reverse hash and function extraction','read-only UI snapshot projection','main-session-only tool','experiment path guard','no raw args/content copied','no production analysis-state path'],externalModelCalls:0,externalTargetRequests:0}));

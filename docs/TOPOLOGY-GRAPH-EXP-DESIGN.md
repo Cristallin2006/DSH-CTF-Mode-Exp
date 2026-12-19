@@ -1,6 +1,6 @@
 # 实验版拓扑图与探索地图设计
 
-状态：**Phase 0 与 Phase 1 的 Web/Reverse 保守适配器、旧会话重放评估已实现**；可视化 UI、覆盖记录生产者、Solver 只读查询、Web 录包代理与 Pwn/Crypto/Misc 适配器尚未实现。
+状态：**Phase 0、Phase 1 的 Web/Reverse 保守适配器、旧会话重放评估与只读拓扑 UI 面板已实现**；覆盖记录生产者、UI 的覆盖/队列明细、Solver 只读查询、Web 录包代理与 Pwn/Crypto/Misc 适配器尚未实现。
 范围：`DSH-CTF-Mode-Exp` / `ctf-mod-exp` profile。正式 `web` profile、3080 服务、正式 `DSH-CTF-Mode` 仓库保持不变。  
 基线：现有实验版为固定 `supervised`：**主会话是监管指挥（兼复核），唯一一个 primary Solver 负责解题**；没有独立 supervisor、没有 Observer，`max_parallel=1`。本方案不增加第三个 agent。
 
@@ -632,6 +632,8 @@ Reverse 第一版优先解析实验环境内 `ghidra-core` 的结构化 JSON 输
 - 不默认给 Solver 图查询；保持 `max_parallel=1` 和已有 skill 门。
 
 **验收**：真实任务的 Web/Reverse 关键节点/边能从工具事件自动生成；UI 显示事件增量；高风险项可复核；不增加 agent；正式 3080 无变化。
+
+**当前实现记录**：Web/Reverse 适配器与旧会话重放评估见 `0.8.0-exp.6`；只读 UI 通过实验 `ctfUi.topology` remote 读取同一隔离库，会话头提供目标图/探索图、节点证据详情、计数与 2 秒轮询。当前 UI 尚未显示覆盖明细和完整复核队列，Web 录包代理与 Solver 只读查询仍待做。
 
 ### Phase 2：复核质量与准确性机制
 

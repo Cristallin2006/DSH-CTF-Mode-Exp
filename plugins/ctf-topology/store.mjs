@@ -26,8 +26,22 @@ function boundedText(value,max,name){
 }
 
 export class TopologyStore{
-  constructor(root){
+  constructor(root,{readOnly=false}={}){
     if(typeof root!=='string'||!path.isAbsolute(root))throw Error('Topology state root must be absolute');
+    if(readOnly){
+      if(!fs.existsSync(root))throw Error('Topology state unavailable');
+      this.root=fs.realpathSync(root);
+      this.file=path.join(this.root,'topology.sqlite3');
+      if(!fs.existsSync(this.file))throw Error('Topology state unavailable');
+      this.db=new DatabaseSync(this.file,{readOnly:true});
+      this.closed=false;
+      this.db.exec('PRAGMA busy_timeout=5000; PRAGMA query_only=ON');
+      let version;
+      try{version=this.q("SELECT value FROM topo_meta WHERE key='schema'");}catch{throw Error('Topology state unavailable');}
+      if(!version||Number(version.value)!==SCHEMA_VERSION)throw Error('Unsupported topology schema');
+      this.readOnly=true;
+      return;
+    }
     fs.mkdirSync(root,{recursive:true,mode:0o700});
     this.root=fs.realpathSync(root);
     this.file=path.join(this.root,'topology.sqlite3');
@@ -49,6 +63,7 @@ export class TopologyStore{
     if(version&&Number(version.value)!==SCHEMA_VERSION)throw Error('Unsupported topology schema');
     this.run("INSERT OR IGNORE INTO topo_meta VALUES('schema',?)",String(SCHEMA_VERSION));
     try{fs.chmodSync(this.file,0o600);}catch{}
+    this.readOnly=false;
   }
   q(sql,...args){return this.db.prepare(sql).get(...args);}
   all(sql,...args){return this.db.prepare(sql).all(...args);}
@@ -210,6 +225,50 @@ export class TopologyStore{
   coverage(scopeId){
     const scope=this.scope(scopeId);if(!scope)return {scope:null,items:[],authority};
     return {scope,items:this.all('SELECT * FROM topo_coverage WHERE scope=? ORDER BY surface,module',scopeId),authority};
+  }
+  snapshot(scopeId,{mode='target',limit=120}={}){
+    if(!['target','exploration'].includes(mode))throw Error('Invalid snapshot mode');
+    if(!Number.isInteger(limit)||limit<1||limit>200)throw Error('Invalid snapshot limit');
+    const scope=this.scope(scopeId);
+    if(!scope)return {scope:null,mode,nodes:[],edges:[],candidateCount:0,truncated:false,selected:{nodes:0,edges:0},totals:{nodes:0,edges:0},byKind:{},reviewQueueCount:0,authority};
+    const allowed=mode==='target'?new Set(['web.origin','web.endpoint','web.parameter','rev.binary','rev.function']):new Set(['intent','attempt','observation']);
+    const ranks=mode==='target'?{'web.origin':0,'rev.binary':0,'web.endpoint':1,'rev.function':1,'web.parameter':2}:{intent:0,attempt:1,observation:2};
+    const nodes=this.all('SELECT * FROM topo_nodes WHERE scope=?',scopeId),allEdges=this.all('SELECT * FROM topo_edges WHERE scope=? ORDER BY key',scopeId);
+    const candidates=nodes.filter(row=>allowed.has(row.kind));
+    let selected;
+    if(mode==='exploration'){
+      const intents=candidates.filter(row=>row.kind==='intent');
+      const attempts=candidates.filter(row=>row.kind==='attempt').sort((a,b)=>(b.last_seen-a.last_seen)||a.key.localeCompare(b.key));
+      const yields=allEdges.filter(row=>row.kind==='YIELDS');
+      const selectedRows=[...intents],chosen=new Set(intents.map(row=>row.key));
+      const maxAttempts=Math.max(0,Math.min(attempts.length,Math.floor((limit-selectedRows.length)/2)));
+      for(const attempt of attempts.slice(0,maxAttempts)){selectedRows.push(attempt);chosen.add(attempt.key);}
+      for(const edge of yields){
+        if(!chosen.has(edge.src)||!chosen.has(edge.dst)||selectedRows.length>=limit)continue;
+        const row=candidates.find(item=>item.key===edge.dst);
+        if(row&&!selectedRows.some(item=>item.key===row.key)){selectedRows.push(row);chosen.add(row.key);}
+      }
+      selected=selectedRows.slice(0,limit);
+    }else{
+      selected=candidates.sort((a,b)=>(ranks[a.kind]-ranks[b.kind])||(b.last_seen-a.last_seen)||a.key.localeCompare(b.key)).slice(0,limit);
+    }
+    const keys=new Set(selected.map(row=>row.key));
+    const edgeKinds=mode==='target'?new Set(['HAS_ENDPOINT','HAS_PARAMETER','HAS_FUNCTION']):new Set(['SPAWNS','YIELDS']);
+    const edges=allEdges.filter(row=>edgeKinds.has(row.kind)&&keys.has(row.src)&&keys.has(row.dst));
+    const byKind={};for(const row of nodes)byKind[row.kind]=(byKind[row.kind]??0)+1;
+    return {
+      scope:{id:scope.id,task:scope.task,epoch:scope.epoch,targets:scope.targets,state:scope.state},
+      mode,
+      nodes:selected.map(row=>this.parseNode(row)),
+      edges:edges.map(row=>this.parseEdge(row)),
+      candidateCount:candidates.length,
+      truncated:selected.length<candidates.length,
+      selected:{nodes:selected.length,edges:edges.length},
+      totals:{nodes:nodes.length,edges:this.q('SELECT COUNT(*) AS n FROM topo_edges WHERE scope=?',scopeId).n},
+      byKind,
+      reviewQueueCount:this.q("SELECT COUNT(*) AS n FROM topo_nodes WHERE scope=? AND review_state='unreviewed' AND risk>=1",scopeId).n,
+      authority
+    };
   }
   health(){
     return {version:SCHEMA_VERSION,path:this.file,scopes:this.q('SELECT COUNT(*) AS n FROM topo_scopes').n,nodes:this.q('SELECT COUNT(*) AS n FROM topo_nodes').n,edges:this.q('SELECT COUNT(*) AS n FROM topo_edges').n,events:this.q('SELECT COUNT(*) AS n FROM topo_events').n};

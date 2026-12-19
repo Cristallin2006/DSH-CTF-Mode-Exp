@@ -4,10 +4,13 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {dshImport} from './plugins/native-deps.mjs';
 import {CtfUiController} from './plugins/ctf-ui/controller.mjs';
+import {topologySnapshot} from './plugins/ctf-topology/snapshot.mjs';
 const {TypertRemoteService,Remote,RemoteError}=await dshImport('@deepseek-ai/dsh-typert-protocol');
 const initializers=[];
 const preferences=['auto','solo','orchestrated','supervised'];
 let configuredSettings=null;
+let configuredAnalysisRoot=null;
+let configuredTopologyRoot=null;
 function fileSettings(file){
   const read=()=>{
     try{const value=JSON.parse(fs.readFileSync(file,'utf8'));return {defaultPreference:preferences.includes(value?.defaultPreference)?value.defaultPreference:'auto'};}
@@ -37,15 +40,23 @@ class CtfUi extends TypertRemoteService{
   async change(request){try{return await this.controller.change(request);}catch(error){throw failure(error);}}
   async defaults(request){try{return await this.controller.defaults(request);}catch(error){throw failure(error);}}
   async saveDefaults(request){try{return await this.controller.saveDefaults(request);}catch(error){throw failure(error);}}
+  async topology(request){
+    try{
+      if(!request||typeof request!=='object'||Array.isArray(request)||Object.keys(request).some(key=>!['session_id','mode','limit'].includes(key)))throw Error('Invalid topology request');
+      return topologySnapshot({session_id:request.session_id,mode:request.mode??'target',limit:request.limit??120,analysisRoot:configuredAnalysisRoot,topologyRoot:configuredTopologyRoot});
+    }catch(error){throw failure(error);}
+  }
 }
 function failure(error){return new RemoteError('gateway/bad-request',String(error.message).slice(0,500),{});}
 // Source-mode Remote metadata. Mark once on the prototype before any service instance
 // is constructed; each marker initializer captures only the prototype method identity.
-for(const method of ['status','change','defaults','saveDefaults'])Remote(CtfUi.prototype[method],{kind:'method',name:method,static:false,private:false,addInitializer:init=>initializers.push(init)});
+for(const method of ['status','change','defaults','saveDefaults','topology'])Remote(CtfUi.prototype[method],{kind:'method',name:method,static:false,private:false,addInitializer:init=>initializers.push(init)});
 for(const init of initializers)init.call(Object.create(CtfUi.prototype));
 export function apply(ctx,config={}){
   const home=process.env.DSH_HOME||path.join(os.homedir(),'.dsh');
   const stateRoot=config.stateRoot||process.env.DSH_ANALYSIS_STATE||path.join(home,'analysis-state');
+  configuredAnalysisRoot=stateRoot;
+  configuredTopologyRoot=config.topologyStateRoot||path.join(home,'topology-state-exp');
   configuredSettings=fileSettings(path.join(stateRoot,'ctf-ui-settings.json'));
   ctx.plugin(CtfUi);
 }

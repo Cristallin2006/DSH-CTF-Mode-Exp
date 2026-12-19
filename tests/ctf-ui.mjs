@@ -52,10 +52,27 @@ let client,contribution;const slots=[];
 vm.runInNewContext(fs.readFileSync(new URL('../plugins/ctf-ui/client.js',import.meta.url),'utf8'),{window:{__ModuleLoader__:{load:entry=>{client=entry.factory(()=>({createElement(){}}));}}}});
 const remote={$mount:async value=>{contribution=value;return async()=>{};}},scope={remote,slots:{inject:(_name,fn)=>fn(),register:spec=>{slots.push(spec);return ()=>{};}}};
 await client.apply({remote,effect(){},inject:(keys,fn)=>{assert.deepEqual(Array.from(keys),['remote.ctfUi']);fn(scope);}});
-assert.equal(slots.length,2);
+assert.equal(slots.length,3);
 for(const descriptor of contribution.descriptors){assert.equal(descriptor.parameters[0].codec.mode,'strict');assert.equal(descriptor.result.mode,'strict');}
 const statusCodec=contribution.descriptors.find(v=>v.method==='status').parameters[0].codec.create();
 assert.equal(statusCodec.parse({session_id:'fixture'}).session_id,'fixture');assert.throws(()=>statusCodec.parse({session_id:'fixture',extra:true}));
 const routeCodec=contribution.descriptors.find(v=>v.method==='change').parameters[0].codec.create();
 assert.throws(()=>routeCodec.parse({session_id:'fixture',action:'route',value:'auto',expected_revision:0}));
-console.log(JSON.stringify({ok:true,checks:['per-session preference and actual route separation','read without activation','main/preset scoping','strict requests','native maintenance busy guard','revision conflict and concurrent selection','preserved specialist plan','hook and drain guards','default applies to new state only','pin respected','compact receipts'],externalModelCalls:0}));
+const topologyCodec=contribution.descriptors.find(v=>v.method==='topology').parameters[0].codec.create();
+assert.equal(topologyCodec.parse({session_id:'fixture',mode:'target',limit:120}).mode,'target');
+assert.throws(()=>topologyCodec.parse({session_id:'fixture',mode:'bad',limit:120}));
+const topologyResult=contribution.descriptors.find(v=>v.method==='topology').result.create();
+assert.equal(topologyResult.parse({live:true,nodes:[],edges:[],selected:{nodes:0,edges:0}}).live,true);
+assert.throws(()=>topologyResult.parse({live:true,nodes:{},edges:[]}));
+// The bundle's actual client entry is the root copy; keep both mounted contracts covered.
+let rootClient,rootContribution;const rootSlots=[];
+vm.runInNewContext(fs.readFileSync(new URL('../ctf-ui-client.js',import.meta.url),'utf8'),{window:{__ModuleLoader__:{load:entry=>{assert.equal(entry.id,'@cristallin2006/dsh-ctf-mode');rootClient=entry.factory(()=>({createElement(){}}));}}}});
+const rootRemote={$mount:async value=>{rootContribution=value;return async()=>{};}},rootScope={remote:rootRemote,slots:{inject:(_name,fn)=>fn(),register:spec=>{rootSlots.push(spec);return ()=>{};}}};
+await rootClient.apply({remote:rootRemote,effect(){},inject:(keys,fn)=>{assert.deepEqual(Array.from(keys),['remote.ctfUi']);fn(rootScope);}});
+assert.equal(rootSlots.length,3);
+assert(rootContribution.descriptors.some(v=>v.service==='ctfUi'&&v.method==='topology'));
+for(const descriptor of rootContribution.descriptors){assert.equal(descriptor.parameters[0].codec.mode,'strict');assert.equal(descriptor.result.mode,'strict');}
+const pluginSource=fs.readFileSync(new URL('../plugins/ctf-ui/client.js',import.meta.url),'utf8');
+const rootSource=fs.readFileSync(new URL('../ctf-ui-client.js',import.meta.url),'utf8');
+assert.equal(rootSource,pluginSource.replace("id:'dsh-ctf-ui'","id:'@cristallin2006/dsh-ctf-mode'"),'bundle and legacy browser clients must stay in sync except for their module id');
+console.log(JSON.stringify({ok:true,checks:['per-session preference and actual route separation','read without activation','main/preset scoping','strict requests','native maintenance busy guard','revision conflict and concurrent selection','preserved specialist plan','hook and drain guards','default applies to new state only','pin respected','compact receipts','topology remote codec and read-only header slot','bundled root client keeps the same topology contract'],externalModelCalls:0}));

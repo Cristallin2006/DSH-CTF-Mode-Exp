@@ -64,6 +64,7 @@ def host_rows() -> str:
       name: '{PACKAGE}'
       config:
         stateRoot: !!js dshHomePath('analysis-state-exp')
+        topologyStateRoot: !!js dshHomePath('topology-state-exp')
     - id: ctf-mode-package-skills
       name: '{PACKAGE}/package-skills'
 """
