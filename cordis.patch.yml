@@ -24,6 +24,12 @@
         enabled: true
         stateRoot: !!js dshHomePath('analysis-state-exp')
         maxParallel: 1
+    - id: ctf-topology
+      name: '@cristallin2006/dsh-ctf-mode/ctf-topology'
+      config:
+        enabled: true
+        analysisStateRoot: !!js dshHomePath('analysis-state-exp')
+        stateRoot: !!js dshHomePath('topology-state-exp')
     - id: dsh-ctf-ui
       name: '@cristallin2006/dsh-ctf-mode'
       config:

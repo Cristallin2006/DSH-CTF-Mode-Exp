@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-exp.5 — Phase 0 supervised topology service, 2026-12-19
+
+- Add the experimental `ctf-topology` host plugin and `dsh_ctf_topology` supervisor tool. It automatically captures active primary-Solver tool results from DSH `tools/result` into a separate SQLite exploration map; every tool call becomes an Intent/Attempt/Observation DAG with evidence references. It does not store tool arguments/content, call a model, execute target tools, dispatch work, or grant permissions.
+- Store state under `${DSH_HOME}/topology-state-exp/topology.sqlite3`; reject production `analysis-state` roots and roots inside the analysis state. The current phase provides health/schema/overview/view/diff/review_queue/review/coverage actions only; Web/Reverse domain adapters, UI, and Solver topology queries remain future phases.
+- Allow `dsh_ctf_topology` for the existing main-session supervisor in the CTF coordination and orchestration gates, while continuing to reject Observer and secondary Solvers. Retain the existing single primary Solver and `max_parallel=1` gates.
+- Add `tests/ctf-topology.mjs` synthetic coverage for host capture, supervisor self-call exclusion, duplicate idempotence, generic DAG/evidence, review revision checks, diff, main-only dispatch, experiment-root guard, raw-output exclusion and production-path non-creation. No external model or target requests were made.
+
 ## 0.8.0 — DSH 0.3.0 plugin bundle, 2026-12-17
 
 - Package the suite as the installable `@cristallin2006/dsh-ctf-mode` DSH bundle: root `package.json`, generated `cordis.patch.yml`, locales, icon, detail documents and a package skill provider. Install from **Plugins → Add plugin** with the pinned Git tag; no manual file copy or `.agent-presets` directory on DSH 0.3.0. A generated CTF preset copies the installed Standard composition and adds only the CTF host plugin.

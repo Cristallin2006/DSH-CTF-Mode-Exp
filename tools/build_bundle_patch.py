@@ -54,6 +54,12 @@ def host_rows() -> str:
         enabled: true
         stateRoot: !!js dshHomePath('analysis-state-exp')
         maxParallel: 1
+    - id: ctf-topology
+      name: '{PACKAGE}/ctf-topology'
+      config:
+        enabled: true
+        analysisStateRoot: !!js dshHomePath('analysis-state-exp')
+        stateRoot: !!js dshHomePath('topology-state-exp')
     - id: dsh-ctf-ui
       name: '{PACKAGE}'
       config:

@@ -9,7 +9,7 @@ const delivery=m=>m?.source?.kind==='ctf-mode';
 // parentSession records ancestry (including human GUI forks), not execution role.
 // Every main fork starts its own route/delivery state; only native subagents opt out.
 export const isMain=agent=>!!agent?.session?.header?.id&&agent.session.header.origin!=='subagent';
-const coordination=new Set(['dsh_ctf','skill','analysis_session','dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_knowledge','dsh_orchestration','method_lookup','read_file','Read','read','glob','Glob','grep','Grep','ls','LS','list_directory']);
+const coordination=new Set(['dsh_ctf','skill','analysis_session','dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_knowledge','dsh_orchestration','dsh_target_map','dsh_ctf_topology','method_lookup','read_file','Read','read','glob','Glob','grep','Grep','ls','LS','list_directory']);
 const dispatch=/^(?:subagent|agent_|task$|workflow$|ralph$)/i;
 
 export class CtfMode {
