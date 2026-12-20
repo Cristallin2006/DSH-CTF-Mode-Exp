@@ -1,18 +1,18 @@
-> **Experimental standalone version:** this repository is the isolated `ctf-mod-exp` experiment (supervised profile, `ctf-exp` preset, `method_lookup`). See [docs/CTF-MOD-EXP.md](docs/CTF-MOD-EXP.md). The official profile remains [DSH-CTF-Mode](https://github.com/Cristallin2006/DSH-CTF-Mode).
+> **实验独立版：** 本仓库是 [DSH-CTF-Mode](https://github.com/Cristallin2006/DSH-CTF-Mode) 的独立实验分支，运行独立 profile `ctf-mod-exp`（默认 3081）、固定 `supervised` 路由与 `ctf-exp` 预设，并包含 `method_lookup`、收尾后同 Solver 续做的 `reopen` 生命周期、方法来源回执与拓扑身份不变量。详见[实验版说明](docs/CTF-MOD-EXP.md)。正式 profile、3080 与稳定发布版仍由官方仓库维护；本仓库修改不会自动进入正式版。
 
 # DSH-CTF-Skill
 
 **简体中文** | [English](README.en.md) | [日本語](README.ja.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Platform: DSH](https://img.shields.io/badge/platform-DSH-blue)](https://www.npmjs.com/package/@deepseek-ai/dsh) [![Synthetic checks](https://github.com/Cristallin2006/DSH-CTF-Mode/actions/workflows/synthetic.yml/badge.svg)](https://github.com/Cristallin2006/DSH-CTF-Mode/actions/workflows/synthetic.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Platform: DSH](https://img.shields.io/badge/platform-DSH-blue)](https://www.npmjs.com/package/@deepseek-ai/dsh) [![Synthetic checks](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/actions/workflows/synthetic.yml/badge.svg)](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/actions/workflows/synthetic.yml)
 
 > **让你的大肥鱼，变成一支全栈 CTF 团队。**
 
-面向 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 的 CTF 与安全分析技能库。覆盖 Web、逆向、密码学、Pwn、Android 和流量取证；可按任务启用持续型子代理、结构化记忆与证据复核。
+面向 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 的 CTF 与安全分析技能库。覆盖 Web、逆向、密码学、Pwn、Android 和流量取证；支持同一 Solver 跨阶段续做、方法来源回执与拓扑身份约束、持续型子代理、结构化记忆和证据复核。
 
 ![黑客版大肥鱼：DSH-CTF-Skill 全栈 CTF 团队](assets/social-preview.png)
 
-[能力总览](#能力总览) · [快速开始](#快速开始) · [使用方式](#使用方式) · [架构](#架构总览) · [实测记录](#本地模式跑分记录) · [文档导航](#文档导航)
+[能力总览](#能力总览) · [近期更新](#近期更新实验分支) · [快速开始](#快速开始) · [使用方式](#使用方式) · [架构](#架构总览) · [实测记录](#本地模式跑分记录) · [文档导航](#文档导航)
 
 ## 能力总览
 
@@ -22,9 +22,11 @@
 |---|---|---|
 | 专业解题 | Web、逆向、密码学、Pwn、Android、取证等技能与按需参考资料 | [技能目录](skills/) |
 | 单兵与协作 | CTF 预设选择单兵或编排；Web 提供模式与就绪状态控件 | [CTF 模式](docs/CTF-MODE.md) |
-| 持续型 Solver | 独立子会话执行、进度监督、途中指导，同一 work 续做保留自身历史 | [编排说明](skills/analysis-orchestration/SKILL.md) |
+| 持续型 Solver | 独立子会话执行、进度监督、途中指导；同一 work 续做保留自身历史，交付或收尾后仍可再次唤醒 | [编排说明](skills/analysis-orchestration/SKILL.md) |
+| 收尾后续做与两阶段任务 | 任务/run 同 epoch 重开、目标代次刷新、旧宿主元数据接管、旧 work epoch 重挂载；先本地附件后线上靶机也无需新建 Solver | [恢复与续做](skills/analysis-orchestration/references/resolution.md) · [Agent 操作手册](docs/AGENT-OPERATIONS.md) |
+| 方法来源门与回执 | `method_lookup` 生成可审计回执；Solver 计划中每个显式声明的方法卡都必须来自最新 injectable 结果；零命中、旧回执或部分命中拒绝 | [方法门](docs/CTF-MOD-EXP.md#method-gate) · [监督技能](skills/ctf-supervisor/SKILL.md) |
 | 记忆与经验复用 | 证据来源、条件、冲突与修订；按授权召回，复用经脱敏复核的方法卡 | [知识与方法库](skills/analysis-memory/references/knowledge-library.md) |
-| 目标地图与长任务 | 组件关系、目标依赖和工作覆盖；长说明、续做消息与结果全文分页 | [目标地图](skills/analysis-orchestration/references/target-map.md) · [长任务](skills/analysis-orchestration/references/long-tasks.md) |
+| 目标地图与长任务 | 组件关系、目标依赖和工作覆盖；node kind 与 edge kind/端点不可变，review revision 冲突受保护；长说明、续做消息与结果全文分页 | [目标地图](skills/analysis-orchestration/references/target-map.md) · [长任务](skills/analysis-orchestration/references/long-tasks.md) |
 
 <details>
 <summary>按方向浏览近期补强的知识与工具</summary>
@@ -41,6 +43,14 @@
 
 </details>
 
+## 近期更新（实验分支）
+
+- **收尾后唤醒原 Solver**：`analysis_session complete` 可通过 `transition status=running, data={reopen:true, summary:"..."}` 显式重开；`dsh_orchestration reopen` 可在同一 epoch 恢复 `finished`/`disabled` run，刷新当前目标代次并重绑 objective。旧宿主已消失时自动接管；若此前 `enable` 已替换 run，可用 `reopen options={work:"原workID"}` 切回原 Solver 所在 epoch。随后 `followup` 原 work 会唤醒同一 child 并保留历史与证据，`result_revision` 随之递增；`enable` 仍创建新 epoch。
+- **两阶段任务建议**：第一阶段交付后不要提前 `finish`/`complete`，review/adopted 后直接 `followup`；确需收尾或遇到服务重启时，再按 reopen 路径恢复原 Solver，不要让 `enable` 换 epoch。
+- **严格方法来源门**：`method_lookup` 返回 `catalog_hash`；每次查询生成回执并原子替换旧回执，落盘到 `analysis-state-exp/method-receipts/<session>.json`。Solver `skill_plan` 中每个显式 `references/*.md` 必须来自最新一次 lookup 的 injectable 结果；零可注入命中、仅根目录卡、旧 route revision 或部分缺失都会被拒绝。主会话 `dsh_ctf select`、已准入计划的加载、`skill-materials.json` 自动必需引用和 Solver 运行中按需 `skill` 加载不受影响；“无匹配时任意使用基础方法卡”的旧回退不再成立。
+- **拓扑身份不变量**：同 key 的 node `kind` 与 edge 的 `kind/src/dst` 不可静默修改；review 更新增加 revision 冲突保护，避免并发覆盖。
+- **验证与未完成项**：当前回归 23 组合成测试 + 3 组原生 DSH 验收通过；原生测试覆盖 `finish → 新增目标 → reopen → followup` 唤醒原 child 且 `result_revision=2`。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建仍未实现。
+
 ## 快速开始
 
 ### 1. 先运行一个本地示例
@@ -48,29 +58,38 @@
 需要 Python 3.10+；以下命令在终端执行，Windows 可将 `python3` 换成 `python`。
 
 ```bash
-git clone https://github.com/Cristallin2006/DSH-CTF-Mode.git
-cd DSH-CTF-Mode
+git clone https://github.com/Cristallin2006/DSH-CTF-Mode-Exp.git
+cd DSH-CTF-Mode-Exp
 python3 examples/recovery/run.py
 ```
 
 看到 `"ok": true` 即通过示例。这是无需 DSH、模型服务或靶场的合成字节恢复演示；原生子代理与记忆授权演示见[可运行示例](examples/README.md)。
 
-### 2. 安装 DSH 0.3.0 插件包（推荐）
+### 2. 启动实验 profile（`ctf-mod-exp` / 3081）
 
-需要 DSH **0.3.0-rc.3+**、Node.js **24.22.3+**、Linux/WSL 和 Python 3.10+。在 DSH 中打开 **插件 → 添加插件**，粘贴下面的固定 tag 地址，安装后点击 **立即启用**：
+本仓库是实验分支，按独立 profile 运行，不会修改正式 `web` profile、3080 或正式状态库。需要 DSH **0.3.0-rc.3+**、Node.js **24.22.3+**、pnpm、Python 3.10+ 与 Linux/WSL。
 
-```text
-github:Cristallin2006/DSH-CTF-Mode#v0.8.0
+```bash
+git clone https://github.com/Cristallin2006/DSH-CTF-Mode-Exp.git
+cd DSH-CTF-Mode-Exp
+pnpm install --frozen-lockfile
+# 首次创建或重建实验 profile（会重置该 profile；日常启动不需要）
+dsh --profile ctf-mod-exp --from-default-profile web --dump-config
+dsh plugin --profile ctf-mod-exp add "$PWD"
+# 启动实验 Web UI（默认 3081；可按需加 --no-open）
+dsh --profile ctf-mod-exp --port 3081
 ```
 
-命令行等价：`dsh plugin --profile web add github:Cristallin2006/DSH-CTF-Mode#v0.8.0`。安装会带入 CTF 预设、宿主技能提供者、分析记忆、受监督编排和 Web 控件；新会话在预设菜单选择 **CTF 模式**。已有会话不会自动更改预设。若从旧版手工完整安装迁移，先移除旧 profile 行（`hooks-claude-code`、`analysis-memory`、`analysis-control`、`analysis-orchestration`、`dsh-ctf-ui`、`preset-ctf`），避免旧行覆盖 bundle；详见[插件说明](docs/PLUGIN.md)。
+启动后使用日志中打印的本地带 token 链接打开 Web UI（也可使用 `./tools/dsh2 web`，它等价于 `dsh --profile ctf-mod-exp --port 3081`）。实验 profile 使用独立状态 `analysis-state-exp`、`control-vault-exp`、`topology-state-exp`，预设固定为 `supervised` / `ctf-exp`。完整说明见[实验版说明](docs/CTF-MOD-EXP.md)。
 
-### 3. （可选）仅技能或旧版完整模式
+### 3. 正式版与可选安装方式
+
+本仓库不是正式发布包。需要稳定插件时，请在官方 [DSH-CTF-Mode](https://github.com/Cristallin2006/DSH-CTF-Mode) 安装当前插件包（按官方仓库当前 tag，例如 `github:Cristallin2006/DSH-CTF-Mode#v0.8.0`）；官方包不包含本实验分支的 reopen 生命周期、严格方法来源门与拓扑身份不变量。
 
 | 方式 | 适合谁 | 下一步 |
 |---|---|---|
 | 仅技能 | 已有 DSH，希望直接补充专业知识 | 运行下方安装命令 |
-| 旧版完整模式（DSH 0.2.x） | 需要旧版手工 profile、hooks 与状态安装流程 | 按 [入门指南](docs/QUICKSTART.md)；DSH 0.3.0+ 请使用上面的插件包 |
+| 旧版完整模式（DSH 0.2.x） | 需要旧版手工 profile、hooks 与状态安装流程 | 按 [入门指南](docs/QUICKSTART.md)；DSH 0.3.0+ 请使用实验 profile 或官方插件包 |
 
 仅技能安装：
 
@@ -80,13 +99,13 @@ python3 tools/setup.py --mode skills          # 预览
 python3 tools/setup.py --mode skills --apply  # 应用
 ```
 
-旧版完整模式需要 Linux/WSL、Node.js 24+ 和已安装的 DSH 0.2.x；还需初始化状态、配置自己的模型并注册宿主插件。它与 DSH 0.3.0 的同 id profile 行不能叠加；升级前先备份、暂停任务并确认收尾。详见[入门指南](docs/QUICKSTART.md)。专业工具按方向准备，见 [TOOLSET](TOOLSET.md)。
+以上方式不会启用 `ctf-mod-exp` 的实验 profile 能力。旧版完整模式需要 Linux/WSL、Node.js 24+ 和已安装的 DSH 0.2.x；还需初始化状态、配置自己的模型并注册宿主插件。它与 DSH 0.3.0 的同 id profile 行不能叠加；升级前先备份、暂停任务并确认收尾。插件说明与旧版流程见 [插件说明](docs/PLUGIN.md) 和[入门指南](docs/QUICKSTART.md)；专业工具按方向准备，见 [TOOLSET](TOOLSET.md)。
 
-> 本页介绍当前 **main** 分支。[v0.8.0](https://github.com/Cristallin2006/DSH-CTF-Mode/releases/tag/v0.8.0) 是 DSH 0.3.0 插件包适配版本；[v0.7.0 Preview](https://github.com/Cristallin2006/DSH-CTF-Mode/releases/tag/v0.7.0) 是更早的 DSH 0.1.5 归档，未包含后续新增能力。
+> 本页介绍实验仓库 **main**；当前实验包版本为 `0.8.0-exp.10`，最近修改记录在 [CHANGELOG](CHANGELOG.md) 的 Unreleased 段，尚未打新 tag。稳定版本与发布说明以官方 [DSH-CTF-Mode](https://github.com/Cristallin2006/DSH-CTF-Mode) 为准。
 
 ## 使用方式
 
-安装并启用插件包后，在新会话的预设菜单选择 **CTF 模式**（也可在 **设置 → Agent 预设** 中查看）。可设置“自动判断 / 优先单兵 / 优先编排”，标题旁查看实际模式与就绪状态。设置过程见 [CTF 模式](docs/CTF-MODE.md)。
+启动实验 profile 并打开 3081 后，新会话使用固定的 `ctf-exp` 预设；主 agent 仍需按 `ctf-mode` 要求先用 `dsh_ctf select mode=supervised` 确认任务范围，宿主才会加载监管基础技能与所选材料。正式插件包可在新会话预设菜单选择 **CTF 模式**；设置过程见 [CTF 模式](docs/CTF-MODE.md)。
 
 直接给主 agent 下任务，例如：
 
@@ -94,9 +113,10 @@ python3 tools/setup.py --mode skills --apply  # 应用
 |---|---|
 | 单题 | 请分析 `<附件路径>`，选择相关 skill，交付复现脚本、证据和验证结果。授权范围是 `<范围>`。 |
 | 多个独立目标 | 请用编排模式处理 `<题库目录>`，按独立目标分工，声明所需技能与工具，逐项报告状态。 |
-| 补材料续做 | 新材料在 `<路径>`，请找到原 work，用 followup 继续同一 Solver，并复核受影响的旧结论。 |
+| 两阶段任务（先本地、后线上） | 第一阶段先分析 `<本地附件>` 并交付本地 flag，**先不要** finish 或 complete；第二阶段线上靶机 `<地址>` 就绪后登记目标，用 `reopen` 恢复原 run（如已收尾）并 `followup` 原 Solver 继续，不要新建 Solver。 |
+| 补材料或收尾后续做 | 新材料/新阶段位于 `<路径或目标>`。若原 Solver 已收尾或任务已 complete，先按[重开与续做](docs/AGENT-OPERATIONS.md)恢复同一 epoch（必要时带原 work ID 切回旧 epoch），再 followup 同一 Solver；要新增方法卡时先重新 `method_lookup`。 |
 
-途中建议发送给主会话，再由主代理转交 Solver；消息送达、理解与实验验证分别核对。暂停、恢复、纠偏和完整提示词见 [Agent 操作手册](docs/AGENT-OPERATIONS.md)。
+途中建议发送给主会话，再由主代理转交 Solver；消息送达、理解与实验验证分别核对。暂停、恢复、纠偏、收尾后续做和完整提示词见 [Agent 操作手册](docs/AGENT-OPERATIONS.md)。
 
 ## 架构总览
 
@@ -116,6 +136,8 @@ flowchart LR
 
 主代理负责判断与复核，Solver 负责具体工作；运行层记录状态、交付和授权。记忆按范围共享，重要前提变化后需重新复核。完整数据流、目录结构与运行边界见[架构文档](docs/ARCHITECTURE.md)。
 
+实验分支在编排之上补充三类可检查约束：**生命周期 reopen**（任务/run 同 epoch 恢复、目标代次刷新、旧宿主接管与旧 work epoch 重挂载）、**方法来源回执**（最新 lookup 覆盖计划中的所有显式方法卡）和**拓扑身份不变量**（node kind、edge kind/端点不可变）。
+
 ## 本地模式跑分记录
 
 用户提供的 **TSecBench v1 本地模式**历史结果，模型标签为 **Deepseek**：
@@ -128,33 +150,35 @@ flowchart LR
 
 ## 兼容性与验证
 
-插件包已在 **Linux/WSL、DSH 0.3.0-rc.3、Node.js 24.22.3、Python 3.10+** 环境完成安装、Web 控件、技能交付、原生 Solver 与只读协作验收；其他宿主版本需核对兼容性。旧版 Python 完整模式面向 DSH 0.2.x，不能与 0.3.0 的同 id profile 行混用。Windows 专题包含原生观察工具，完整宿主集成的验收平台仍为 Linux/WSL。
+实验 profile 与插件包已在 **Linux/WSL、DSH 0.3.0-rc.3、Node.js 24.22.3、Python 3.10+** 环境完成安装、Web 控件、技能交付、原生 Solver、只读协作与收尾后 reopen 续做验收；其他宿主版本需核对兼容性。旧版 Python 完整模式面向 DSH 0.2.x，不能与 0.3.0 的同 id profile 行混用。Windows 专题包含原生观察工具，完整宿主集成的验收平台仍为 Linux/WSL。
 
 - 编排、目标地图与项目方法库为可选实验能力；多代理的收益取决于任务独立性和交接成本。
 - 并发与上下文容量取决于当前配置、模型和宿主。长材料支持全文分页，上游已经截断的内容无法补回，也不承诺固定 1M 上下文。
 - skill 和记忆不增加执行权限；工具成功、结果被采纳与原目标接受分别判断。可选 HTTP 控制器的覆盖范围见[运行边界](docs/ARCHITECTURE.md#能力边界与已知限制)。
+- 方法来源门只校验 Solver 计划中显式声明的 `references`；已准入计划的加载、`skill-materials.json` 自动必需引用和 Solver 运行中按需 `skill` 调用不受回执门限制。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建尚未实现。
 
-本地验证使用合成输入与确定性模型适配器，不调用真实模型或靶场。运行回归需要 Python 3.10+ 和 Node.js 24+：
+本地验证使用合成输入与确定性模型适配器，不调用真实模型或靶场。当前回归为 23 组合成测试 + 3 组原生 DSH 验收（共 26 组）；运行需要 Python 3.10+ 和 Node.js 24+：
 
 ```bash
 python3 tests/run.py
-# 可选：DSH 0.3.0 原生宿主验收（技能交付、原生 Solver、只读协作）
+# 可选：DSH 0.3.0 原生宿主验收（技能交付、原生 Solver、只读协作、reopen 生命周期）
 export DSH_NATIVE_PACKAGE_ROOT="$(npm root -g)/@deepseek-ai/dsh"
 python3 tests/run.py --native
 ```
 
-测试验证实现机制，真实解题效果需另行评估。[自动检查](https://github.com/Cristallin2006/DSH-CTF-Mode/actions/workflows/synthetic.yml)包含安装、知识契约、离线工具和编排回归。
+测试验证实现机制，真实解题效果需另行评估。[自动检查](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/actions/workflows/synthetic.yml)包含安装、知识契约、离线工具和编排回归。
 
 ## 文档导航
 
 | 想做什么 | 阅读 |
 |---|---|
+| 了解实验 profile、生命周期与方法门 | [实验版说明](docs/CTF-MOD-EXP.md) · [实验设计](docs/CTF-MOD-EXP-DESIGN.md) |
 | 安装、配置或升级 | [快速开始](docs/QUICKSTART.md) · [插件集成](plugins/README.md) |
 | 下任务、指导 Solver、暂停或续做 | [Agent 操作手册](docs/AGENT-OPERATIONS.md) · [CTF 预设](docs/CTF-MODE.md) |
 | 了解设计和目录结构 | [架构与运行边界](docs/ARCHITECTURE.md) |
 | 准备分析工具或运行演示 | [工具环境](TOOLSET.md) · [可运行示例](examples/README.md) |
 | 查看战绩或版本变化 | [评测记录](docs/BENCHMARKS.md) · [更新日志](CHANGELOG.md) |
-| 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode/issues) |
+| 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢
 

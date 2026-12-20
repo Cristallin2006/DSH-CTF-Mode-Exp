@@ -252,7 +252,7 @@ agent 应按实际需要完成 `init/bind → open 记忆 → enable → add/pre
 请说明新材料修订了哪些旧结论，保留原始证据和结果版本，返回后重新复核。
 ```
 
-同一工作续做保留子会话身份和历史。旧结果若已经被其他工作依赖，需先处理依赖或明确另建工作；不要静默替换已采用的输入。已经取消或释放的工作不保证能用 `followup` 恢复，按第 9 节判断。
+同一工作续做保留子会话身份和历史。旧结果若已经被其他工作依赖，需先处理依赖或明确另建工作；不要静默替换已采用的输入。已经取消或释放的工作不保证能用 `followup` 恢复，按第 9 节判断；若原 run 已 finish/disable 或任务已 complete，先按 9.5 用 `reopen` 撤销收尾，`enable` 会创建新 epoch 而不能唤醒旧 Solver。
 
 ## 8. 更新约束与切换目标
 
@@ -306,7 +306,7 @@ agent 应按实际需要完成 `init/bind → open 记忆 → enable → add/pre
 先报告恢复计划，再在当前授权内继续。
 ```
 
-`resume` 只恢复编排可用状态，不自动重放原实验。宿主退出后的 `recover` 只恢复元数据；原宿主仍活着时应在原宿主暂停/取消，不能强行接管。缺少外部资源状态时先核对再继续。
+`resume` 只恢复编排可用状态，不自动重放原实验。宿主退出后的 `recover` 只恢复元数据；原宿主仍活着时应在原宿主暂停/取消，不能强行接管。缺少外部资源状态时先核对再继续。需要恢复已 `finish`/`disable` 的 run，或切回原 Solver 所在旧 epoch 时，使用 9.5 的 `reopen`；旧 host 已消失时 `reopen` 会自动接管元数据，原 host 仍存活则不可接管。
 
 ### 9.4 单兵与编排切换
 
@@ -323,6 +323,22 @@ agent 应按实际需要完成 `init/bind → open 记忆 → enable → add/pre
 遇到 cleanup_unknown 或固定模式配置冲突时说明阻塞，不跳过检查。
 模式切换后从已有证据继续，不把“选了模式”当作“工作已停止”。
 ```
+
+### 9.5 收尾或任务完成后续做同一 Solver
+
+```text
+请用原任务和原 work 继续，不要新建 Solver：
+若任务已 complete，先显式重开任务；
+若 run 已 finish/disable，使用 reopen 恢复同一 epoch；
+若当前 run 的 epoch 已被之前的 enable 替换，用 reopen 并指定原 work ID 切回其 epoch；
+然后 followup 原 Solver；若要改 skill_plan，先重新 method_lookup，使最新回执覆盖全部显式方法卡。
+报告 reopen 的 state/epoch/health、原 child 与 result_revision。
+```
+
+- 推荐阶段之间不要提前 `finish`/`complete`：`review`/`adopted` 后直接 `followup`；确需收尾时再按上述 reopen 路径继续。
+- `enable` 仍会创建新 epoch，原 Solver 会返回 Old epoch；跨阶段继续不要用 `enable` 代替 `reopen`。
+- 旧宿主已消失时 `reopen` 会自动接管其元数据；原宿主仍存活时由其 pause/cancel 控制，不能强行接管。
+- 命令与边界见[实验版生命周期说明](CTF-MOD-EXP.md#lifecycle-reopen-and-same-solver-continuation)和[恢复与完成](../skills/analysis-orchestration/references/resolution.md)。
 
 ## 10. 如何要求可信的结果
 

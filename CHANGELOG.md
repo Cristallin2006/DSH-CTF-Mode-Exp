@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add same-epoch lifecycle recovery for delegated work: explicitly reopen completed tasks and finished/disabled orchestration runs, refresh target generations, rebind objectives, take over dead-host metadata and reattach an older work epoch via `reopen options={work|epoch}` so the original continuable Solver can be followed up after delivery, finish, complete or a host restart. `enable` remains a new-epoch operation.
+- Persist auditable `method_lookup` receipts (`catalog_hash`, route revision, query, refs, result digest) under `receiptRoot` and enforce that every explicitly declared Solver `skill_plan` reference comes from the latest injectable lookup result; reject zero-hit, root-only, stale-route and partially grounded plans. Align supervisor skills and docs; explicit no-hit fallback/override and `dispatch` re-admission remain open.
+- Enforce immutable topology node `kind` and edge `kind`/`src`/`dst` on key reuse, and guard review updates against revision races; add regression coverage for identity conflicts.
+- Update READMEs and experimental profile/operator docs for lifecycle reopen, method-source gates, topology invariants and the current test groups.
+
 ## 0.8.0-exp.10 — V2 multi-source capture, archive/call lineage, Episode DAG, coverage/frontier, and layered UI, 2026-12-19
 
 - Upgrade shell/file resolution (`shell.mjs`, `files.mjs`, `hints.mjs`): resolve literal shell variable bindings (`B=/path; readelf "$B"`) and `cd` transitions without command execution; preserve spaces in `sha256sum` paths; recognize `input_path`/`resolved_host_path`/`workspace` and TCP `host:port` service hints; add scope-gated read-only ELF/PE/OOXML/ZIP/ArkCompiler header & ZIP Central Directory inspection.
