@@ -14,10 +14,10 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 3. 派发前 `dsh_orchestration enable` 必须使用 `max_parallel: 1`。
 4. 同一时间只允许一个主 Solver。不得添加 observer、第二个 primary，或在主 Solver pending/returned/未结束时另开 Solver；先 dispatch、review 或 followup 同一 Solver。
 5. 主 Solver 的 `add` 必须提供非空 `skill_plan.required`；至少包含与目标匹配的专业 skill。方法卡必须写入 `references`（如 `references/browser-pwn.md`），由宿主完整加载。
-   - `add` 前必须先调用 `method_lookup`；host 会检查当前会话的 lookup 回执。若 lookup 返回了结果，Solver 的至少一个 method reference 必须来自该结果；无匹配时可继续用基础方法卡。
+   - `add` 前必须先调用 `method_lookup`；host 会检查当前会话最新的 lookup 回执。Solver `skill_plan` 中**每一个** method reference 都必须来自该次回执的 `injectable: true` 结果；零可注入命中、仅有根目录卡或回执与当前 route revision 不一致都会被拒绝。此时调整 observations/标签或 `skills` 后重新检索，不能凭空回执或使用任意基础卡；新的 lookup 会原子替换旧回执，旧计划需重新满足门禁。
    - `set_skills` 与带 `skill_plan` 的 `followup` 也受同一计划/方法卡门禁约束；不能通过空计划绕过。
 6. 不要只依赖“已调用 skill 工具”或摘要；以 `skill_delivery`/宿主回执为准。缺卡、缺交付、计划为空时先修正，不进入执行。
-7. 派发前调用 `method_lookup`：用当前观察/标签检索，只把 `injectable: true` 的 `skill`/`reference`（`references/*.md`）写入 Solver 的 `skill_plan`；可用 `skills` 限定域。根目录方法卡不能注入，需改用基础方法卡或对应域入口。不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
+7. `add` 或修改 Solver 计划前调用 `method_lookup`：用当前观察/标签检索，只把 `injectable: true` 的 `skill`/`reference`（`references/*.md`）写入 Solver 的 `skill_plan`，且计划中的每个 reference 都必须出现在最新一次检索结果中；可用 `skills` 限定域。根目录方法卡不能注入；无命中或仅有根目录卡时调整检索词/域重新查询，不得凭空回执、编造或使用未在最新回执中的卡。不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
 8. 监管自己保持证据意识：候选/局部成就不等于目标接受；最终结果由 Solver 提供证据、你复核。
 9. **不要猜任务时限。** 只有用户明确要求停止、平台返回 `invalid_state`、或用户给定且已到的硬截止时间，才可以收尾；题面只说“任务时限”而没有时长时，不得自行假设 2 小时等时长提前关闭容器或结束任务。
 10. **区分一轮结束与整个任务完成。** `dsh_orchestration finish` 只结束当前编排 run，不等于分析任务完成；`analysis_session transition status=complete` 才是任务终态。若之后还要同一主 Solver 做下一阶段（例如先离线附件拿本地 flag，再线上靶机）：Solver 返回并 review/adopted 后**不要 finish 或 complete**，直接 `followup`（可带新的 `skill_plan`）。若已经 finish/disable，或任务已 complete（先 `analysis_session transition status="running", data={reopen:true,summary:"..."}` 重开任务），使用 `dsh_orchestration reopen` 在同一 epoch 内恢复 run 并刷新 analysis_session 当前目标代次，再 `followup` 原 Solver；`enable` 会创建新 epoch，只能 `add` 新 Solver。若后来已经误用 `enable` 换了 epoch，原 Solver 留在旧 epoch，用 `dsh_orchestration reopen options={work:"原workID"}` 切回该 work 所在 epoch 后再 `followup`；宿主重启后旧 host 已消失时，`reopen` 会自动接管元数据。`pause`/`resume` 保留 epoch 与旧 work；不要为了临时刷新方法回执而 disable。
@@ -27,7 +27,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点（若为多题评测平台或需探查工作区才能知晓题型，先以 `{ required: [], none_reason: "..." }` 完成 `dsh_ctf select`）。
 2. `dsh_ctf select mode=supervised`（宿主已自动加载 4 项监管编排基础技能；主会话仅在确有必要时附加 1~2 项领域技能）。
-3. 调用 `method_lookup` 得到方法/参考卡；用返回的 `injectable: true` 的 `skill`/`reference` 组成主 Solver 的非空 `skill_plan`（多题评测先派主 Solver 拉取题目列表/分诊单题，切换新题型时再次调用 `method_lookup` 并通过 `followup`/`set_skills` 或收尾旧项后 `add` 更新 Solver 技能卡）。
+3. 调用 `method_lookup` 得到方法/参考卡；用返回的 `injectable: true` 的 `skill`/`reference` 组成主 Solver 的非空 `skill_plan`，且每个 reference 都必须来自最新一次检索回执（多题评测先派主 Solver 拉取题目列表/分诊单题；切换新题型时先重新 `method_lookup`，再通过 `followup`/`set_skills` 或收尾旧项后 `add` 更新 Solver 技能卡；新检索替换旧回执）。
 4. `dsh_orchestration enable`（`max_parallel: 1`）→ `add` 唯一的 primary Solver，brief 写清目标、约束、已有证据、需要的技能卡。
 5. 派发后检查 `skill_delivery`/状态；必要时 steer 或 followup；不要另开 Solver。
 6. 主 Solver 返回后 review 证据；只把已验证范围写进结论。需要续做时优先 followup 同一 Solver；分阶段任务不要过早 finish/complete，已收尾时用 `dsh_orchestration reopen` 恢复同一 epoch 后再 followup。

@@ -175,6 +175,7 @@ export class TopologyStore{
         scope,key,kind,cleanLabel,JSON.stringify(attrs??{}),origin,reviewState,risk,cleanSource,JSON.stringify(evidenceRefs),JSON.stringify(memoryRefs),now,now);
       return;
     }
+    if(existing.kind!==kind)throw Error('Topology node identity conflict: kind is immutable; use a new key or explicit lineage');
     const merged=mergeAttrs(existing.attrs,attrs);
     const nextConflict=existing.conflict||merged.conflict?1:0;
     const nextRisk=Math.max(existing.risk,risk,nextConflict?2:0);
@@ -198,6 +199,8 @@ export class TopologyStore{
         scope,key,kind,src,dst,origin,reviewState,risk,cleanSource,JSON.stringify(evidenceRefs),JSON.stringify(memoryRefs),now,now);
       return;
     }
+    if(existing.kind!==kind||existing.src!==src||existing.dst!==dst)
+      throw Error('Topology edge identity conflict: kind and endpoints are immutable; use a new key or explicit lineage');
     const evJson=mergeRefs(existing.evidence_refs,evidenceRefs);
     const memJson=mergeRefs(existing.memory_refs,memoryRefs);
     const nextRisk=Math.max(existing.risk,risk);
@@ -620,7 +623,8 @@ export class TopologyStore{
     const now=Date.now();
     const stale=verdict==='stale'?1:0;
     return this.tx(()=>{
-      this.run('UPDATE topo_nodes SET review_state=?,stale=MAX(stale,?),revision=revision+1,last_seen=? WHERE scope=? AND key=? AND revision=?',verdict,stale,now,scopeId,key,expected_revision);
+      const changed=this.run('UPDATE topo_nodes SET review_state=?,stale=MAX(stale,?),revision=revision+1,last_seen=? WHERE scope=? AND key=? AND revision=?',verdict,stale,now,scopeId,key,expected_revision);
+      if(!changed?.changes)throw Error('Review revision conflict');
       this.run('INSERT INTO topo_reviews(scope,subject,subject_revision,verdict,reason,reviewer,at) VALUES(?,?,?,?,?,?,?)',scopeId,key,expected_revision,verdict,reason,reviewer,now);
       return this.parseNode(this.nodeRow(scopeId,key));
     });

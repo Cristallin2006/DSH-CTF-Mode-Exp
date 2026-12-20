@@ -179,3 +179,4 @@
               enabled: true
               mode: supervised
               presetId: ctf-exp
+              receiptRoot: !!js dshHomePath('analysis-state-exp')

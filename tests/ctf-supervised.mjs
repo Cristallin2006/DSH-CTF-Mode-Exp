@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {CtfMode} from '../plugins/ctf-mode/core.mjs';
 import {HookReadiness} from '../plugins/analysis-hooks-sandbox/hook-readiness.mjs';
 
 const agent = id => ({id, session: {header: {id, cwd: '/fixture'}, surface: {nodes: []}, eventAt: () => undefined}});
 const a = agent('supervised-a');
+const receiptRoot = fs.mkdtempSync(path.join(os.tmpdir(),'dsh-ctf-receipt-'));
 const hook = new HookReadiness();
 hook.record({session_id: a.id, hook_event_name: 'SessionStart'}, true);
 const bodies = new Map(['ctf-mode', 'analysis-session', 'analysis-orchestration', 'ctf-supervisor', 'ctf-misc'].map(name => [name, 'Complete body ' + name]));
@@ -16,6 +20,7 @@ let sequence = 0;
 const createUserMessage = ({content, source}) => ({id: 'fixture-user-' + (++sequence), role: 'user', content, source});
 const mode = new CtfMode(ctx, {
   mode: 'supervised',
+  receiptRoot,
   renderSkillContent: skill => skill.content,
   createUserMessage,
   health: async who => ({ok: true, hook_session: hook.get(who.session.header.id)}),
@@ -47,12 +52,34 @@ assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's'
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', role: 'observer', skill_plan: {required: [{name: 'ctf-misc', reason: 'Fixture'}]}}})).kind, 'deny');
 mode.recordMethodLookup(a, {matches: [{skill: 'ctf-misc', reference: 'references/fixture.md'}]});
 assert.equal(mode.state(a).methodRefs.size, 1);
+const receiptFile = path.join(receiptRoot,'method-receipts',encodeURIComponent(a.id)+'.json');
+assert.equal(fs.existsSync(receiptFile),true,'method lookup must persist an auditable receipt');
+assert.deepEqual(JSON.parse(fs.readFileSync(receiptFile,'utf8')).refs,['ctf-misc:references/fixture.md']);
+assert.equal(JSON.parse(fs.readFileSync(receiptFile,'utf8')).route_revision,mode.state(a).revision);
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}})), null);
 mode.recordMethodLookup(a, {matches: [{skill: 'ctf-web', reference: 'sql-injection.md'}]});
 assert.equal(mode.state(a).methodRefs.size, 0, 'root-level lookup results are not injectable and clear stale results');
-assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}})), null, 'root-only lookup falls back to a valid base method');
+assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}})).kind, 'deny', 'root-only lookup cannot authorize a stale or arbitrary method plan');
+mode.recordMethodLookup(a, {matches: []});
+const zeroHit=await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}});
+assert.equal(zeroHit.kind, 'deny', 'zero-hit lookup explicitly blocks dispatch instead of allowing an arbitrary plan');
+assert.match(zeroHit.reason, /no injectable method-card references/i);
 mode.recordMethodLookup(a, {matches: [{skill: 'ctf-misc', reference: 'references/fixture.md'}]});
 assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [{name: 'ctf-web', reason: 'Fixture', references: ['sql-injection.md']}]}}})).kind, 'deny', 'root references are rejected');
+mode.recordMethodLookup(a, {matches: [
+  {skill: 'ctf-misc', reference: 'references/fixture.md'},
+  {skill: 'ctf-web', reference: 'references/web.md'},
+]});
+assert.equal((await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: {required: [
+  {name: 'ctf-misc', reason: 'Fixture', references: ['references/fixture.md']},
+  {name: 'ctf-web', reason: 'Fixture', references: ['references/web.md', 'references/not-returned.md']},
+]}}})).kind, 'deny', 'every declared method reference must be grounded in the current lookup receipt');
+const receipt=mode.state(a).lookupReceipt;
+mode.state(a).lookupReceipt={...receipt,route_revision:receipt.route_revision+1};
+const stale=await call('dsh_orchestration', {action: 'add', options: {key: 's', question: 'q', success: 's', skill_plan: validPlan}});
+assert.equal(stale.kind, 'deny', 'a lookup receipt from another route revision cannot authorize a plan');
+assert.match(stale.reason, /active CTF route revision/i);
+mode.state(a).lookupReceipt=receipt;
 assert.equal((await call('dsh_orchestration', {action: 'set_skills', options: {work: 'w', skill_plan: {required: [], none_reason: 'no'}}})).kind, 'deny');
 assert.equal((await call('dsh_orchestration', {action: 'followup', options: {work: 'w', message: 'm', skill_plan: {required: [], none_reason: 'no'}}})).kind, 'deny');
 assert.equal((await call('dsh_orchestration', {action: 'set_skills', options: {work: 'w', skill_plan: validPlan}})), null);
@@ -90,4 +117,4 @@ await mode.select(a, {mode: 'supervised', reason: 'Benchmark coordinator delegat
 await mode.enterStep(a, {kind: 'continue', messages: []}, new AbortController().signal);
 assert.equal(mode.status(a).verified, true, 'empty supervisor skill_plan with none_reason recovers cleanly');
 
-console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'supervisor topology read allowed', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'method_lookup required before add', 'root references rejected and latest lookup overwrite', 'set_skills/followup cannot bypass plan gate', 'observer rejected', 'one active/pending/returned primary solver at a time', '32 KiB base skills decoupled from 64 KiB specialist budget', 'validated dsh_ctf select rejects oversized plans atomically without bricking enterStep'], externalModelCalls: 0, externalTargetRequests: 0}));
+console.log(JSON.stringify({ok: true, checks: ['supervised route pinned', 'supervisor skill guaranteed', 'coordinator cannot execute', 'supervisor topology read allowed', 'enable max_parallel=1', 'skill_plan required for primary solver', 'method-card reference required', 'method_lookup required before add', 'root references rejected and latest lookup overwrite', 'method lookup receipts persist and gate every planned reference', 'zero-hit and stale-route lookup receipts deny new plans', 'set_skills/followup cannot bypass plan gate', 'observer rejected', 'one active/pending/returned primary solver at a time', '32 KiB base skills decoupled from 64 KiB specialist budget', 'validated dsh_ctf select rejects oversized plans atomically without bricking enterStep'], externalModelCalls: 0, externalTargetRequests: 0}));

@@ -23,7 +23,7 @@ V2 变更：放弃“同 profile 第二 preset”的方案，改为**独立 prof
 
 - 方法目录：`method-library/method-index.json`，覆盖 `skills/**/*.md` 中 237 个方法/参考条目；18 个 skill 入口与 8 个私有案例库单独归档（263 个 Markdown 全部有分类，无遗漏）。
 - 方法查询：`plugins/ctf-mode/method-library.mjs` + `ctf-mode` 中的 `method_lookup` 工具；支持 observations/tags/skills/limit，返回 `skill` + `reference`、命中原因、摘要与 headings；主监管的 coordination 白名单已允许该方法查询。
-- 方法门：监管调用 `method_lookup` 后，`ctf-mode` 记录当前会话的 lookup 回执；`dsh_orchestration add` 要求先有 lookup。若 lookup 返回结果，Solver 的至少一个 method reference 必须来自该结果；无匹配时保留基础方法卡回退。未调用 lookup 的 add 未通过测试。
+- 方法门：监管调用 `method_lookup` 后，`ctf-mode` 记录当前会话的 lookup 回执（route revision、catalog hash、可注入 refs、结果摘要；实验配置落盘到 `analysis-state-exp/method-receipts/<session>.json`）；`dsh_orchestration add / set_skills / followup` 要求先有与当前 route revision 一致的最新回执，且 Solver 的**每个** method reference 都必须来自该回执的 injectable 结果。零可注入命中、仅有根目录卡或部分引用未命中均会拒绝；新检索原子替换旧回执。未调用 lookup 的 add 未通过测试。
 - 私有 WP 层：`method-library/case-ledger.json` 记录 41 个 QWB WP 的路径、写回哈希、类别、状态和 method 链接；17 个 PWN WP 全部映射到方法卡，所有 41 个 WP 均有 ledger 条目（Web 9、Crypto 6、Misc 6、Reverse 3、PWN 17）。
 - 非 PWN 覆盖：为 24 个非 PWN WP 中的 21 个有实质内容的 WP 新增方法卡：Web 8、Crypto 5、Misc 5、Reverse 3；Web1/Crypto6 未解出且无 WP 内容、Misc6 为问卷，三者保留 ledger 并映射到基础方法卡（由 24/24 非 PWN WP 覆盖，未省略来源）。
 - Reverse 二轮覆盖：另新增 1 张交叉卡 `re-dynamic/references/verification-decoy-triage.md`，并把输入相关代码解密、TF/syscall 时序、加载期反调试、跨架构动态取数、白盒/旁路载荷边界补入既有 Reverse 卡。
@@ -137,12 +137,12 @@ Wrapper 文件候选：`/usr/local/bin/dsh2`（root 创建、chmod +x），不�
 1. **监管隔离**：主会话只允许 coordination/读取/方法检索/skill/orchestration/memory 等工具；拒绝目标执行工具。
 2. **单主 Solver**：orchestration `enable` 强制 `max_parallel=1`；只允许一个 active/pending primary Solver；第二个 add/dispatch 被拒绝；Phase 1 不开放 observer。
 3. **skill_plan 硬前置**：
-   - 主 Solver 的 `skill_plan` 不能空；必须包含任务领域 skill 及至少一个 method reference（Phase 2 的 method 引用由 `method_lookup` 提供）。
+   - 主 Solver 的 `skill_plan` 不能空；必须包含任务领域 skill 及至少一个 method reference，且所有 method reference 都必须来自最新一次 `method_lookup` 的可注入回执。
    - Host 加载完整正文和 references；记录 delivery。
    - “调用了 skill 工具”不算加载证据，以 host 的 `skill_delivery` 为准。
 4. **监管自己的计划**：监管路由必须加载实验 supervisor 指令和 analysis-orchestration；不能靠记忆。
 5. **不直接执行**：监管即使发现漏洞，也只能通过 Solver 执行；防止监管变成另一个主解题。
-6. **Phase 2 方法门**：`method_lookup` 记录方法计划后，`add`/`dispatch` 才允许；监管把返回的 `skill/references` 放进 Solver 的 `skill_plan`。
+6. **Phase 2 方法门**：`method_lookup` 记录带 route revision 的方法回执后，`add`/`set_skills`/`followup` 才允许；监管把最新回执中的 `skill/references` 放进 Solver 的 `skill_plan`，每个 method reference 都必须被回执覆盖。`dispatch` 对已入队旧 work 的独立复核仍属后续升级项。
 
 Host 能强制“有技能计划、有方法引用、有 delivery、单主 Solver”，不能验证方法语义是否正确；后者依靠检索质量、监管复核和实验评估。
 

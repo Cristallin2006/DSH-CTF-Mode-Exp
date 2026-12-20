@@ -5,11 +5,14 @@ import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {apply} from '../plugins/ctf-topology/index.mjs';
 import {topologySnapshot} from '../plugins/ctf-topology/snapshot.mjs';
+import {TopologyStore} from '../plugins/ctf-topology/store.mjs';
 
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'dsh-ctf-topology-'));
 const analysisRoot=path.join(temp,'analysis-state-exp');
 const topologyRoot=path.join(temp,'topology-state-exp');
+const invariantRoot=path.join(temp,'topology-invariants');
 fs.mkdirSync(analysisRoot,{recursive:true});
+fs.mkdirSync(invariantRoot,{recursive:true});
 process.env.DSH_HOME=temp;
 
 function analysisFixture(){
@@ -38,6 +41,22 @@ function toolResult(agent,{name='bash',callId='call-1',isError=false,command='ec
 }
 
 analysisFixture();
+
+// Canonical identity is immutable: a reused key cannot silently reconnect or
+// change entity type. These checks exercise the store contract directly.
+{
+  const store=new TopologyStore(invariantRoot);
+  store.ensureScope({task:'identity-task',owner:'main-session',epoch:'epoch-1',targets:[]});
+  const now=Date.now();
+  store.upsertNode('identity-task:epoch-1',now,{key:'node-1',kind:'finding',label:'f',origin:'observed',source:'fixture'});
+  assert.throws(()=>store.upsertNode('identity-task:epoch-1',now,{key:'node-1',kind:'attempt',label:'a',origin:'observed',source:'fixture'}),/identity conflict/i);
+  store.upsertNode('identity-task:epoch-1',now,{key:'node-2',kind:'finding',label:'f2',origin:'observed',source:'fixture'});
+  store.upsertEdge('identity-task:epoch-1',now,{key:'edge-1',kind:'SUPPORTS',src:'node-1',dst:'node-2',origin:'observed',source:'fixture'});
+  assert.throws(()=>store.upsertEdge('identity-task:epoch-1',now,{key:'edge-1',kind:'CALLS',src:'node-1',dst:'node-2',origin:'observed',source:'fixture'}),/identity conflict/i);
+  assert.throws(()=>store.upsertEdge('identity-task:epoch-1',now,{key:'edge-1',kind:'SUPPORTS',src:'node-2',dst:'node-1',origin:'observed',source:'fixture'}),/identity conflict/i);
+  store.close();
+}
+
 const fake=fakeContext();
 await apply(fake.ctx,{enabled:true,analysisStateRoot:analysisRoot,stateRoot:topologyRoot});
 const mapTool=fake.tools.find(t=>t.name==='dsh_ctf_topology');

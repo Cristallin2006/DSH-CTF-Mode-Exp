@@ -1,7 +1,9 @@
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const INDEX_PATH = fileURLToPath(new URL('../../method-library/method-index.json', import.meta.url));
+const CATALOG_HASH = createHash('sha256').update(readFileSync(INDEX_PATH)).digest('hex');
 const STOP = new Set([
   'the','and','for','with','from','that','this','into','when','then','use','used','using','are','was','were','not','can','may','will','should',
   'skill','skills','references','reference','md','of','to','in','on','a','an','is','be','by','or','as','at','it','if','after','before','about','file','files','方法','使用','用于',
@@ -100,6 +102,7 @@ export function searchMethods({observations = '', tags = [], skills = [], limit 
     tagHints: tags,
     skillHints: skills,
     matches: matches.slice(0, requested),
-    note: 'Pass only injectable references (references/*.md) in the Solver skill_plan. Root-level method files are retained for discovery but cannot be injected; use a base method reference instead. This tool does not read the private WP case ledger, start workers, or grant permissions.',
+    catalog_hash: CATALOG_HASH,
+    note: 'Pass only injectable references (references/*.md) in the Solver skill_plan; every planned reference must come from the latest injectable lookup result. Root-level method files are retained for discovery but cannot be injected. This tool does not read the private WP case ledger, start workers, or grant permissions.',
   };
 }

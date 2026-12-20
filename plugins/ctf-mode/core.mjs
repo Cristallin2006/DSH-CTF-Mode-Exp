@@ -1,5 +1,7 @@
 /** Opt-in main-session CTF admission. Routes are model decisions, not keyword guesses. */
 import {createHash} from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import {skillPlan} from '../analysis-orchestration/materials.mjs';
 import {referencePolicy,readMaterial,referencePath} from '../analysis-orchestration/reference-policy.mjs';
 
@@ -13,15 +15,17 @@ const coordination=new Set(['dsh_ctf','skill','analysis_session','dsh_memory_rea
 const dispatch=/^(?:subagent|agent_|task$|workflow$|ralph$)/i;
 
 export class CtfMode {
-  constructor(ctx,{renderSkillContent,createUserMessage,health,orchestrationHealth,mode='auto',defaultPreference=()=>mode,policy=referencePolicy,read=readMaterial,presetId='ctf'}={}){
+  constructor(ctx,{renderSkillContent,createUserMessage,health,orchestrationHealth,mode='auto',defaultPreference=()=>mode,policy=referencePolicy,read=readMaterial,presetId='ctf',receiptRoot=null}={}){
     if(!['auto','solo','orchestrated','supervised'].includes(mode))throw Error('CTF mode must be auto, solo, orchestrated or supervised');
     this.ctx=ctx;this.render=renderSkillContent;this.createUserMessage=createUserMessage;this.health=health;this.orchestrationHealth=orchestrationHealth;this.presetId=presetId;
-    this.mode=mode;this.defaultPreference=defaultPreference;this.policy=policy;this.read=read;this.sessions=new Map();
+    this.mode=mode;this.defaultPreference=defaultPreference;this.policy=policy;this.read=read;this.receiptRoot=receiptRoot;this.sessions=new Map();
   }
+  receiptPath(agent){if(!this.receiptRoot)return null;return path.join(this.receiptRoot,'method-receipts',encodeURIComponent(agent.session.header.id)+'.json');}
+  saveReceipt(agent,receipt){const file=this.receiptPath(agent);if(!file)return;fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});const tmp=file+'.tmp-'+process.pid;fs.writeFileSync(tmp,JSON.stringify(receipt)+'\n',{mode:0o600});fs.renameSync(tmp,file);}
   state(agent){
     if(!isMain(agent))throw Error('CTF route selection belongs to the main session');
     const id=agent.session.header.id;
-    if(!this.sessions.has(id))this.sessions.set(id,{mode:null,preference:this.mode==='auto'?this.defaultPreference():this.mode,reason:null,plan:null,revision:0,verified:null,prepared:null,error:null,methodLookupCalled:false,methodRefs:new Set()});
+    if(!this.sessions.has(id))this.sessions.set(id,{mode:null,preference:this.mode==='auto'?this.defaultPreference():this.mode,reason:null,plan:null,revision:0,verified:null,prepared:null,error:null,methodLookupCalled:false,methodRefs:new Set(),lookupReceipt:null});
     return this.sessions.get(id);
   }
   status(agent){
@@ -56,7 +60,7 @@ export class CtfMode {
       input.signal?.throwIfAborted();
       prepared={state:'prepared',...candidate};
     }
-    s.mode=input.mode;s.reason=input.reason;s.plan=plan;s.revision++;s.verified=null;s.prepared=prepared;s.error=null;s.methodLookupCalled=false;s.methodRefs=new Set();
+    s.mode=input.mode;s.reason=input.reason;s.plan=plan;s.revision++;s.verified=null;s.prepared=prepared;s.error=null;s.methodLookupCalled=false;s.methodRefs=new Set();s.lookupReceipt=null;
     return this.status(agent);
   }
   setPreference(agent,preference,expectedRevision){
@@ -185,11 +189,18 @@ export class CtfMode {
       return {kind:'deny',reason:'Solver skill_plan references must be injectable references/*.md paths; root-level method files cannot be injected'};
     const s=this.state(exec.agent);
     if(!s.methodLookupCalled)return {kind:'deny',reason:'Call method_lookup with current observations before dispatching a new or changed skill_plan'};
-    if(s.methodRefs.size>0){
-      const planned=required.flatMap(v=>Array.isArray(v.references)?v.references.map(reference=>`${v.name}:${reference}`):[]);
-      if(!planned.some(key=>s.methodRefs.has(key)))
-        return {kind:'deny',reason:'At least one Solver method-card reference must come from the current method_lookup results'};
-    }
+    const planned=required.flatMap(v=>Array.isArray(v.references)?v.references.map(reference=>`${v.name}:${reference}`):[]);
+    // A method-card reference is an authorization receipt, not a hint.  Do not
+    // silently fall back when lookup returned no injectable result, and do not
+    // accept a partially grounded plan: every declared reference must be tied
+    // to the current (latest) lookup receipt.
+    if(!s.methodRefs.size)
+      return {kind:'deny',reason:'Current method_lookup returned no injectable method-card references; adjust observations or skills and call method_lookup again before dispatching'};
+    if(!s.lookupReceipt||s.lookupReceipt.route_revision!==s.revision)
+      return {kind:'deny',reason:'Current method_lookup receipt does not match the active CTF route revision'};
+    const missing=planned.filter(key=>!s.methodRefs.has(key));
+    if(missing.length)
+      return {kind:'deny',reason:'Every Solver method-card reference must come from the current method_lookup results (missing '+missing.join(', ')+')'};
     return null;
   }
   async preTool(exec){
@@ -217,10 +228,14 @@ export class CtfMode {
     if(!isMain(agent))return;
     const s=this.state(agent);
     s.methodLookupCalled=true;
-    // Each query replaces the prior lookup plan: stale results must not lock a later fallback.
+    // Each query atomically replaces the prior receipt: stale results must not
+    // authorize a later plan.
     s.methodRefs=new Set();
     for(const match of Array.isArray(result?.matches)?result.matches:[]){
       if(typeof match?.skill==='string'&&referencePath(match?.reference))s.methodRefs.add(`${match.skill}:${match.reference}`);
     }
+    const receipt={session_id:agent.session.header.id,route_revision:s.revision,catalog_hash:typeof result?.catalog_hash==='string'?result.catalog_hash:null,query:typeof result?.query==='string'?result.query:null,refs:[...s.methodRefs].sort(),result_sha256:hash(JSON.stringify(result??{})),at:Date.now()};
+    s.lookupReceipt=receipt;
+    this.saveReceipt(agent,receipt);
   }
 }
