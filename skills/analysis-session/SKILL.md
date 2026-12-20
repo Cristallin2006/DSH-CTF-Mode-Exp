@@ -49,7 +49,7 @@ python3 "$AS" artifact TASK_ID --path ./sample
 
 ## 检查点、预算与收尾
 
-`checkpoint TASK_ID --file checkpoint.json` 保存 summary、unresolved、next_experiment、resource_plan。状态为 running/waiting/paused/blocked/complete/cancelled；`transition TASK_ID --status paused --file checkpoint.json` 是显式转换。工具调用结束或回合结束不自动完成任务。尚未达到用户目标时保留未完成状态；报告可以先交付。已有编排记录的任务，complete 在共享状态层检查最新目标处置、结果修订、目标代次和证据引用；finish/disable 或把 unresolved 清空不能代替处置。具体步骤见同级 analysis-orchestration 的 references/resolution.md。用户只要求限定范围的报告时，可明确交付范围及范围外研究项后完成，不要求穷尽所有设想。
+`checkpoint TASK_ID --file checkpoint.json` 保存 summary、unresolved、next_experiment、resource_plan。状态为 running/waiting/paused/blocked/complete/cancelled；`transition TASK_ID --status paused --file checkpoint.json` 是显式转换。工具调用结束或回合结束不自动完成任务。尚未达到用户目标时保留未完成状态；报告可以先交付。已有编排记录的任务，complete 在共享状态层检查最新目标处置、结果修订、目标代次和证据引用；finish/disable 或把 unresolved 清空不能代替处置。具体步骤见同级 analysis-orchestration 的 references/resolution.md。用户只要求限定范围的报告时，可明确交付范围及范围外研究项后完成，不要求穷尽所有设想。`complete` 后若用户要求继续，用 `transition TASK_ID --status running --data '{"reopen":true,"summary":"用户要求继续……"}'` 显式重开（`cancelled` 仍为终态）；仅结束一轮编排时只 finish/disable orchestration run，不要先完成分析任务。
 
 用户明确的请求、时间或并发上限为硬约束；自行估计的软预算用于复查。资源容量按实际环境决定，不设跨任务通用并发值。暂停/取消/结束时列明保留、终止、移交的资源和责任方，运行库不会擅自杀旧进程。
 

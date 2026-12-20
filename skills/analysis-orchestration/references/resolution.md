@@ -26,6 +26,8 @@ work 可省略；需要更多证据的分支必须以实际 work ID 保留在 un
 2. 使用最新签名 resolve：decision=complete、goal_status=fulfilled、summary、completion_scope、evidence_refs、unresolved。
 3. finish 或 disable 结束编排并确认清理，再调用 analysis_session transition complete。共享 Python 状态层会再次核对，CLI 与原生入口使用同一检查。
 
+若阶段交付后还要同一 Solver 继续下一阶段（例如先离线附件获取本地 flag，再对线上靶机），阶段之间不要 finish/complete：review/adopted 后直接 followup（目标更新时先按需用 dsh_orchestration reopen 在同一 epoch 内刷新当前目标代次，或在不改变目标代次的前提下在 followup 中补充新入口）。已经 finish/disable 的 run 可用 dsh_orchestration reopen 恢复同一 epoch，再 followup 原 Solver；任务已 complete 时先用 analysis_session transition status="running", data={reopen:true,summary:"..."} 显式重开。enable 会创建新 epoch，原 Solver 返回 Old epoch，只能启动新 Solver。若后来已误用 enable 换了 epoch，可用 dsh_orchestration reopen options={work:"原workID"} 切回该 work 所在 epoch 并重绑 objective 后再 followup；宿主重启后旧 host 已消失时 reopen 会自动接管元数据，原 host 仍存活则不可接管。
+
 完整交付可用以下结构，ID 与版本必须取实际返回值：
 
 ```json

@@ -78,7 +78,9 @@ pending/returned 工作先取消或复核，再 finish options={reason}，释放
 
 全部工作空闲后，查看 status.decision_review 的摘要，必要时用 decision 分页核对完整处置；按当前签名 resolve 记录继续、等待、阻塞、暂缓或完成；这项记录不启动工作。准备结束总任务时，先读取 [目标处置与完成](references/resolution.md)：已有编排的任务须有最新 complete 处置、实际交付范围和证据，再 finish/disable 后调用 analysis_session complete。needs_more_evidence 分支仍须列明处置。无时限任务保持默认无时限，不为保持运行而制造新方向。已关闭或暂停的子代理不能通过原生消息接口绕开编排守卫。
 
-recover 仅在原宿主身份已消失后恢复元数据，不重放、不证明外部资源已清理；核对后明确 resume/followup。共享项目仍需租约和 guard；脱离生命周期的后台进程和递归派发不开放。实现边界见 [design.md](references/design.md)。
+一轮编排结束与总任务完成是两件事：`finish` 只结束当前 run，`analysis_session complete` 才是终态；下一次 `enable` 会创建新 epoch 并可 `add` 新的 primary Solver。**同一 Solver 需要分阶段续做时（例如先离线附件获取本地 flag，再对线上靶机），Solver 返回并 review/adopted 后不要 finish，直接 `followup`（可带新的 `skill_plan`）；若已 finish/disable，或任务已 complete（先用 `analysis_session transition status="running", data={reopen:true, summary:"..."}` 显式重开任务），用 `dsh_orchestration reopen` 在同一 epoch 内恢复 run 并刷新当前 analysis_session 目标代次，再 `followup` 原 Solver。** `enable` 会创建新 epoch，旧 epoch 的 work 只能返回 Old epoch，不能 followup/cancel。若后来已经误用 `enable` 换了 epoch，原 Solver 留在旧 epoch，此时用 `reopen` 带 `options={work:"原workID"}` 切回该 work 所在 epoch（同时按当前目标代次重绑 objective），再 `followup` 原 Solver；宿主重启后旧 host 已消失时，`reopen` 会自动接管已中断的元数据（原 host 仍存活则不能由本宿主接管）。临时停用同一 run 用 `pause`/`resume`；不要为了刷新方法回执而 toggle disable/enable（协调者可以在 run 运行时调用 `method_lookup`、`read_image` 和只读检索工具）。不要自行猜测任务时限；只有用户明确停止或平台返回 `invalid_state` 才应把任务标为完成。
+
+`recover` 仅在原宿主身份已消失后恢复元数据，不重放、不证明外部资源已清理；核对后明确 resume/followup。`reopen` 在旧 host 已消失时会自动完成同等的元数据接管；需要只恢复到 paused 再人工核对时，仍可显式使用 `recover`。共享项目仍需租约和 guard；脱离生命周期的后台进程和递归派发不开放。实现边界见 [design.md](references/design.md)。
 
 ## 协作推理与受限记忆
 

@@ -21,7 +21,7 @@ description: 已启用 CTF 实验预设时的主会话入口：固定监管编�
 - 检查 Solver 的 `skill_delivery`、进度和结果；用 steer/followup/review 纠偏或复核；
 - 不直接运行目标利用、目标交互、写入目标文件或提交 flag。
 
-主会话不能使用 `bash`、`write`、target 工具或额外 Solver；这些由主 Solver 执行。主 Solver 是唯一执行者，同一时间只能有一个 primary Solver。
+主会话不能使用 `bash`、`write`、target 工具、网络执行工具或额外 Solver；这些由主 Solver 执行。主会话可以在保持 run 运行时调用 `method_lookup`、使用只读 `read`/`glob`/`grep`/`read_image` 检查本地证据，以及通过 `dsh_orchestration` 的 `status`/`result`/`trace`/`events` 查看进度。主 Solver 是唯一执行者，同一时间只能有一个 primary Solver。
 
 ## 强制的 skill/方法加载
 
@@ -49,4 +49,4 @@ description: 已启用 CTF 实验预设时的主会话入口：固定监管编�
 
 完整保留原题面、附件、工具回执和失败边界。候选、局部模型、自洽对拍、干预实验和实际目标接受分别说明；未知可保留为未知。flag 形状不证明正确，提交成功以实际反馈为准。
 
-监管控制工作流，但知识可由工具/技能提供；方法检索、技能卡和 Solver 结果都要按实际证据判断。调用数与加载回执不等于理解。需要结束整个阶段时，按 orchestration 的 review/resolve/finish 收尾，不把 `finish` 当作目标完成。
+监管控制工作流，但知识可由工具/技能提供；方法检索、技能卡和 Solver 结果都要按实际证据判断。调用数与加载回执不等于理解。需要结束本轮时，按 orchestration 的 review/resolve/finish 收尾，不把 `finish` 当作目标完成；若同一主 Solver 还要做下一阶段（如先本地附件、后线上靶机），review/adopted 后不要 finish/complete，直接 `followup`。已 finish/disable 或任务已 complete 时，先按需用 `analysis_session transition status="running", data={reopen:true, summary:"..."}` 显式重开任务，再用 `dsh_orchestration reopen` 恢复同一 epoch 并刷新当前目标代次后 `followup` 原 Solver；`enable` 会开启新 epoch，只能新增 Solver。若之后已误用 `enable` 换了 epoch，可用 `dsh_orchestration reopen options={work:"原workID"}` 切回原 Solver 所在 epoch 再 `followup`；宿主重启后旧 host 消失时 `reopen` 会自动接管元数据。不要自行猜测任务时限：题面没有给时长时，只有用户明确停止或平台返回 `invalid_state` 才应结束。

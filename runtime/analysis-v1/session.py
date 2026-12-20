@@ -23,7 +23,11 @@ TRANSITIONS = {
     'waiting': {'running', 'paused', 'blocked', 'cancelled'},
     'paused': {'running', 'cancelled'},
     'blocked': {'running', 'paused', 'cancelled'},
-    'complete': set(), 'cancelled': set(),
+    # A completed task stays terminal unless the caller explicitly reopens it
+    # (status=running with data.reopen=true).  This lets a supervising session
+    # continue a benchmark task after a finished round without allowing an
+    # accidental transition.
+    'complete': {'running'}, 'cancelled': set(),
 }
 
 def packed(value):
@@ -383,6 +387,11 @@ def execute(args):
             if args.command == 'transition':
                 if args.status != 'running':
                     require_native_jobs_stopped(con, task)
+                if data['status'] == 'complete' and args.status == 'running':
+                    if checkpoint.get('reopen') is not True:
+                        raise ValueError('reopening a completed task requires data.reopen=true')
+                    if not checkpoint.get('summary'):
+                        raise ValueError('reopening a completed task requires a summary')
                 if args.status != data['status'] and args.status not in TRANSITIONS[data['status']]:
                     raise ValueError('invalid task transition')
                 if args.status != 'running' and not checkpoint.get('summary'):

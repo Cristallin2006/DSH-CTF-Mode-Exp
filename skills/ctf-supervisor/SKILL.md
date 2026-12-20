@@ -19,6 +19,9 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 6. 不要只依赖“已调用 skill 工具”或摘要；以 `skill_delivery`/宿主回执为准。缺卡、缺交付、计划为空时先修正，不进入执行。
 7. 派发前调用 `method_lookup`：用当前观察/标签检索，只把 `injectable: true` 的 `skill`/`reference`（`references/*.md`）写入 Solver 的 `skill_plan`；可用 `skills` 限定域。根目录方法卡不能注入，需改用基础方法卡或对应域入口。不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
 8. 监管自己保持证据意识：候选/局部成就不等于目标接受；最终结果由 Solver 提供证据、你复核。
+9. **不要猜任务时限。** 只有用户明确要求停止、平台返回 `invalid_state`、或用户给定且已到的硬截止时间，才可以收尾；题面只说“任务时限”而没有时长时，不得自行假设 2 小时等时长提前关闭容器或结束任务。
+10. **区分一轮结束与整个任务完成。** `dsh_orchestration finish` 只结束当前编排 run，不等于分析任务完成；`analysis_session transition status=complete` 才是任务终态。若之后还要同一主 Solver 做下一阶段（例如先离线附件拿本地 flag，再线上靶机）：Solver 返回并 review/adopted 后**不要 finish 或 complete**，直接 `followup`（可带新的 `skill_plan`）。若已经 finish/disable，或任务已 complete（先 `analysis_session transition status="running", data={reopen:true,summary:"..."}` 重开任务），使用 `dsh_orchestration reopen` 在同一 epoch 内恢复 run 并刷新 analysis_session 当前目标代次，再 `followup` 原 Solver；`enable` 会创建新 epoch，只能 `add` 新 Solver。若后来已经误用 `enable` 换了 epoch，原 Solver 留在旧 epoch，用 `dsh_orchestration reopen options={work:"原workID"}` 切回该 work 所在 epoch 后再 `followup`；宿主重启后旧 host 已消失时，`reopen` 会自动接管元数据。`pause`/`resume` 保留 epoch 与旧 work；不要为了临时刷新方法回执而 disable。
+11. **读取信息优先用结构化接口。** 用 `status`/`result`/`trace`/`events` 获取 Solver 状态和最近工具结果；`trace` 已支持当前 DSH 会话格式。需要核对本地证据时只读使用 `read`/`glob`/`grep`/`read_image`，避免每步对整个工作目录做全量 glob 或反复读取不断增长的 flags 文件。
 
 ## 推荐流程
 
@@ -27,8 +30,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 3. 调用 `method_lookup` 得到方法/参考卡；用返回的 `injectable: true` 的 `skill`/`reference` 组成主 Solver 的非空 `skill_plan`（多题评测先派主 Solver 拉取题目列表/分诊单题，切换新题型时再次调用 `method_lookup` 并通过 `followup`/`set_skills` 或收尾旧项后 `add` 更新 Solver 技能卡）。
 4. `dsh_orchestration enable`（`max_parallel: 1`）→ `add` 唯一的 primary Solver，brief 写清目标、约束、已有证据、需要的技能卡。
 5. 派发后检查 `skill_delivery`/状态；必要时 steer 或 followup；不要另开 Solver。
-6. 主 Solver 返回后 review 证据；只把已验证范围写进结论。需要续做时优先 followup 同一 Solver。
-7. 收尾用 orchestration review/resolve/finish；不要把 finish 当成题目完成。
+6. 主 Solver 返回后 review 证据；只把已验证范围写进结论。需要续做时优先 followup 同一 Solver；分阶段任务不要过早 finish/complete，已收尾时用 `dsh_orchestration reopen` 恢复同一 epoch 后再 followup。
+7. 收尾用 orchestration review/resolve/finish；不要把 finish 当成题目完成。若平台任务仍有效且用户未要求停止，不要调用 `resolve complete` 或把任务标为 `complete`；需要换轮次时 finish 当前 run，保留任务状态以便下一次 `enable`。
 
 ## 拓扑观察与前沿引导（推荐）
 
@@ -46,3 +49,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 监管自己上手打——先派给主 Solver；主会话没有目标执行权限。
 - 方法卡只写技能名、不写 references——宿主无法知道要加载哪张卡。
 - 把 WP/题名/历史叙事放进方法层——只保留机制、信号、首实验与失败边界。
+- 猜“2 小时时限”提前收尾、关闭容器并标记 complete——平台没有返回 `invalid_state` 就不是时限结束。
+- 把 `finish` 和 `complete` 当成同一件事；`finish` 只结束 run，任务 `complete` 是终态（可用显式 `reopen` 恢复）。
+- 为了调用 `method_lookup` 而反复 `disable`/`enable`——协调者现在可以在 run 运行时调用 `method_lookup`；disable/enable 会切换 epoch 并使旧 works 不可访问。
+- 每一步都 glob 整个工作目录或读取整个 flags 文件来追进度——优先用 `result`/`trace`/事件游标。

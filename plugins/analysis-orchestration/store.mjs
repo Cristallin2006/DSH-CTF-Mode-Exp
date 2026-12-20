@@ -29,13 +29,14 @@ export class Store {
   own(owner,task,running=false){
     if(this.q('SELECT task FROM sessions WHERE id=?',owner)?.task!==task||!this.q('SELECT task FROM mem_owners WHERE task=? AND actor=?',task,owner))throw Error('Bind the task and open its memory in this main session first');
     const d=JSON.parse(this.q('SELECT data FROM tasks WHERE id=?',task)?.data??'null');
-    if(!d||running&&d.status!=='running')throw Error('Task is not running');return d;
+    if(!d||running&&d.status!=='running')throw Error('Task is not running'+(d?.status?' (current status: '+d.status+')':'')+(d?.status==='complete'?'; reopen it with analysis_session transition status=running and data={reopen:true,summary:"..."} before enabling a new Solver run':''));return d;
   }
   targets(task){return this.all('SELECT id,MAX(generation) AS generation FROM targets WHERE task=? GROUP BY id ORDER BY id',task);}
   run(task){const r=this.q('SELECT * FROM orch_runs WHERE task=?',task);return r?{...JSON.parse(r.data),task,owner:r.owner,host:r.host,pid:r.pid,identity:r.identity}:null;}
   save(r){const {task,owner,host,pid,identity,...data}=r;this.sql('INSERT INTO orch_runs VALUES(?,?,?,?,?,?) ON CONFLICT(task) DO UPDATE SET owner=excluded.owner,host=excluded.host,pid=excluded.pid,identity=excluded.identity,data=excluded.data',task,owner,host,pid,identity,JSON.stringify(data));}
   work(task,id){const r=this.q('SELECT data FROM orch_work WHERE task=? AND id=?',task,id);if(!r)throw Error('Work unavailable');return JSON.parse(r.data);}
   works(r){return this.all('SELECT data FROM orch_work WHERE task=? AND epoch=? ORDER BY rowid',r.task,r.epoch).map(x=>JSON.parse(x.data));}
+  worksInEpoch(task,epoch){return this.all('SELECT data FROM orch_work WHERE task=? AND epoch=? ORDER BY rowid',task,epoch).map(x=>JSON.parse(x.data));}
   counts(r){return Object.fromEntries(this.all("SELECT json_extract(data,'$.state') AS state,COUNT(*) AS n FROM orch_work WHERE task=? AND epoch=? GROUP BY json_extract(data,'$.state')",r.task,r.epoch).map(x=>[x.state,x.n]));}
   hasStates(r,states){return !!this.q("SELECT 1 AS yes FROM orch_work WHERE task=? AND epoch=? AND json_extract(data,'$.state') IN (SELECT value FROM json_each(?)) LIMIT 1",r.task,r.epoch,JSON.stringify([...states]));}
   activeWorks(r){return this.all("SELECT data FROM orch_work WHERE task=? AND epoch=? AND json_extract(data,'$.state') IN ('launching','running','stopping','cleanup_unknown')",r.task,r.epoch).map(x=>JSON.parse(x.data));}
@@ -74,12 +75,41 @@ export class Store {
   event(r,work,kind,data={}){this.sql('INSERT INTO orch_events(task,epoch,work,kind,data,at) VALUES(?,?,?,?,?,?)',r.task,r.epoch,work,kind,JSON.stringify(data),Date.now());}
   events(r,work=null,after=0){return this.all('SELECT * FROM orch_events WHERE task=? AND epoch=? AND seq>? AND (? IS NULL OR work=?) ORDER BY seq DESC LIMIT 40',r.task,r.epoch,after,work,work).reverse().map(x=>({...x,data:JSON.parse(x.data)}));}
   latestSeq(r){return this.q('SELECT COALESCE(MAX(seq),0) AS n FROM orch_events WHERE task=? AND epoch=?',r.task,r.epoch).n;}
+  latestMeaningfulSeq(r){return this.q("SELECT COALESCE(MAX(seq),0) AS n FROM orch_events WHERE task=? AND epoch=? AND kind NOT IN ('tool_start','tool_end')",r.task,r.epoch).n;}
   objectiveScope(r){return hash(JSON.stringify({epoch:r.epoch,targets:r.targets}));}
   objective(r,ref){const row=this.q('SELECT work FROM orch_objectives WHERE task=? AND scope=? AND objective=?',r.task,this.objectiveScope(r),text(ref,'objective_ref',200));return row?this.work(r.task,row.work):null;}
   bindObjective(r,id,ref){return this.tx(()=>{this.scope(r);const w=this.work(r.task,id);text(ref,'objective_ref',200);if(w.epoch!==r.epoch||w.role==='observer'||w.assignment_kind&&w.assignment_kind!=='primary')throw Error('Only a current primary Solver can bind an objective');if(w.objective_ref&&w.objective_ref!==ref)throw Error('Objective identity cannot be silently changed');const old=this.objective(r,ref);if(old&&old.id!==id)throw Error('Objective is already bound to '+old.id);this.sql('INSERT OR IGNORE INTO orch_objectives VALUES(?,?,?,?)',r.task,this.objectiveScope(r),ref,id);w.objective_ref=ref;w.assignment_kind='primary';w.fingerprint=this.fingerprint(w);this.saveWork(w);this.event(r,id,'objective_bound',{objective_ref:ref});return route(w);});}
+  rebindTargets(r,nextTargets){
+    return this.tx(()=>{
+      if(JSON.stringify(nextTargets)===JSON.stringify(r.targets))return r;
+      const oldScope=this.objectiveScope(r),next={...r,targets:nextTargets.map(x=>({...x}))},newScope=this.objectiveScope(next);
+      const rows=this.all('SELECT objective,work FROM orch_objectives WHERE task=? AND scope=?',r.task,oldScope);
+      for(const row of rows){
+        const w=this.work(r.task,row.work);
+        if(w.epoch!==r.epoch)throw Error('Objective work is outside the current epoch');
+        const existing=this.q('SELECT work FROM orch_objectives WHERE task=? AND scope=? AND objective=?',r.task,newScope,row.objective);
+        if(existing&&existing.work!==row.work)throw Error('Objective is already bound to '+existing.work+' in the refreshed target scope');
+      }
+      this.save(next);
+      for(const row of rows)this.sql('INSERT OR REPLACE INTO orch_objectives VALUES(?,?,?,?)',r.task,newScope,row.objective,row.work);
+      return next;
+    });
+  }
+  rebindEpochObjectives(r){
+    return this.tx(()=>{
+      const scope=this.objectiveScope(r);
+      for(const w of this.works(r)){
+        if(!w.objective_ref||w.role==='observer')continue;
+        const existing=this.objective(r,w.objective_ref);
+        if(existing&&existing.id!==w.id)throw Error('Objective is already bound to '+existing.id+' in the reopened epoch');
+        this.sql('INSERT OR IGNORE INTO orch_objectives VALUES(?,?,?,?)',r.task,scope,w.objective_ref,w.id);
+      }
+      return r;
+    });
+  }
   fingerprint(w){const input={};for(const k of ['key','question','success','depends_on','tools','role','observe_work','timeout_ms','max_steps','assignment_kind','objective_ref','source_work','branch_reason','execution_plan','skill_plan','handoff','memory_plan','contrast_plan'])if(w[k]!==undefined)input[k]=w[k];return hash(JSON.stringify(input));}
   scope(r){this.own(r.owner,r.task,true);if(JSON.stringify(this.targets(r.task))!==JSON.stringify(r.targets))throw Error('Target generation changed');}
-  enabled(owner,task,host){this.own(owner,task,true);const r=this.run(task);if(!r||r.owner!==owner||r.host!==host||r.state!=='enabled')throw Error('Enable or explicitly resume orchestration in this host first');this.scope(r);return r;}
+  enabled(owner,task,host){this.own(owner,task,true);const r=this.run(task);if(!r||r.owner!==owner||r.host!==host||r.state!=='enabled'){const state=r?.state;const hint=state==='paused'?'Use resume to continue this epoch, or reopen to refresh target generations.':state==='finished'||state==='disabled'?'Use reopen to restore this epoch and wake the original Solver with current targets, or enable to start a new epoch.':'';throw Error('Enable or explicitly resume orchestration in this host first'+(state?' (current run state: '+state+')':'')+(hint?'; '+hint:''));}this.scope(r);return r;}
   create(owner,task,host,opts){
     return this.tx(()=>{this.own(owner,task,true);const old=this.run(task);
       if(old&&this.hasStates(old,live))throw Error('Previous Solver cleanup must be confirmed first');

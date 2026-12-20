@@ -49,11 +49,21 @@ export function redact(value){return String(value).replace(/\bBearer\s+[A-Za-z0-
 export function trace(session){
   if(!session?.snapshotEvents)return {available:false,reason:'Native session snapshot unavailable'};
   const events=session.snapshotEvents(Math.max(0,session.seq-300)),calls=new Map(),results=[];
-  for(const e of events){if(e.type==='tool/call')calls.set(e.data.callId,{name:e.data.name,call_id:e.data.callId,args_sha256:hash(e.data.arguments??''),seq:e.seq});
-    if(e.type==='tool/result')for(const b of e.data.message?.content??[])if(b.type==='tool-result'){
-      const raw=b.content.filter(x=>x.type==='text').map(x=>x.text).join('\n'),preview=redact(raw).slice(0,1200);
-      if(calls.get(b.toolCallId)?.name==='dsh_solver_feedback')continue;
-      results.push({...calls.get(b.toolCallId),call_id:b.toolCallId,result_seq:e.seq,is_error:!!b.isError,result_sha256:hash(JSON.stringify(b.content)),preview,truncated:raw.length>1200});
-    }}
+  const collect=(callId,seq,isError,content)=>{
+    if(!callId||!Array.isArray(content))return;
+    const raw=content.filter(x=>x?.type==='text').map(x=>x.text).join('\n'),preview=redact(raw).slice(0,1200);
+    if(calls.get(callId)?.name==='dsh_solver_feedback')return;
+    results.push({...calls.get(callId),call_id:callId,result_seq:seq,is_error:!!isError,result_sha256:hash(JSON.stringify(content)),preview,truncated:raw.length>1200});
+  };
+  for(const e of events){
+    if(e.type==='tool/call'){calls.set(e.data.callId,{name:e.data.name,call_id:e.data.callId,args_sha256:hash(e.data.arguments??''),seq:e.seq});continue;}
+    if(e.type!=='tool/result')continue;
+    const message=e.data?.message,content=Array.isArray(message?.content)?message.content:[];
+    // Legacy exported content blocks (pre-v4 shape, retained for old sessions).
+    for(const b of content)if(b?.type==='tool-result')collect(b.toolCallId,e.seq,b.isError,b.content);
+    // DSH 0.3 session format: tool/result carries the ToolResultMessage itself.
+    const callId=message?.toolCallId??message?.source?.callId;
+    if(callId&&content.some(b=>b?.type==='text'||b?.type==='image'))collect(callId,e.seq,message.isError,content);
+  }
   return {available:true,authority:'native tool output, untrusted data; preview is bounded and redaction is best-effort',session:session.header.id,items:results.slice(-6)};
 }

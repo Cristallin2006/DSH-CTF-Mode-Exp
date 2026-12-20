@@ -19,7 +19,14 @@ const plan={kind:'materials',requirements:[]},skills={required:[],none_reason:'S
 const call=(action,options={})=>e.command({action,task:'task',options},{agent:parent,signal:new AbortController().signal});
 const add=(key,extra={})=>call('add',{key,question:'Review synthetic fixture',success:'Return scoped evidence',execution_plan:plan,skill_plan:skills,...extra});
 try{
- await call('enable');const first=await add('original',{objective_ref:'objective:one'});let r=e.store.run('task');
+ await call('enable');
+ const coordinatorGate=name=>e.preTool({agent:parent,name,arguments:{}},async()=>null);
+ assert.equal(await coordinatorGate('method_lookup'),null,'the coordinator must run method_lookup while a run is active');
+ assert.equal(await coordinatorGate('read_image'),null,'the coordinator may read local evidence images');
+ assert.equal(await coordinatorGate('present'),null,'the coordinator may present deliverables');
+ assert.equal((await coordinatorGate('bash'))?.kind,'deny','read-only coordinator additions must not open shell execution');
+ checks.push('Coordinator can call method_lookup and read_image during a live run while shell/execution remains denied');
+ const first=await add('original',{objective_ref:'objective:one'});let r=e.store.run('task');
  let w=e.store.work('task',first.id);w.state='returned';w.mode='continuable';w.child='stable-child';w.result='PRIOR_CONTEXT';w.result_revision=1;e.store.saveWork(w);
  const child={session:{header:{id:w.child,parentSession:'main',origin:'subagent'}},inbox:{clear(){}},cancel(){e.childEnded({id:w.child});}};children.set(w.child,child);
  const duplicate=await add('different-key',{objective_ref:'objective:one',question:'A further refinement; do not replace the original assignment'});assert.equal(duplicate.id,w.id);assert.equal(duplicate.route.action,'followup');assert(duplicate.deduplicated);assert.equal(e.store.work('task',w.id).question,'Review synthetic fixture');
@@ -49,6 +56,12 @@ try{
  const before=e.store.latestSeq(r);for(let i=0;i<150;i++)e.store.event(r,all[0].id,'synthetic_long',{ordinal:i,payload:'X'.repeat(8000)});
  const seqs=[];let after=before,snapshotSeq;do{const page=await call('events',{after_seq:after,limit:13,max_bytes:2200,...snapshotSeq===undefined?{}:{snapshot_seq:snapshotSeq}});assert(Buffer.byteLength(JSON.stringify(page))<=2200);snapshotSeq=page.snapshot_seq;seqs.push(...page.events.map(v=>v.seq));after=page.next_seq;if(!page.has_more)break;}while(true);assert.equal(seqs.length,150);assert(seqs.every((v,i)=>v===before+i+1));
  const waiting=await call('wait',{after_seq:before,timeout_ms:1});assert.equal(waiting.events[0].seq,before+1);assert(!('works' in waiting));
+ const toolOnlyBefore=e.store.latestSeq(e.store.run('task'));
+ e.store.event(e.store.run('task'),all[0].id,'tool_start',{name:'bash',call_id:'synthetic'});
+ e.store.event(e.store.run('task'),all[0].id,'tool_end',{name:'bash',call_id:'synthetic',duration_ms:1});
+ const quietStart=Date.now(),quiet=await call('wait',{after_seq:toolOnlyBefore,timeout_ms:40});
+ assert(Date.now()-quietStart>=20,'wait must not wake immediately for tool_start/tool_end activity only');
+ assert.equal(quiet.events.length,2,'explicit wait still returns activity events when it wakes');
  const eventText=[];offset=0;do{const page=await call('event',{seq:before+1,offset,max_bytes:2200});eventText.push(page.result);offset=page.next_offset;}while(offset!==null);assert.equal(JSON.parse(eventText.join('')).ordinal,0);
  const decisionParts=[];offset=0;let decisionSignature;do{const page=await call('decision',{offset,max_bytes:2200,...decisionSignature?{snapshot:decisionSignature}:{}});assert(Buffer.byteLength(JSON.stringify(page))<=2200);decisionSignature=page.signature;decisionParts.push(page.result);offset=page.next_offset;}while(offset!==null);assert.equal(JSON.parse(decisionParts.join('')).signature,decisionSignature);
  await call('bind_objective',{work:legacy.id,objective_ref:'legacy:bound'});assert.equal((await call('route',{objective_ref:'legacy:bound'})).work,legacy.id);await assert.rejects(call('bind_objective',{work:limited.id,objective_ref:'legacy:bound'}),/already bound/);

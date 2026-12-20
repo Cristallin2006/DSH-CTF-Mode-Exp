@@ -12,7 +12,11 @@ import {handoff,report,guidance,taskContext,activity,trace,workSummary,eventSumm
 
 const otherControl=new Set(['send_message','interrupt_agent','list_agents','workflow','ralph','create_goal','update_goal','exit_plan_mode']);
 const forbidden=n=>n!=='dsh_re_experiment'&&(otherControl.has(n)||/^(analysis_|dsh_|job_|run_code$|task$|subagent|agent_|mcp__.*(?:start|stop|submit|delete).*challenge)/i.test(n));
-const coordinatorReads=new Set(['read_file','Read','read','glob','Glob','grep','Grep','ls','LS','list_directory','skill','read_skill','skills']);
+// The coordinator may inspect local evidence and the method catalog while a
+// run is active.  method_lookup is required by the ctf-mode skill-plan gate,
+// and read_image is read-only review of evidence the Solver already saved.
+// Neither performs target interaction or grants execution authority.
+const coordinatorReads=new Set(['read_file','Read','read','glob','Glob','grep','Grep','ls','LS','list_directory','skill','read_skill','skills','method_lookup','read_image']);
 const shortError=e=>String(e?.message??e).slice(0,500);
 const parentId=agent=>agent.session.header.id;
 export class Engine {
@@ -178,7 +182,7 @@ export class Engine {
       }
       return {kind:'deny',reason:'Coordinator cannot replace task identity while orchestration is enabled; disable first'};
     }
-    if(['dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_target_map','dsh_ctf_topology','dsh_knowledge'].includes(exec.name)||coordinatorReads.has(exec.name))return next();
+    if(['dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_target_map','dsh_ctf_topology','dsh_knowledge','present'].includes(exec.name)||coordinatorReads.has(exec.name))return next();
     return {kind:'deny',reason:'This task uses a dedicated coordinator. Delegate execution with dsh_orchestration; shell, network, writes and alternate dispatch are unavailable in this role.'};
   }
   async aroundTool(exec,next){
@@ -257,7 +261,7 @@ export class Engine {
       if(w.checkpoint_hash===fingerprint)return {saved:true,deduplicated:true,revision:w.checkpoint.revision,verification:'untested'};
       const old=w.checkpoint;w.report_count=(w.report_count??0)+1;w.checkpoint={...value,revision:(old?.revision??0)+1,at:Date.now(),reported_by:sid,verification:'untested',authority:'Solver self-report; evidence references require review'};w.checkpoint_hash=fingerprint;w.wait_until=value.wait_ms?Math.min(Date.now()+value.wait_ms,w.timeout_ms==null?Infinity:w.started+w.timeout_ms,r.expires??Infinity):null;
       this.store.saveWork(w);this.store.event(r,w.id,'progress',{checkpoint:w.checkpoint});
-      if(value.outcome==='blocked'&&old?.outcome!=='blocked'||JSON.stringify(old?.evidence_refs??[])!==JSON.stringify(value.evidence_refs)||old&&old.outcome!==value.outcome)this.notify(r,'Solver reported new evidence, outcome or blocker: '+w.key);
+      if(value.outcome==='blocked'&&old?.outcome!=='blocked'||JSON.stringify(old?.evidence_refs??[])!==JSON.stringify(value.evidence_refs)||old&&old.outcome!==value.outcome)this.notify(r,'Solver reported new evidence, outcome or blocker: '+w.key+' (r'+w.checkpoint.revision+', '+w.checkpoint.outcome+'): '+String(w.checkpoint.summary??'').replace(/\s+/g,' ').slice(0,500));
       return {saved:true,revision:w.checkpoint.revision,verification:'untested'};
     }
     if(args.action==='ack'){
@@ -267,7 +271,7 @@ export class Engine {
       const refs=args.evidence_refs??[];if(!Array.isArray(refs)||refs.length>16)throw Error('Invalid evidence refs');refs.forEach(x=>text(x,'evidence ref',2000));
       const update={status:args.status,reason:text(args.reason,'ack reason',4000),evidence_refs:refs};if(g.ack&&hash(JSON.stringify({status:g.ack.status,reason:g.ack.reason,evidence_refs:g.ack.evidence_refs}))===hash(JSON.stringify(update)))return {saved:true,deduplicated:true,guidance_id:g.id,status:g.ack.status};
       g.ack={...update,at:Date.now(),reported_by:sid,authority:'Solver acknowledgement, not independent verification'};this.store.saveWork(w);this.store.event(r,w.id,'guidance_ack',{guidance_id:g.id,ack:g.ack});
-      if(['evaluated','disagreed','blocked'].includes(args.status))this.notify(r,'Solver guidance response '+args.status+': '+w.key);
+      if(['evaluated','disagreed','blocked'].includes(args.status))this.notify(r,'Solver guidance response '+args.status+': '+w.key+': '+String(update.reason??'').replace(/\s+/g,' ').slice(0,300));
       return {saved:true,guidance_id:g.id,status:args.status,verification:'untested'};
     }
     throw Error('Unknown feedback action');
@@ -284,7 +288,10 @@ export class Engine {
   async wait(r,after,ms,signal){
     if(this.closed||this.closing)return {task:r.task,state:'closed',host:this.host};
     integer(after,0,Number.MAX_SAFE_INTEGER,'after_seq');integer(ms,1,60000,'timeout_ms');
-    if(this.store.latestSeq(r)>after)return eventPage(this,this.store.run(r.task),{after_seq:after});
+    // Per-tool activity events are intentionally not a wake-up source: they
+    // arrive in pairs for every Solver command and would turn a supervisor
+    // wait loop into busy polling.  Explicit event pages still contain them.
+    if(this.store.latestSeq(r)>after&&this.store.latestMeaningfulSeq(r)>after)return eventPage(this,this.store.run(r.task),{after_seq:after});
     await new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);signal?.removeEventListener('abort',done);this.waiters.get(r.task)?.delete(done);resolve();};
       if(!this.waiters.has(r.task))this.waiters.set(r.task,new Set());this.waiters.get(r.task).add(done);timer=setTimeout(done,ms);signal?.addEventListener('abort',done,{once:true});if(signal?.aborted)done();});
     if(this.closed||this.closing)return {task:r.task,state:'closed',host:this.host};
@@ -314,12 +321,54 @@ export class Engine {
       for(const w of this.store.activeWorks(r))if(live.has(w.state)){w.state='interrupted';w.diagnostic='Execution host exited; no automatic replay or external cleanup assertion';this.store.saveWork(w);}
       r.host=this.host;r.pid=process.pid;r.identity=identity();r.state='paused';r.reason='Recovered metadata only; inspect external resources before explicit resume';this.store.save(r);this.store.event(r,null,'recovered');return this.status(r);
     }
-    if(r.host!==this.host)throw Error('Orchestration belongs to another host; no takeover or replay');
+    if(r.host!==this.host&&action!=='reopen')throw Error('Orchestration belongs to another host; no takeover or replay');
     if(action==='pause'){await this.pause(r,text(o.reason??'explicit pause','reason',2000));return this.status(this.store.run(task));}
     if(action==='resume'){
       this.store.scope(r);if(r.state!=='paused'||this.store.hasStates(r,live))throw Error('Only paused, fully settled work can resume');
       if(r.expires!=null&&Date.now()>=r.expires||r.max_wakeups!=null&&r.wakeups>=r.max_wakeups)throw Error('Run supervision budget exhausted; disable and start a new explicitly scoped run');
       r.state='enabled';r.reason=null;this.store.save(r);this.store.event(r,null,'resumed');return this.status(r);
+    }
+    if(action==='reopen'){
+      this.store.own(owner,task,true);
+      let recovered=false;
+      if(r.host!==this.host){
+        if(identity(r.pid)===r.identity)throw Error('Original execution host is still alive; use its pause/cancel controls');
+        let interrupted=0;
+        for(const w of this.store.all('SELECT data FROM orch_work WHERE task=?',task).map(x=>JSON.parse(x.data)))if(live.has(w.state)){w.state='interrupted';w.diagnostic='Execution host exited; no automatic replay or external cleanup assertion';w.finished=Date.now();this.store.saveWork(w);interrupted++;}
+        r.host=this.host;r.pid=process.pid;r.identity=identity();this.store.save(r);
+        this.store.event(r,null,'host_recovered',{interrupted,source:'reopen'});
+        recovered=true;
+      }
+      let targetEpoch=r.epoch;
+      if(o.work!==undefined){const w=this.store.work(task,text(o.work,'work',200));targetEpoch=w.epoch;}
+      if(o.epoch!==undefined){const ep=text(o.epoch,'epoch',200);if(o.work!==undefined&&ep!==targetEpoch)throw Error('work and epoch disagree');targetEpoch=ep;}
+      const switching=targetEpoch!==r.epoch;
+      const currentTargets=this.store.targets(task),targetsChanged=JSON.stringify(currentTargets)!==JSON.stringify(r.targets);
+      if(switching){
+        const epochWorks=this.store.worksInEpoch(task,targetEpoch);
+        if(!epochWorks.length)throw Error('Target epoch has no works; reopen the current run or enable a new Solver epoch');
+        if(epochWorks.some(w=>live.has(w.state)))throw Error('Target epoch contains live Solvers; settle any running work first');
+        if(this.store.hasStates(r,live))throw Error('Current run contains live Solvers; pause it before switching epochs');
+        const fromState=r.state,fromEpoch=r.epoch;
+        const next={task,owner:r.owner,host:this.host,pid:process.pid,identity:identity(),epoch:targetEpoch,state:'enabled',targets:currentTargets,started:Date.now(),expires:null,task_ms:null,wakeups:0,max_wakeups:null,max_parallel:r.max_parallel??2,heartbeat_ms:r.heartbeat_ms??60000};
+        this.store.save(next);
+        let q=this.store.run(task);this.clearNotice(q);
+        this.store.rebindEpochObjectives(q);
+        this.store.event(q,null,'reopened',{from_state:fromState,from_epoch:fromEpoch,epoch_switched:true,work:o.work??null,targets_changed:targetsChanged,reason:text(o.reason??'reopened prior work epoch','reason',2000)});
+        q=this.store.run(task);this.resolutions.reopen(q,this.resolutions.view(q));
+        this.store.scope(this.store.run(task));
+        return this.status(this.store.run(task));
+      }
+      if(this.store.hasStates(r,live))throw Error('Reopen requires all live Solvers to be settled; pause the run, confirm cleanup, then reopen');
+      if(r.state==='enabled'&&!targetsChanged&&!recovered)throw Error('Run is already enabled; use followup/status');
+      if(r.expires!=null&&Date.now()>=r.expires||r.max_wakeups!=null&&r.wakeups>=r.max_wakeups)throw Error('Run supervision budget exhausted; enable a new run instead of reopening');
+      const from=r.state;
+      if(targetsChanged)this.store.rebindTargets(r,currentTargets);
+      let q=this.store.run(task);q.state='enabled';q.reason=null;this.store.save(q);this.clearNotice(q);
+      this.store.event(q,null,'reopened',{from,targets_changed:targetsChanged,reason:text(o.reason??'reopened settled orchestration stage','reason',2000)});
+      q=this.store.run(task);this.resolutions.reopen(q,this.resolutions.view(q));
+      this.store.scope(this.store.run(task));
+      return this.status(this.store.run(task));
     }
     if(action==='disable'){await this.pause(r,text(o.reason??'explicit disable','reason',2000));const q=this.store.run(task);q.state='disabled';this.store.save(q);this.store.event(q,null,'disabled');this.resolutions.ensure(q,{force:true,notify:false});return this.status(this.store.run(task));}
     if(action==='cancel'){await this.stop(r,text(o.work,'work',200),text(o.reason,'reason',2000));return this.detail(r,o.work);}

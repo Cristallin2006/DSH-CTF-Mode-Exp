@@ -36,6 +36,8 @@ assert.match(prepared.text, /Complete body analysis-orchestration/);
 assert.equal((await call('bash', {command: 'id'})).kind, 'deny');
 assert.equal((await call('subagent', {})).kind, 'deny');
 assert.equal(await call('dsh_ctf_topology', {action: 'overview'}), null, 'supervisor may read the topology map');
+assert.equal(await call('read_image', {file_path: '/fixture/image.png'}), null, 'supervisor may inspect local evidence images');
+assert.equal(await call('present', {files: []}), null, 'supervisor may present final deliverables');
 assert.equal(await call('method_lookup', {observations: 'fixture'}), null);
 assert.equal((await call('dsh_orchestration', {action: 'enable', options: {max_parallel: 2}})).kind, 'deny');
 assert.equal((await call('dsh_orchestration', {action: 'enable', options: {max_parallel: 1}})), null);

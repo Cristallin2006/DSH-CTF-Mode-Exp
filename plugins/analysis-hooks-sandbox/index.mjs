@@ -148,7 +148,7 @@ export async function apply(ctx,config){
 
   const tool={
     name:'analysis_session',
-    description:'管理分析任务、目标代次、证据、检查点及原生后台任务。init options={goal,data:{}} 自动绑定；checkpoint options={data:{summary,...}}；transition options={status,data:{summary,unresolved:[]}}。schema options={action} 返回该动作参数与例子。job_scope 为未来原生后台 bash 绑定目标代次和期限，不提供 SSH/FTP 请求配额。status 返回真实绑定/覆盖。',
+    description:'管理分析任务、目标代次、证据、检查点及原生后台任务。init options={goal,data:{}} 自动绑定；checkpoint options={data:{summary,...}}；transition options={status,data:{summary,unresolved:[]}}；已 complete 的任务需要继续时用 status:"running", data:{reopen:true,summary:"..."} 显式重开。schema options={action} 返回该动作参数与例子。job_scope 为未来原生后台 bash 绑定目标代次和期限，不提供 SSH/FTP 请求配额。status 返回真实绑定/覆盖。',
     parameters,
     output:{schema:{type:'string'},render(_args,value){return [{type:'text',text:value}]}},
     async execute(args,exec){
