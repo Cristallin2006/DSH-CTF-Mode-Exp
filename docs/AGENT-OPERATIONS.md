@@ -338,6 +338,9 @@ agent 应按实际需要完成 `init/bind → open 记忆 → enable → add/pre
 - 推荐阶段之间不要提前 `finish`/`complete`：`review`/`adopted` 后直接 `followup`；确需收尾时再按上述 reopen 路径继续。
 - `enable` 仍会创建新 epoch，原 Solver 会返回 Old epoch；跨阶段继续不要用 `enable` 代替 `reopen`。
 - 旧宿主已消失时 `reopen` 会自动接管其元数据；原宿主仍存活时由其 pause/cancel 控制，不能强行接管。
+- 若在 run 已 enabled/运行中更新 `analysis_session target`，编排会自动 pause；随后 `resume` 会报 `Target generation changed`，应使用 `reopen options={work}` 刷新绑定（同 epoch、保留原 Solver）再 `followup`。尽量在 enable/首次 dispatch 前记录目标。
+- 需要换卡时，同一次 `followup` 必须携带 `work`、`skill_plan`、`message`；`set_skills` 只接受 pending Solver，对已返回/已 adopted/运行中的 Solver 会被拒绝。发完核对 `skill_delivery`，不要先发 message-only followup 再补计划。
+- 主 Solver 默认不授予 `job_output`/`job_kill`/`job_list` 等后台 job 工具；长安装/扫描/编译应拆短命令、写盘或以截图/串口回执，不依赖后台输出。
 - 命令与边界见[实验版生命周期说明](CTF-MOD-EXP.md#lifecycle-reopen-and-same-solver-continuation)和[恢复与完成](../skills/analysis-orchestration/references/resolution.md)。
 
 ## 10. 如何要求可信的结果

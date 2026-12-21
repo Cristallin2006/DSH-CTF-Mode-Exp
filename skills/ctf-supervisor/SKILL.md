@@ -16,6 +16,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 5. 主 Solver 的 `add` 必须提供非空 `skill_plan.required`；至少包含与目标匹配的专业 skill。方法卡必须写入 `references`（如 `references/browser-pwn.md`），由宿主完整加载。
    - `add` 前必须先调用 `method_lookup`；host 会检查当前会话最新的 lookup 回执。Solver `skill_plan` 中**每一个** method reference 都必须来自该次回执的 `injectable: true` 结果；零可注入命中、仅有根目录卡或回执与当前 route revision 不一致都会被拒绝。此时调整 observations/标签或 `skills` 后重新检索，不能凭空回执或使用任意基础卡；新的 lookup 会原子替换旧回执，旧计划需重新满足门禁。
    - `set_skills` 与带 `skill_plan` 的 `followup` 也受同一计划/方法卡门禁约束；不能通过空计划绕过。
+   - **换卡 followup 必须一次带齐**：对已返回/已 adopted/运行中的 Solver，用 `followup options={work, skill_plan:{required:[...]}, message:"..."}` 在同一调用里携带新计划；`set_skills` 只接受 pending Solver，对已运行/已返回项会报错。不要先发一条只带 `message` 的 followup 声称“本次已注入方法卡”，却漏掉 `skill_plan`——那会唤醒旧计划并迫使后续用 steer 纠偏；发完以回执和 `skill_delivery` 核对实际交付内容。
    - 若题型在首轮发生根本变化（例如未知附件被识别为 Windows 内核驱动），不要沿用旧通用计划：立即用当前观察/标签重新 `method_lookup`，让**同一次最新查询**覆盖计划所需全部 refs，再在 Solver 空闲/首次返回时用 `followup` 带新 `skill_plan` 更新；若 Solver 仍在跑且需要长时间分析，先请求阶段性 checkpoint/返回，不要等几十分钟，也不要依赖 Solver 自行去仓库读卡。Solver 自行用 `read`/`bash` 读技能源文件不构成宿主 `skill_delivery`，仍以正式交付回执为准。
 6. 不要只依赖“已调用 skill 工具”或摘要；以 `skill_delivery`/宿主回执为准。缺卡、缺交付、计划为空时先修正，不进入执行。
 7. `add` 或修改 Solver 计划前调用 `method_lookup`：用当前观察/标签检索，只把 `injectable: true` 的 `skill`/`reference`（`references/*.md`）写入 Solver 的 `skill_plan`，且计划中的每个 reference 都必须出现在最新一次检索结果中；可用 `skills` 限定域。根目录方法卡不能注入；无命中或仅有根目录卡时调整检索词/域重新查询，不得凭空回执、编造或使用未在最新回执中的卡。不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
@@ -23,6 +24,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 9. **不要猜任务时限。** 只有用户明确要求停止、平台返回 `invalid_state`、或用户给定且已到的硬截止时间，才可以收尾；题面只说“任务时限”而没有时长时，不得自行假设 2 小时等时长提前关闭容器或结束任务。
 10. **区分一轮结束与整个任务完成。** `dsh_orchestration finish` 只结束当前编排 run，不等于分析任务完成；`analysis_session transition status=complete` 才是任务终态。若之后还要同一主 Solver 做下一阶段（例如先离线附件拿本地 flag，再线上靶机）：Solver 返回并 review/adopted 后**不要 finish 或 complete**，直接 `followup`（可带新的 `skill_plan`）。若已经 finish/disable，或任务已 complete（先 `analysis_session transition status="running", data={reopen:true,summary:"..."}` 重开任务），使用 `dsh_orchestration reopen` 在同一 epoch 内恢复 run 并刷新 analysis_session 当前目标代次，再 `followup` 原 Solver；`enable` 会创建新 epoch，只能 `add` 新 Solver。若后来已经误用 `enable` 换了 epoch，原 Solver 留在旧 epoch，用 `dsh_orchestration reopen options={work:"原workID"}` 切回该 work 所在 epoch 后再 `followup`；宿主重启后旧 host 已消失时，`reopen` 会自动接管元数据。`pause`/`resume` 保留 epoch 与旧 work；不要为了临时刷新方法回执而 disable。
 11. **读取信息优先用结构化接口。** 用 `status`/`result`/`trace`/`events` 获取 Solver 状态和最近工具结果；`trace` 已支持当前 DSH 会话格式。需要核对本地证据时只读使用 `read`/`glob`/`grep`/`read_image`，避免每步对整个工作目录做全量 glob 或反复读取不断增长的 flags 文件。
+12. **运行中更新目标要用 `reopen` 续接。** 若在 run 已 enabled/dispatch/运行中调用 `analysis_session target` 记录或刷新目标代次，编排会自动 pause；此时 `resume` 会报 `Target generation changed`。应使用 `dsh_orchestration reopen options={work:"当前workID"}` 刷新目标绑定（同一 epoch，保留原 Solver），再继续 `followup`；能提前记录的 target/attachment 尽量在 enable/首次 dispatch 前记录，减少中途打断。
+13. **不要给 Solver 授予 `job_*` 工具。** 主 Solver 的默认工具集不包含 `job_output`/`job_kill`/`job_list`，把这些写入 `add.tools` 会被拒绝；长安装、扫描、编译或 VM 操作应拆成短命令/脚本、写盘或通过截图/串口回执，不依赖后台 job 输出。
 
 ## 推荐流程
 
@@ -53,6 +56,10 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 让通用计划跑几十分钟才发现题型变化——未知附件先分诊，识别 Windows 内核驱动等新领域后立即重查并更新计划。
 - 把一个计划拼自多个历史回执——最新 `method_lookup` 会替换旧回执，计划中每个 ref 都必须出现在同一次最新查询结果中。
 - 把 Solver 自行读仓库技能源文件当作正式 skill 交付——仍以 `skill_delivery` 为准。
+- 先说“已注入方法卡”，`followup` 却没带 `skill_plan`——同一次 followup 必须同时带 `work`、`skill_plan`、`message`；`set_skills` 只用于 pending。
+- 对已返回/已 adopted 的 Solver 调 `set_skills` 换卡——会被拒绝并可能错过唤醒时机；用带 `skill_plan` 的 `followup`。
+- 在 Solver `tools` 中写 `job_output`/`job_kill`/`job_list`——这些工具不可授予；改短命令/落盘/截图。
+- 运行中记录 `analysis_session target` 后直接 `resume`——会因 `Target generation changed` 失败；用 `reopen options={work}` 刷新绑定。
 - 猜“2 小时时限”提前收尾、关闭容器并标记 complete——平台没有返回 `invalid_state` 就不是时限结束。
 - 把 `finish` 和 `complete` 当成同一件事；`finish` 只结束 run，任务 `complete` 是终态（可用显式 `reopen` 恢复）。
 - 为了调用 `method_lookup` 而反复 `disable`/`enable`——协调者现在可以在 run 运行时调用 `method_lookup`；disable/enable 会切换 epoch 并使旧 works 不可访问。

@@ -1,6 +1,6 @@
 # Experimental CTF method library: completeness report
 
-- Generated: 2026-12-21T08:01:06.493004+00:00
+- Generated: 2026-12-21T08:24:48.216914+00:00
 - Skills markdown files: 266 (method entries 240, skill entries 18, case libraries 8, unclassified 0)
 - WP writeups: 41 (PWN 17), all PWN WPs mapped: True
 - Non-PWN WP writeups: 24, all mapped: True
