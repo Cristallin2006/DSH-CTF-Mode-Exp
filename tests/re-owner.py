@@ -120,7 +120,9 @@ class OwnerContracts(unittest.TestCase):
         until(lambda:self.status(j)['state']=='cleanup_unknown')
         self.assertEqual(self.call('reconcile',{'job':j['id']})['state'],'cleanup_unknown')
         with self.assertRaisesRegex(ValueError,'Resource busy'):self.submit('new')
-        os.killpg(r['process']['pgid'],signal.SIGKILL);until(lambda:not group_running(r['process']['pgid']))
+        try:os.killpg(r['process']['pgid'],signal.SIGKILL)
+        except ProcessLookupError:pass  # group may already be gone after worker loss
+        until(lambda:not group_running(r['process']['pgid']))
         result=self.call('reconcile',{'job':j['id']});self.assertEqual(result['state'],'failed');self.assertFalse(result['receipt']['artifacts_complete'])
     def test_corrupt_receipt_does_not_release(self):
         j=self.submit();r=self.running(j);self.stop();self.call_if_possible=False
