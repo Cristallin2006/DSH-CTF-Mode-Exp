@@ -138,6 +138,34 @@ read-bytes <bin> <地址> <长度>            # 直接提取密钥字节
 
 ---
 
+## 9. 两遍解析/校验差异与数值序列化越界
+
+**识别信号**：
+
+- 同一输入存在两套解析/校验/规范化：例如第一遍 parser 建 AST 并检查范围/长度/白名单，第二遍 parser 重新解析并直接求值；或前置过滤器与下游消费者使用不同 lexer/解析库。
+- 任意精度整数/大数值结果被逐字节/逐 limb 写入固定栈缓冲区或按结果长度拷贝，写入循环没有长度上限；或十进制/文本数字先被解析成大数，再转换成字节供后续结构使用。
+
+**怎么查**：
+
+```
+# 定位两遍入口与检查点
+search-decompiled <bin> "range|2147483647|0x7fffffff|strlen|len\|"   # 找范围/长度检查
+xrefs-to <bin> <检查函数/回调>
+decompile <bin> <调用者>              # 两遍 parser/evaluator 与检查的关系
+
+# 确认数值→字节写入边界
+xrefs-to <bin> malloc|memcpy|alloca
+decompile <bin> <main/转换函数>        # bigint→bytes/serialize 循环、目标缓冲大小、返回地址偏移
+```
+
+**判定标准**：两遍解析对同一输入产生不同值/接受结果，且检查只作用于第一遍的值、危险消费使用第二遍的值 → 差分命中。数值→字节转换写入定长栈缓冲且无容量检查，或目标偏移可由数值大小决定 → 越界命中。需在原件/真实运行上验证；诊断副本不能替代。
+
+**常见误报**：两遍共用同一错误算法（如相同错误除法/取整）时，两遍值一致，不是校验绕过；输入长度/缓冲容量检查可能先拦截，未到达解析或溢出路径；只观察到 P1/P2 数值不同但下游未使用第二遍值/重新校验 → 影响未成立；CET/SHSTK/IBT 的声明不等于实际强制执行。
+
+**方法卡**：[两遍解析/校验差异](../../pwn-exploit/references/two-pass-parser-validator-desync.md)、[大整数/数值序列化溢出与两阶段 ROP](../../pwn-exploit/references/bigint-serializer-rop.md)、[格式化字符串与 GOT 泄漏](../../pwn-exploit/references/format-string.md)、[泄漏寻找](../../pwn-exploit/references/leak-finding.md)。
+
+---
+
 ## 通用判定纪律
 
 1. **模式命中 ≠ 漏洞**：每项必须过"用户输入可达性"这关——用 `xrefs-to` 反查调用链，追到 main/recv/read/argv/环境变量才算实。

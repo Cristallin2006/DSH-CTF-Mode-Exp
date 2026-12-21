@@ -42,6 +42,8 @@ for (const rel of [
   'skills/pwn-exploit/references/stream-transform-oracle.md',
   'skills/pwn-exploit/references/riscv-keystone-enclave-ocall.md',
   'skills/pwn-exploit/references/fixed-address-static-pwn.md',
+  'skills/pwn-exploit/references/two-pass-parser-validator-desync.md',
+  'skills/pwn-exploit/references/bigint-serializer-rop.md',
 ]) {
   assert(manifest.includes(rel), 'legacy install manifest includes: ' + rel);
 }

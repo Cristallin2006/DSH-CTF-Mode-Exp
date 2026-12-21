@@ -2,6 +2,8 @@
 
 适用于同时涉及 URL 白名单、HTTP 代理、WebSocket 转发、后端会话鉴权及受限表达式求值的系统安全审计。
 
+非 HTTP 场景（表达式求值器、配置/脚本解析器）的同类“校验器 vs 执行器”两遍解析差异见 [两遍解析/校验差异](../../pwn-exploit/references/two-pass-parser-validator-desync.md)。
+
 ## 1. 识别信号/前提
 
 | 检查维度 | 识别信号 | 风险前提 |

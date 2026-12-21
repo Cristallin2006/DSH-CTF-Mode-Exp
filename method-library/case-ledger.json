@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-21T12:17:33.772477+00:00",
+  "generatedAt": "2026-12-21T14:29:39.083607+00:00",
   "wpRoot": "/root/src/qwb2026-wp-repo",
   "caseLibraries": [
     {
@@ -18,7 +18,7 @@
     {
       "path": "skills/pwn-exploit/references/advanced-exploits-2.md",
       "id": "pwn-exploit/references/advanced-exploits-2",
-      "sha256": "99418340c14a83b1848086b88163fc2a297b12ef1fa85fbf9a16db29686ed09b",
+      "sha256": "ec877c5a6b2acfbee10cceb7c7a3b11e25792ecba41b409172fb3f451f4114a4",
       "title": "CTF Pwn - Advanced Exploit Techniques (Part 2)"
     },
     {

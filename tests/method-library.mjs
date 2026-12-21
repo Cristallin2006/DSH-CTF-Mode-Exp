@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 249, 'method count');
+check(index.methods.length === 251, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 275, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 277, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 184, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 186, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('275 skill markdown files classified (249 methods, 18 skill entries, 8 case libraries)');
-checks.push('184 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('277 skill markdown files classified (251 methods, 18 skill entries, 8 case libraries)');
+checks.push('186 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -43,6 +43,7 @@ check(methods.has('pwn-exploit/references/windows-driver-ring'), 'Windows driver
 check(['windows-kernel-driver','windows-kernel-wdm-ioctl','windows-kernel-pool','windows-kernel-pipe-dqe','windows-kernel-objects','windows-kernel-mitigations','windows-kernel-build-profile','windows-kernel-lab'].every(name => methods.has('pwn-exploit/references/' + name)), 'Windows kernel cards indexed');
 check(['format-shell-quote-injection','stream-transform-oracle'].every(name => methods.has('pwn-exploit/references/' + name)), 'local-service format/stream cards indexed');
 check(['riscv-keystone-enclave-ocall','fixed-address-static-pwn'].every(name => methods.has('pwn-exploit/references/' + name)), 'RISC-V enclave and fixed-address cards indexed');
+check(['two-pass-parser-validator-desync','bigint-serializer-rop'].every(name => methods.has('pwn-exploit/references/' + name)), 'parser-desync and bigint-serializer cards indexed');
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
 checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
@@ -103,6 +104,10 @@ const casesQueries = [
   ['RISC-V Keystone enclave 宿主 OCALL edgecall 边界', 'pwn-exploit/references/riscv-keystone-enclave-ocall'],
   ['fixed address static glibc no leak tcache stack measurement instrumentation copy sparse gadget', 'pwn-exploit/references/fixed-address-static-pwn'],
   ['固定地址 静态目标 无泄漏 实测堆地址 插桩 稀疏 gadget', 'pwn-exploit/references/fixed-address-static-pwn'],
+  ['two pass parser validator desync nested comment range check bypass', 'pwn-exploit/references/two-pass-parser-validator-desync'],
+  ['两遍解析 校验器 执行器 注释嵌套 范围检查 差分', 'pwn-exploit/references/two-pass-parser-validator-desync'],
+  ['bigint bignum decimal payload trailing zero stack overflow two stage GOT leak reentry alignment', 'pwn-exploit/references/bigint-serializer-rop'],
+  ['大整数 十进制载荷 尾随零 序列化 栈溢出 两阶段 GOT 泄漏 重入', 'pwn-exploit/references/bigint-serializer-rop'],
   ['KVM guest ledger receipt ioctl MAC oracle', 'pwn-exploit/references/kvm-guest-receipts'],
   ['Rubik cube verifier machine code dual semantics', 'pwn-exploit/references/constrained-polyglot'],
   ['魔方 校验器 机器码 双语义', 'pwn-exploit/references/constrained-polyglot'],
@@ -130,6 +135,7 @@ checks.push('known retrieval queries rank intended method cards first; skill fil
 checks.push('Windows kernel driver/WDM/pool/pipe/objects/mitigations/build-profile/lab cards are indexed and rank first for representative queries; user-mode queries prefer user-mode cards');
 checks.push('Local-service format-quote/shell-injection and stream-transform-oracle cards are indexed and rank first for representative queries');
 checks.push('RISC-V/Keystone enclave-OCALL and fixed-address static tcache/ROP cards are indexed and rank first for representative queries');
+checks.push('Two-pass parser/validator desync and bigint-serializer two-stage ROP cards are indexed and rank first for representative queries');
 const slashTokens = tokenize('SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP');
 for (const term of ['ssrf', 'redis', 'dom', 'jit', 'uaf', 'tcache', 'ioctl', 'irp']) check(slashTokens.includes(term), 'compound token split: ' + term);
 const slashResult = searchMethods({observations: 'SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP', limit: 8});
