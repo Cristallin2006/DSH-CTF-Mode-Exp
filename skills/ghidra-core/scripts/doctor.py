@@ -63,6 +63,9 @@ def _probe(entry):
     if kind == "path":
         p = Path(entry.path).expanduser()
         return p.is_file(), str(p)
+    if kind == "exists":
+        p = Path(entry.path).expanduser()
+        return p.exists(), str(p)
     if kind == "which":
         found = shutil.which(entry.exe)
         return bool(found), found or f"{entry.exe} not on PATH"
@@ -295,6 +298,14 @@ TOOL_REGISTRY = [
           path=str(_TOOLS_DIR / "x64dbg" / "release" / "x64" / "x64dbg.exe"),
           refs="ghidra-static（Windows GUI crackme 动态）",
           hint="github.com/x64dbg/x64dbg snapshot zip 解压（GUI 调试器）"),
+    _Tool(name="cdb", tier="B", kind="path",
+          path=str(Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) /
+                   "Windows Kits" / "10" / "Debuggers" / "x64" / "cdb.exe"),
+          refs="windows-kernel-lab（Windows 宿主 CDB/KD/WinDbg 调试）",
+          hint="安装 Windows SDK / Windows Kits Debugging Tools（WinDbg/CDB/KD）"),
+    _Tool(name="llvm-pdbutil", tier="B", kind="which", exe="llvm-pdbutil",
+          refs="windows-kernel-lab（PDB 类型/符号解析；Linux 侧为 llvm-pdbutil-18）",
+          hint="Windows 上可用 LLVM/Windows Kits 自带工具；Linux/WSL 用 llvm-pdbutil-18"),
     _Tool(name="GOOMBA", tier="C", kind="which", exe="GOOMBA-NOT-INSTALLED",
           refs="re-triage（references/anti-analysis.md MBA 化简）",
           hint="不装：gooMBA 实为 Hex-Rays IDA 插件（HexRaysSA/goomba），本机无 IDA 许可；MBA 化简走 manual/angr（SiMBA 的 PyPI 包是占位包）"),
@@ -413,7 +424,37 @@ TOOL_REGISTRY_LINUX = [
           refs="ghidra-static/re-triage/re-unpack（免疫反调试仿真）",
           hint="~/re-pwn-venv pip install qiling + rootfs ~/qiling-rootfs"),
     _Tool(name="qemu", tier="B", kind="which", exe="qemu-system-x86_64",
-          refs="re-triage（固件/异架构）", hint="apt install qemu-system-x86"),
+          refs="re-triage（固件/异架构）/windows-kernel-lab（隔离 VM）", hint="apt install qemu-system-x86"),
+    # ── Windows kernel lab（隔离 Windows VM、镜像/WIM、PDB 与调试）──
+    _Tool(name="qemu-img", tier="B", kind="which", exe="qemu-img",
+          refs="windows-kernel-lab（VM 磁盘/快照）", hint="apt install qemu-utils"),
+    _Tool(name="ovmf", tier="B", kind="path",
+          path="/usr/share/OVMF/OVMF_CODE_4M.fd",
+          refs="windows-kernel-lab（UEFI 固件）", hint="apt install ovmf"),
+    _Tool(name="kvm", tier="B", kind="exists", path="/dev/kvm",
+          refs="windows-kernel-lab（KVM 加速；缺失可用 TCG 兜底）",
+          hint="嵌套虚拟化或 mknod /dev/kvm（major 10 minor 232）并确认权限；不可用则评估 QEMU TCG"),
+    _Tool(name="wimlib-imagex", tier="B", kind="which", exe="wimlib-imagex",
+          refs="windows-kernel-lab（WIM 信息/校验/提取）", hint="apt install wimtools"),
+    _Tool(name="7z", tier="B", kind="which", exe="7z",
+          refs="windows-kernel-lab（ISO/WIM 检查与提取）", hint="apt install p7zip-full"),
+    _Tool(name="genisoimage", tier="B", kind="which", exe="genisoimage",
+          refs="windows-kernel-lab（ISO 应答/工具盘）", hint="apt install genisoimage"),
+    _Tool(name="mcopy", tier="B", kind="which", exe="mcopy",
+          refs="windows-kernel-lab（FAT 数据盘/USB 镜像）", hint="apt install mtools"),
+    _Tool(name="mkfs.vfat", tier="B", kind="which", exe="mkfs.vfat",
+          refs="windows-kernel-lab（FAT 镜像）", hint="apt install dosfstools"),
+    _Tool(name="ntfs-3g", tier="B", kind="which", exe="ntfs-3g",
+          refs="windows-kernel-lab（NTFS 镜像挂载/检查）", hint="apt install ntfs-3g"),
+    _Tool(name="aria2c", tier="B", kind="which", exe="aria2c",
+          refs="windows-kernel-lab（大型官方镜像下载/续传）",
+          hint="apt install aria2；先查本地资产缓存，失败时注意代理/限速与校验"),
+    _Tool(name="llvm-pdbutil-18", tier="B", kind="which", exe="llvm-pdbutil-18",
+          refs="windows-kernel-lab（PDB 类型/公有符号/节表解析）",
+          hint="apt install llvm-18-tools（或使用 Windows Kits 的 cdb/llvm-pdbutil）"),
+    _Tool(name="swtpm", tier="C", kind="which", exe="swtpm",
+          refs="windows-kernel-lab（可选 TPM 模拟，Secure Boot/TPM 实验）",
+          hint="apt install swtpm（仅需要 TPM 行为时）"),
     _Tool(name="qemu-user", tier="B", kind="which", exe="qemu-riscv64",
           refs="re-dynamic（foreign-arch ELF 直接运行：qemu-<arch>；含 qemu-aarch64）",
           hint="apt install qemu-user"),

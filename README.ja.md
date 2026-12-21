@@ -37,7 +37,7 @@
 - **ローカル Pwn**：[SQLite 拡張](skills/pwn-exploit/references/sqlite-extension.md)、[seccomp の証拠](skills/pwn-exploit/references/seccomp-evidence.md)、[多段階実験](skills/pwn-exploit/references/multi-stage-local.md)。
 - **ランタイムと寿命**：[同梱ランタイム](skills/pwn-exploit/references/bundled-runtime.md)、[mallocng](skills/pwn-exploit/references/mallocng-evidence.md)、[libxml2](skills/pwn-exploit/references/libxml2-state-lifetime.md)、[nginx モジュール](skills/ghidra-static/references/nginx-module-analysis.md)。
 - **Windows**：[ユーザーモード解析](skills/pwn-exploit/references/windows-pwn.md)、[ネイティブデバッグ観察](skills/re-dynamic/references/windows-debug-channel.md)。
-- **Windows カーネル**：[ドライバ逆解析と攻撃面](skills/pwn-exploit/references/windows-kernel-driver.md)、[カーネルプールと任意読み書き](skills/pwn-exploit/references/windows-kernel-pool.md)、[実験環境・PDB・カーネルデバッグ](skills/pwn-exploit/references/windows-kernel-lab.md)。
+- **Windows カーネル**：[入口・ルートマップ](skills/pwn-exploit/references/windows-kernel-driver.md)、[WDM/IOCTL/IRP](skills/pwn-exploit/references/windows-kernel-wdm-ioctl.md)、[カーネルプール](skills/pwn-exploit/references/windows-kernel-pool.md)、[Pipe DQE/IRP ルート](skills/pwn-exploit/references/windows-kernel-pipe-dqe.md)、[オブジェクト/Token](skills/pwn-exploit/references/windows-kernel-objects.md)、[緩和策/制御フロー](skills/pwn-exploit/references/windows-kernel-mitigations.md)、[バージョン画像](skills/pwn-exploit/references/windows-kernel-build-profile.md)、[実験環境/キャッシュ](skills/pwn-exploit/references/windows-kernel-lab.md)。
 - **実験ブランチのワークベンチ**：[受動的な検出、アドレス照合、証拠保存、MCP ホスト検査](docs/RE-WORKBENCH.md)。デバイス操作と静的書き込みは段階ごとに検証します。
 
 現在の問題に応じて資料を選びます。必須スキルと選択した参照資料はホストが全文を渡し、他のスキルも引き続き検索できます。詳しくは[変更履歴](CHANGELOG.md)をご覧ください。
@@ -50,7 +50,7 @@
 - **二段階タスクの推奨**：第一段階の納品後は早めに `finish`/`complete` せず、review/adopted の後に直接 `followup` します。終了済みやサービス再起動後は reopen 経路で元 Solver を回復し、`enable` で epoch を変えないでください。
 - **厳格な手法ソースゲート**：`method_lookup` は `catalog_hash` を返します。検索ごとに受領証を生成して旧受領証を原子的に置換し、`analysis-state-exp/method-receipts/<session>.json` に保存します。Solver `skill_plan` の明示的な `references/*.md` はすべて最新 lookup の injectable 結果に由来する必要があり、注入可能な命中ゼロ、ルート直下のカードのみ、古い route revision、一部欠落は拒否されます。メインセッションの `dsh_ctf select`、承認済み計画のロード、`skill-materials.json` の自動必須参照、Solver 実行中のオンデマンド `skill` 呼び出しには影響しません。「命中がない場合は任意の基礎カードを使ってよい」という旧フォールバックは使えなくなりました。
 - **トポロジー同一性の不変条件**：同じ key の再利用で node `kind` や edge の `kind/src/dst` を黙って変更できません。review 更新には revision 競合保護を追加しました。
-- **検証と未完了項目**：現在、23 組の合成テストと 3 組のネイティブ DSH 検証が通ります。ネイティブ検証は `finish → 新しい対象 → reopen → followup` で元の child を再開し `result_revision=2` を確認します。`dispatch` での旧 work の再准入、明示的な no-hit fallback/override、トポロジー移行と投影再構築は未実装です。
+- **検証と未完了項目**：現在、24 組の合成テストと 3 組のネイティブ DSH 検証が通ります。ネイティブ検証は `finish → 新しい対象 → reopen → followup` で元の child を再開し `result_revision=2` を確認します。`dispatch` での旧 work の再准入、明示的な no-hit fallback/override、トポロジー移行と投影再構築は未実装です。
 
 ## クイックスタート
 
@@ -158,7 +158,7 @@ flowchart LR
 - スキルやメモリは実行権限を増やしません。ツールの成功、結果の採用、実際の対象による受理を区別します。任意の HTTP 制御については[適用範囲](docs/ARCHITECTURE.md#能力边界与已知限制)を参照してください。
 - 手法ソースゲートは Solver 計画で明示された `references` のみを検証します。承認済み計画のロード、`skill-materials.json` の自動必須参照、Solver 実行中のオンデマンド `skill` 呼び出しは受領証ゲートの対象外です。`dispatch` での旧 work の再准入、明示的な no-hit fallback/override、トポロジー移行と投影再構築は未実装です。
 
-ローカル検証は合成入力と決定的なモデルアダプターを使い、実モデルや実際の対象を呼び出しません。現在の回帰は合成 23 組とネイティブ DSH 3 組（合計 26 組）です。テストには Python 3.10 以上と Node.js 24 以上が必要です。
+ローカル検証は合成入力と決定的なモデルアダプターを使い、実モデルや実際の対象を呼び出しません。現在の回帰は合成 24 組とネイティブ DSH 3 組（合計 27 組）です。テストには Python 3.10 以上と Node.js 24 以上が必要です。
 
 ```bash
 python3 tests/run.py

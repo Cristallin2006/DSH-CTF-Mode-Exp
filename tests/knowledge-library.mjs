@@ -43,7 +43,12 @@ try{
  checks.push('BEAM/Web/CRC/chunk topics are optional, searchable, exactly paged and respect native skill visibility');
  for(const [id,query] of [
   ['windows-kernel-driver','Windows kernel driver KMDF minifilter'],
-  ['windows-kernel-pool','Windows kernel pool UAF Pipe DQE IRP'],
+  ['windows-kernel-wdm-ioctl','Windows WDM IOCTL IRP METHOD_NEITHER MDL PreviousMode'],
+  ['windows-kernel-pool','Windows kernel pool UAF nonpaged pool feng shui size class'],
+  ['windows-kernel-pipe-dqe','Windows kernel Named Pipe DQE IRP arbitrary read write Token'],
+  ['windows-kernel-objects','Windows kernel objects OBJECT_HEADER OBJECT_TYPE EPROCESS TOKEN privileges'],
+  ['windows-kernel-mitigations','Windows kernel mitigations HVCI kCFG CET SMEP kASLR'],
+  ['windows-kernel-build-profile','Windows kernel build profile PDB RSDS offset drift cross-build'],
   ['windows-kernel-lab','Windows kernel VM PDB WinDbg'],
  ]) assert((await run(a,'search',{query,kind:'reference'})).items.some(v=>v.id===id), 'Windows kernel catalog entry searchable: '+id);
  const unavailableWeb=new Map(skills);unavailableWeb.delete('ctf-web');assert(!(await run(a,'search',{query:'WAF allowlist'},unavailableWeb)).items.some(v=>v.id==='web-waf-allowlist'));await assert.rejects(run(a,'read_reference',{id:'web-waf-allowlist'},unavailableWeb),/unavailable/);

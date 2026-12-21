@@ -18,7 +18,9 @@ const groups=[
  [{name:'pwn-exploit',references:[]}],
  [{name:'pwn-exploit',references:['references/windows-pwn.md','references/windows-mitigations.md','references/windows-heap.md','references/windows-abi-rop.md']}],
  [{name:'pwn-exploit',references:['references/windows-pwn.md','references/windows-mitigations.md']},{name:'re-dynamic',references:['references/windows-debug-channel.md']}],
- [{name:'pwn-exploit',references:['references/windows-kernel-driver.md','references/windows-kernel-pool.md','references/windows-kernel-lab.md']}]
+ [{name:'pwn-exploit',references:['references/windows-kernel-driver.md','references/windows-kernel-pool.md','references/windows-kernel-lab.md']}],
+ [{name:'pwn-exploit',references:['references/windows-kernel-wdm-ioctl.md','references/windows-kernel-objects.md','references/windows-kernel-pipe-dqe.md']}],
+ [{name:'pwn-exploit',references:['references/windows-kernel-mitigations.md','references/windows-kernel-build-profile.md']}]
 ];
 let ctx,handle,localError,childCalls=0;const receipts=[];
 function* emit(text){yield {type:'block-start',index:0,blockType:'text'};yield {type:'text-delta',index:0,text};yield {type:'block-end',index:0,block:{type:'text',text}};yield {type:'finish',reason:{kind:'stop'}};}
@@ -31,6 +33,7 @@ class Local extends LlmAdapter{
    if(d.question==='0'){
     assert(!current.includes(fs.readFileSync(home+'/skills/pwn-exploit/references/windows-mitigations.md','utf8')),'Optional Windows topic must not autoload for every pwn assignment');
     assert(!current.includes(fs.readFileSync(home+'/skills/pwn-exploit/references/windows-kernel-pool.md','utf8')),'Optional Windows kernel topic must not autoload for every pwn assignment');
+    assert(!current.includes(fs.readFileSync(home+'/skills/pwn-exploit/references/windows-kernel-pipe-dqe.md','utf8')),'Optional Pipe DQE route must not autoload for every pwn assignment');
    }
   }
   yield* emit('Synthetic full material and permissions check, not solving quality');

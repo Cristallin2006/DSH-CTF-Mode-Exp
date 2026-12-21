@@ -21,9 +21,11 @@ not flow there automatically.
   review revision conflict guards, the main-session `dsh_ctf_topology` inspection tool, and a
   read-only `ctf-exp` client topology panel with a timeline view for large explorations supplied
   through the experimental `ctfUi` remote.
-- `skills/pwn-exploit/references/windows-kernel-{driver,pool,lab}.md`: Windows kernel driver/KMDF/
-  minifilter reverse engineering, nonpaged-pool UAF and pipe DQE/IRP arbitrary read/write, and
-  disposable-VM/PDB/WinDbg lab workflow; existing Windows user-mode cards remain scoped to user mode.
+- Windows kernel method cards: `windows-kernel-driver` (route hub/subsystem map), `windows-kernel-wdm-ioctl`,
+  `windows-kernel-pool`, `windows-kernel-pipe-dqe` (one version-sensitive route), `windows-kernel-objects`,
+  `windows-kernel-mitigations`, `windows-kernel-build-profile`, and `windows-kernel-lab` (VM/PDB/KD plus
+  cached-asset reuse). Helper scripts `windows_lab_assets.py`/`windows_vm_ctl.py` and doctor toolchain
+  entries support the lab workflow; existing Windows user-mode cards remain scoped to user mode.
 - `method-library/method-index.json`: read-only method catalog for `method_lookup`.
 - `method-library/case-ledger.json`: private WP ledger (paths/hashes/method links; no WP text).
 - `method-library/COMPLETENESS.md`: generated coverage report.
@@ -110,10 +112,10 @@ items.
 
 ## Tests
 
-The current regression contains 23 synthetic groups and 3 native DSH groups:
+The current regression contains 24 synthetic groups and 3 native DSH groups:
 
 ```sh
-python3 tests/run.py                       # 23 synthetic groups
+python3 tests/run.py                       # 24 synthetic groups
 DSH_NATIVE_PACKAGE_ROOT="$(npm root -g)/@deepseek-ai/dsh" \
   python3 tests/run.py --native            # + skill delivery, read-only collaboration, reopen lifecycle
 ```

@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 240, 'method count');
+check(index.methods.length === 245, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 266, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 271, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 175, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 180, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('266 skill markdown files classified (240 methods, 18 skill entries, 8 case libraries)');
-checks.push('175 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('271 skill markdown files classified (245 methods, 18 skill entries, 8 case libraries)');
+checks.push('180 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -40,7 +40,7 @@ check(['PWN14_hexachord','PWN16_shadowledger','PWN17_Ironclad'].every(id => pwnC
 check(methods.has('pwn-exploit/references/constrained-polyglot'), 'constraint card indexed');
 check(methods.has('pwn-exploit/references/kvm-guest-receipts'), 'KVM guest card indexed');
 check(methods.has('pwn-exploit/references/windows-driver-ring'), 'Windows driver card indexed');
-check(['windows-kernel-driver','windows-kernel-pool','windows-kernel-lab'].every(name => methods.has('pwn-exploit/references/' + name)), 'Windows kernel cards indexed');
+check(['windows-kernel-driver','windows-kernel-wdm-ioctl','windows-kernel-pool','windows-kernel-pipe-dqe','windows-kernel-objects','windows-kernel-mitigations','windows-kernel-build-profile','windows-kernel-lab'].every(name => methods.has('pwn-exploit/references/' + name)), 'Windows kernel cards indexed');
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
 checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
@@ -83,11 +83,17 @@ const casesQueries = [
   ['cFS cFE table upload whitelist', 'pwn-exploit/references/protocol-data-only'],
   ['Windows kernel driver cached pointer SipHash RING TXN', 'pwn-exploit/references/windows-driver-ring'],
   ['Windows 64 位 KMDF 文件系统微过滤器通信端口竞态 UAF 驱动逆向', 'pwn-exploit/references/windows-kernel-driver'],
-  ['Windows kernel driver IOCTL IRP minifilter communication port race', 'pwn-exploit/references/windows-kernel-driver'],
-  ['Windows kernel pool UAF nonpaged pool Pipe DQE IRP arbitrary read write EPROCESS Token', 'pwn-exploit/references/windows-kernel-pool'],
-  ['Windows 内核池 UAF 命名管道 DQE IRP 任意读写 提权', 'pwn-exploit/references/windows-kernel-pool'],
+  ['Windows WDM device IOCTL FSCTL METHOD_NEITHER MDL PreviousMode IRP', 'pwn-exploit/references/windows-kernel-wdm-ioctl'],
+  ['Windows kernel pool UAF nonpaged pool feng shui size class reclaim', 'pwn-exploit/references/windows-kernel-pool'],
+  ['Windows kernel Named Pipe DQE IRP arbitrary read write EPROCESS Token', 'pwn-exploit/references/windows-kernel-pipe-dqe'],
+  ['Windows 内核池 命名管道 DQE IRP 任意读写 Token', 'pwn-exploit/references/windows-kernel-pipe-dqe'],
+  ['Windows kernel objects handle table OBJECT_HEADER OBJECT_TYPE EPROCESS TOKEN privileges integrity', 'pwn-exploit/references/windows-kernel-objects'],
+  ['Windows kernel mitigations HVCI kCFG CET SMEP SMAP KASLR kernel ROP', 'pwn-exploit/references/windows-kernel-mitigations'],
+  ['Windows kernel build profile PDB RSDS offset drift Win11 Server cross-build', 'pwn-exploit/references/windows-kernel-build-profile'],
   ['QEMU Windows 11 VM PDB ntkrnlmp testsigning WinDbg kernel debugging', 'pwn-exploit/references/windows-kernel-lab'],
   ['Windows 内核实验环境 PDB 符号 内核调试 测试签名', 'pwn-exploit/references/windows-kernel-lab'],
+  ['Windows kernel lab asset cache VMware Hyper-V WinRE eval ISO testsigning', 'pwn-exploit/references/windows-kernel-lab'],
+  ['Windows user mode CFG CET heap ROP', 'pwn-exploit/references/windows-mitigations'],
   ['KVM guest ledger receipt ioctl MAC oracle', 'pwn-exploit/references/kvm-guest-receipts'],
   ['Rubik cube verifier machine code dual semantics', 'pwn-exploit/references/constrained-polyglot'],
   ['魔方 校验器 机器码 双语义', 'pwn-exploit/references/constrained-polyglot'],
@@ -112,7 +118,7 @@ const restricted = searchMethods({observations: 'browser jit heap tls', skills: 
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');
 check(!restricted.matches.some(match => match.id.includes('/advanced-exploits')), 'case libraries excluded from restricted search');
 checks.push('known retrieval queries rank intended method cards first; skill filter and case exclusion verified');
-checks.push('Windows kernel driver, pool and lab cards are indexed and rank first for their representative queries');
+checks.push('Windows kernel driver/WDM/pool/pipe/objects/mitigations/build-profile/lab cards are indexed and rank first for representative queries; user-mode queries prefer user-mode cards');
 const slashTokens = tokenize('SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP');
 for (const term of ['ssrf', 'redis', 'dom', 'jit', 'uaf', 'tcache', 'ioctl', 'irp']) check(slashTokens.includes(term), 'compound token split: ' + term);
 const slashResult = searchMethods({observations: 'SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP', limit: 8});

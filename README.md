@@ -37,7 +37,7 @@
 - **本地 Pwn**：[SQLite 扩展](skills/pwn-exploit/references/sqlite-extension.md)、[seccomp 证据](skills/pwn-exploit/references/seccomp-evidence.md)、[多阶段实验](skills/pwn-exploit/references/multi-stage-local.md)。
 - **运行时与对象寿命**：[自带运行时](skills/pwn-exploit/references/bundled-runtime.md)、[mallocng](skills/pwn-exploit/references/mallocng-evidence.md)、[libxml2](skills/pwn-exploit/references/libxml2-state-lifetime.md)、[nginx 模块](skills/ghidra-static/references/nginx-module-analysis.md)。
 - **Windows**：[用户态分析](skills/pwn-exploit/references/windows-pwn.md)、[原生调试观察](skills/re-dynamic/references/windows-debug-channel.md)。
-- **Windows 内核**：[驱动逆向与攻击面](skills/pwn-exploit/references/windows-kernel-driver.md)、[内核池与任意读写](skills/pwn-exploit/references/windows-kernel-pool.md)、[实验环境、PDB 与内核调试](skills/pwn-exploit/references/windows-kernel-lab.md)。
+- **Windows 内核**：[入口/路线图](skills/pwn-exploit/references/windows-kernel-driver.md)、[WDM/IOCTL/IRP](skills/pwn-exploit/references/windows-kernel-wdm-ioctl.md)、[内核池](skills/pwn-exploit/references/windows-kernel-pool.md)、[Pipe DQE/IRP 路线](skills/pwn-exploit/references/windows-kernel-pipe-dqe.md)、[对象/Token](skills/pwn-exploit/references/windows-kernel-objects.md)、[缓解/控制流](skills/pwn-exploit/references/windows-kernel-mitigations.md)、[版本画像](skills/pwn-exploit/references/windows-kernel-build-profile.md)、[实验环境/缓存](skills/pwn-exploit/references/windows-kernel-lab.md)。
 - **实验分支工作台**：[离线发现、地址核对、证据封存与 MCP 宿主检查](docs/RE-WORKBENCH.md)，设备控制与静态回写分阶段验收。
 
 这些专题按当前问题选择。所选必需技能与参考卡由宿主全文交付，其他技能仍可发现；详细变更见 [CHANGELOG](CHANGELOG.md)。
@@ -50,7 +50,7 @@
 - **两阶段任务建议**：第一阶段交付后不要提前 `finish`/`complete`，review/adopted 后直接 `followup`；确需收尾或遇到服务重启时，再按 reopen 路径恢复原 Solver，不要让 `enable` 换 epoch。
 - **严格方法来源门**：`method_lookup` 返回 `catalog_hash`；每次查询生成回执并原子替换旧回执，落盘到 `analysis-state-exp/method-receipts/<session>.json`。Solver `skill_plan` 中每个显式 `references/*.md` 必须来自最新一次 lookup 的 injectable 结果；零可注入命中、仅根目录卡、旧 route revision 或部分缺失都会被拒绝。主会话 `dsh_ctf select`、已准入计划的加载、`skill-materials.json` 自动必需引用和 Solver 运行中按需 `skill` 加载不受影响；“无匹配时任意使用基础方法卡”的旧回退不再成立。
 - **拓扑身份不变量**：同 key 的 node `kind` 与 edge 的 `kind/src/dst` 不可静默修改；review 更新增加 revision 冲突保护，避免并发覆盖。
-- **验证与未完成项**：当前回归 23 组合成测试 + 3 组原生 DSH 验收通过；原生测试覆盖 `finish → 新增目标 → reopen → followup` 唤醒原 child 且 `result_revision=2`。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建仍未实现。
+- **验证与未完成项**：当前回归 24 组合成测试 + 3 组原生 DSH 验收通过；原生测试覆盖 `finish → 新增目标 → reopen → followup` 唤醒原 child 且 `result_revision=2`。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建仍未实现。
 
 ## 快速开始
 
@@ -158,7 +158,7 @@ flowchart LR
 - skill 和记忆不增加执行权限；工具成功、结果被采纳与原目标接受分别判断。可选 HTTP 控制器的覆盖范围见[运行边界](docs/ARCHITECTURE.md#能力边界与已知限制)。
 - 方法来源门只校验 Solver 计划中显式声明的 `references`；已准入计划的加载、`skill-materials.json` 自动必需引用和 Solver 运行中按需 `skill` 调用不受回执门限制。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建尚未实现。
 
-本地验证使用合成输入与确定性模型适配器，不调用真实模型或靶场。当前回归为 23 组合成测试 + 3 组原生 DSH 验收（共 26 组）；运行需要 Python 3.10+ 和 Node.js 24+：
+本地验证使用合成输入与确定性模型适配器，不调用真实模型或靶场。当前回归为 24 组合成测试 + 3 组原生 DSH 验收（共 27 组）；运行需要 Python 3.10+ 和 Node.js 24+：
 
 ```bash
 python3 tests/run.py

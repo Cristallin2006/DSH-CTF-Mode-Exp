@@ -68,6 +68,25 @@
 | one_gadget | libc 一把梭 |
 | seccomp-tools | seccomp 规则 dump/分析 |
 
+## Windows 内核 pwn / 隔离 VM 实验(windows-kernel-lab)
+
+面向 `.sys`/KMDF/WDM/minifilter 与 Windows 内核对象/Token 的逆向、利用与本地验证。工具可用性以 `ghidra-core/scripts/doctor.py` 的 toolchain 注册表（`windows-kernel-lab` 条目）为准；大型镜像/PDB/VM 磁盘先查本机资产缓存清单（`~/.cache/dsh/windows-kernel-lab/assets.json`，或 `DSH_WINDOWS_LAB_ASSETS`），不要重复下载。
+
+| 工具/脚本 | 角色 | 备注 |
+|---|---|---|
+| QEMU + KVM + OVMF | 隔离 Windows VM、UEFI 启动/快照 | 无 `/dev/kvm`/嵌套虚拟化时 TCG 很慢；Windows 宿主可评估 VMware/Hyper-V/VirtualBox |
+| wimlib-imagex / 7z | WIM 信息/校验/提取、ISO 检查 | 解包前核对 ISO/WIM 大小/SHA-256；损坏/半成品隔离，不复用 |
+| genisoimage / mtools / dosfstools / ntfs-3g | 应答 ISO、FAT 数据盘、NTFS 镜像 | 自动化安装/结果回传 |
+| aria2c / 分段下载 | 大型官方评估镜像下载/续传 | 注意代理、限速与官方校验和；先查缓存 |
+| llvm-pdbutil-18 / llvm-pdbutil | PDB 类型、公有符号、节表解析 | Windows 侧可用 Windows Kits 的 CDB/KD/WinDbg 与 llvm-pdbutil；匹配目标 RSDS key |
+| Windows Kits Debuggers(CDB/KD/WinDbg) | 内核/用户态调试、`dt`/`!analyze` | Windows 宿主按需安装；QEMU GDB stub 不理解 Windows 类型 |
+| swtpm | 可选 TPM 模拟 | 仅需要 TPM/安全启动相关实验 |
+| 本仓库 `windows_lab_assets.py` | 本地 Windows 镜像/WIM/PDB/VM 磁盘缓存扫描与校验 | 只读、离线；先 `verify`/`scan` 再决定是否下载；清单只存元数据 |
+| 本仓库 `windows_vm_ctl.py` | QEMU HMP socket 截图/`sendkey`/ASCII 输入 | 用于启动提示、UEFI shell、安装界面自动化 |
+| 本仓库 `windows_debug.py` | Windows 用户态原生异常/寄存器/栈/策略观察 | 仅用户态；不覆盖内核驱动 |
+
+相关方法卡见 [Windows 内核入口](skills/pwn-exploit/references/windows-kernel-driver.md)、[实验环境与缓存](skills/pwn-exploit/references/windows-kernel-lab.md)、[版本画像](skills/pwn-exploit/references/windows-kernel-build-profile.md)。大型 Windows ISO/PDB/VM 镜像和受许可约束的文件不随仓库分发；本机缓存清单只记录路径、大小、哈希和状态。
+
 ## 流量分析(traffic-analysis)
 
 本域脚本**全零依赖**(Python stdlib),下列均为增强:

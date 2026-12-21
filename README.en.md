@@ -37,7 +37,7 @@ CTF and security analysis skills for [DeepSeek Harness (DSH)](https://github.com
 - **Local Pwn:** [SQLite extensions](skills/pwn-exploit/references/sqlite-extension.md), [seccomp evidence](skills/pwn-exploit/references/seccomp-evidence.md), [multi-stage experiments](skills/pwn-exploit/references/multi-stage-local.md).
 - **Runtimes and lifetimes:** [Bundled runtimes](skills/pwn-exploit/references/bundled-runtime.md), [mallocng](skills/pwn-exploit/references/mallocng-evidence.md), [libxml2](skills/pwn-exploit/references/libxml2-state-lifetime.md), [nginx modules](skills/ghidra-static/references/nginx-module-analysis.md).
 - **Windows:** [User-mode analysis](skills/pwn-exploit/references/windows-pwn.md), [native debug observation](skills/re-dynamic/references/windows-debug-channel.md).
-- **Windows kernel:** [driver reverse engineering and attack surface](skills/pwn-exploit/references/windows-kernel-driver.md), [kernel pool and arbitrary read/write](skills/pwn-exploit/references/windows-kernel-pool.md), [lab, PDB and kernel debugging](skills/pwn-exploit/references/windows-kernel-lab.md).
+- **Windows kernel:** [entry/route map](skills/pwn-exploit/references/windows-kernel-driver.md), [WDM/IOCTL/IRP](skills/pwn-exploit/references/windows-kernel-wdm-ioctl.md), [kernel pool](skills/pwn-exploit/references/windows-kernel-pool.md), [Pipe DQE/IRP route](skills/pwn-exploit/references/windows-kernel-pipe-dqe.md), [objects/Token](skills/pwn-exploit/references/windows-kernel-objects.md), [mitigations/control flow](skills/pwn-exploit/references/windows-kernel-mitigations.md), [build profile](skills/pwn-exploit/references/windows-kernel-build-profile.md), [lab/cache](skills/pwn-exploit/references/windows-kernel-lab.md).
 - **Experimental branch workbench:** [Passive discovery, coordinates, saved evidence and MCP host checks](docs/RE-WORKBENCH.md). Device control and static writes have separate acceptance stages.
 
 Choose topics for the current question. The host delivers required skills and references in full; other skills remain discoverable. See the [changelog](CHANGELOG.md) for details.
@@ -50,7 +50,7 @@ Choose topics for the current question. The host delivers required skills and re
 - **Two-stage guidance**: after stage one is delivered, do not `finish` or complete early; review/adopt and then `followup`. If the run was already closed or the service restarted, use the reopen path instead of letting `enable` change the epoch.
 - **Strict method source gate**: `method_lookup` returns `catalog_hash`; each lookup creates a receipt, atomically replaces the previous one and persists it to `analysis-state-exp/method-receipts/<session>.json`. Every explicit `references/*.md` in a Solver `skill_plan` must come from the latest injectable lookup result; zero injectable hits, root-only cards, stale route revisions or missing references are rejected. The main session's `dsh_ctf select`, loading of already admitted plans, automatic `skill-materials.json` required references and on-demand Solver `skill` calls are unaffected; the old “arbitrary base method card when lookup has no match” fallback no longer applies.
 - **Topology identity invariants**: reusing a key cannot silently change a node `kind` or an edge's `kind/src/dst`; review updates guard against revision races.
-- **Validation and open items**: the current suite passes 23 synthetic groups and 3 native DSH groups; the native test covers `finish → new target → reopen → followup`, waking the original child with `result_revision=2`. `dispatch` re-admission of previously queued work, explicit no-hit fallback/override and topology migration/projector rebuild remain unimplemented.
+- **Validation and open items**: the current suite passes 24 synthetic groups and 3 native DSH groups; the native test covers `finish → new target → reopen → followup`, waking the original child with `result_revision=2`. `dispatch` re-admission of previously queued work, explicit no-hit fallback/override and topology migration/projector rebuild remain unimplemented.
 
 ## Quick start
 
@@ -158,7 +158,7 @@ The experimental profile and plugin bundle were validated on **Linux/WSL, DSH 0.
 - Skills and memory do not grant execution permissions. Tool success, adoption and original-target acceptance remain separate. See [operating boundaries](docs/ARCHITECTURE.md#能力边界与已知限制) for optional HTTP control coverage.
 - The method source gate only checks explicitly declared `references` in a Solver plan; loading of admitted plans, automatic `skill-materials.json` required references and on-demand Solver `skill` calls are not gated by receipts. `dispatch` re-admission of previously queued work, explicit no-hit fallback/override and topology migration/projector rebuild are not implemented yet.
 
-Local checks use synthetic inputs and deterministic adapters, with no real model or target calls. The current suite covers 23 synthetic groups plus 3 native DSH groups (26 total); tests require Python 3.10+ and Node.js 24+:
+Local checks use synthetic inputs and deterministic adapters, with no real model or target calls. The current suite covers 24 synthetic groups plus 3 native DSH groups (27 total); tests require Python 3.10+ and Node.js 24+:
 
 ```bash
 python3 tests/run.py

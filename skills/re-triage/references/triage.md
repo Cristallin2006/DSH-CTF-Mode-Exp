@@ -10,7 +10,7 @@
 - **imports 锚点**：PE 看 IAT；DLL/SYS 的 exports 与 imports 并列必查；解析失败也要把失败输出记进证据，不得跳过。
 - **干净导入表警告**：仅 kernel32/ntdll 且导入 < 15 → 高度怀疑 `LoadLibrary`+`GetProcAddress` 动态加载或 API 哈希。triage 的 `clean_iat_warning` 置 true 时，禁止凭静态 IAT 宣称"无网络/无文件能力"——去 bp `GetProcAddress` 或搜哈希常量（ROR13、DJB2 5381、FNV `0xcbf29ce484222325`）。
 - **.NET 无 IAT 不算空**：走 dnSpy/元数据等价路径，不许空过硬门。
-- **内核驱动（`.sys`/INF）**：不要按用户态 PE 的 checksec/CRT 流程直接处理；先看 imports 是否含 `FLTMGR.SYS`、`WDFLDR.SYS`、`ntoskrnl.exe`，并核对 PE 入口、调试目录/PDB 路径及 INF 的 ServiceType/LoadOrderGroup/Altitude/实例配置。确认是驱动后按 [Windows 内核驱动](../../pwn-exploit/references/windows-kernel-driver.md) 进入；池利用与实验/PDB/调试分别见 [内核池](../../pwn-exploit/references/windows-kernel-pool.md) 和 [内核实验环境](../../pwn-exploit/references/windows-kernel-lab.md)。
+- **内核驱动（`.sys`/INF）**：不要按用户态 PE 的 checksec/CRT 流程直接处理；先看 imports 是否含 `FLTMGR.SYS`、`WDFLDR.SYS`、`ntoskrnl.exe`，并核对 PE 入口、调试目录/PDB 路径及 INF 的 ServiceType/LoadOrderGroup/Altitude/实例配置。确认是驱动后按 [Windows 内核入口/路线图](../../pwn-exploit/references/windows-kernel-driver.md) 进入；WDM/IOCTL、池、对象/Token、缓解与版本/实验分别见 [WDM/IOCTL](../../pwn-exploit/references/windows-kernel-wdm-ioctl.md)、[内核池](../../pwn-exploit/references/windows-kernel-pool.md)、[对象/Token](../../pwn-exploit/references/windows-kernel-objects.md)、[缓解/控制流](../../pwn-exploit/references/windows-kernel-mitigations.md)、[版本画像](../../pwn-exploit/references/windows-kernel-build-profile.md) 与 [实验环境](../../pwn-exploit/references/windows-kernel-lab.md)。
 
 ## 2. 高危 API 组合聚类（命中组合才有意义，单点可能是噪声）
 
