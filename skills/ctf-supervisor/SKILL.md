@@ -29,6 +29,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 14. **方法卡包控制体积与相关性。** 一次 `followup`/`skill_plan` 的方法卡包受宿主体积上限约束（当前 64 KiB，超出会在模型执行前阻塞）。换卡优先 2–3 张当前最相关卡，必要时先估算 `skill_delivery`/卡文件大小；被阻塞后检查回执，剔除低相关或非关键的大卡，保留与当前架构、运行时和原语最匹配的卡（例如小端 RISC-V/glibc 不应因为词法分高就优先 big-endian/uClibc 卡）。最终以 `skill_delivery.bytes` 和实际 refs 为准，不能声称已交付未送达的卡。
 15. **Steer 前先对齐 Solver 的最新信息。** 发 `steer`/`followup` 前用 `trace`/`events` 更新到最新 seq，区分三件事：Solver 已自行得出的结论、正在执行的实验、真正未覆盖的分支。不要把 Solver 已推导/正在验证的结论重复包装成新指导；先看最新推理与工具结果，再决定是否需要纠偏。`steer` 是排队到下一次模型步骤送达，不保证立即生效；记录 guidance 所依据的证据时间与 observation，并在后续 trace 中核对 Solver 是否真的据此改变了实验；确认性消息不要计为关键突破。若 Solver 已接近成功，优先短确认/等待或只补充未覆盖的判别实验。
 16. **核对方法库是否真的加载了最新卡。** 宿主进程的方法索引可能缓存启动时的目录；仓库刚新增方法卡后，新会话的 `method_lookup` 仍可能返回旧的 `catalog_hash`（看不到新卡）。开始依赖新卡前，检查回执里的 `catalog_hash`/结果是否包含预期卡；若缺失，明确这是宿主缓存/未重启，不要假定已加载，必要时在下一轮开题前重启实验实例。若到 Solver 已接近收尾时才补做 `method_lookup`，不要把它算作有效指导；要么在 Solver 尚未收敛时及时用结果 `followup`，要么记录为迟到检索并等待复核。
+17. **分诊与利用分阶段闸门，及时用检索结果定卡。** 未知附件先让 Solver 只做分诊并给出清晰返回判据；若分诊已足以决定下一步而 Solver 还在继续扩展，用一次 `steer` 请它固定证据并返回（说明已确认结论、未验证假设与下一阶段候选），随后 review/adopt 分诊结果。若全链尚未完成，**不要**把分诊报告当最终结果或提前 finish/complete；用一次 `followup` 同时带齐 `skill_plan` 与下一阶段目标（主假设、布局/环境约束、允许/禁止动作、交付与失败边界），并核对 Solver ack 与 `skill_delivery`。多次 `method_lookup` 后要说明选卡与当前主假设的对应关系；若高分命中与已确认机制直接相关却未纳入，记录理由（或随 followup 纳入），不要把检索回执本身当作已指导。`followup` 参数/schema 出错时按回执修正后重发一次，避免把无效调用或重复消息计作已交付。
 
 ## 推荐流程
 
@@ -64,6 +65,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 一次 `followup` 塞入 4 张以上大卡导致超过 64 KiB 被宿主阻塞，重发时却丢掉最相关的大卡、保留低相关卡——先控制卡包体积并按架构/运行时语义选卡。
 - Solver 已自行推出同一结论/正在做同一实验时仍发滞后 `steer`，并把“方向一致”的确认计为关键指导——先看最新 trace/events，区分确认与新增判别实验。
 - 仓库刚补了方法卡却直接假定当前宿主已加载，`method_lookup` 仍返回旧 `catalog_hash`；或在 Solver 已接近收尾时才检索、既不 `followup` 又把检索回执当作已指导。
+- 收到分诊报告就 review 后直接 finish/complete，未用 `followup` 进入利用阶段；或分诊完成前 Solver 仍在扩展却不用 `steer` 设阶段闸门。
+- 多次 `method_lookup` 后只下发通用卡，既不解释与当前主假设直接相关的高分卡为何未选，也不核对 `skill_delivery`/ack；`followup` 参数错误后把无效调用当作已指导。
 - 在 Solver `tools` 中写 `job_output`/`job_kill`/`job_list`——这些工具不可授予；改短命令/落盘/截图。
 - 运行中记录 `analysis_session target` 后直接 `resume`——会因 `Target generation changed` 失败；用 `reopen options={work}` 刷新绑定。
 - 猜“2 小时时限”提前收尾、关闭容器并标记 complete——平台没有返回 `invalid_state` 就不是时限结束。

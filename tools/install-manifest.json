@@ -313,6 +313,7 @@
   "skills/pwn-exploit/references/libxml2-state-lifetime.md",
   "skills/pwn-exploit/references/mallocng-evidence.md",
   "skills/pwn-exploit/references/multi-stage-local.md",
+  "skills/pwn-exploit/references/object-array-negative-index.md",
   "skills/pwn-exploit/references/overflow-basics.md",
   "skills/pwn-exploit/references/relay-session-contracts.md",
   "skills/pwn-exploit/references/riscv-keystone-enclave-ocall.md",

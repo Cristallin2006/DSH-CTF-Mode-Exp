@@ -166,6 +166,31 @@ decompile <bin> <main/转换函数>        # bigint→bytes/serialize 循环、�
 
 ---
 
+## 10. 固定数组越界、有符号计数/负索引与类型驱动写
+
+**识别信号**：
+
+- 回调/监听器/记录对象含固定长度数组与计数（如 `fields[16]`、`count++`、`fields[count++] = ...`），写入前没有上界检查；数组之后紧跟内嵌结构、计数器、类型表或指针。
+- 字段按类型走不同分支（字符串/原始指针、整数经 `atoi` 等转成指针、布尔/枚举）；类型由原始文本/头字段决定，入口还有按原始字节做子串/正则的过滤器。
+- 计数检查使用有符号比较（`count > MAX`）或指针计算 `base + stride * (count + k)`；计数可被前序越界写改成负值，从而把后续写入定位到更早的栈帧。
+
+**怎么查**：
+
+```
+xrefs-to <bin> <解析回调/监听器构造函数/析构>
+decompile <bin> <exitField/exitRow/addRow/print/类型判定函数>   # 写公式、计数更新、类型分支、指针消费
+decompile <bin> <原始行过滤器>                                  # 子串/正则/黑名单 vs lexer 规范化
+# GDB：在回调/消费者上打印对象基址、数组/嵌入结构偏移、计数、保存 EBP/EIP、canary 位置
+```
+
+**判定标准**：无界数组写能覆盖后续被消费的计数/指针/类型表，并构造出 steerable 输入（不是首次越界即崩）；有符号计数检查允许负值，`rowptr`/元素指针落到目标回调帧（canary-less），类型驱动写能写选定整数及程序生成指针，最终控制流/命令执行可重复 → 命中。需在原件与真实运行上验证，并给出正/负差分及 ASLR/清环境证据。
+
+**常见误报**：首次越界崩溃可能是后续消费者读到 NULL/非法指针，不代表可控写；零长度/负长度可能在运行时抛异常，链到不了返回；负计数在 `print` 等循环中可能只是不执行，真正有效的是另一个 `addRow`/索引公式；`uid=0` 若父进程本来就是 root 不证明提权；本地链依赖固定回调帧偏移，换二进制/运行时库需重测。
+
+**方法卡**：[对象数组越界、有符号计数与负索引栈写](../../pwn-exploit/references/object-array-negative-index.md)、[两遍解析/校验差异](../../pwn-exploit/references/two-pass-parser-validator-desync.md)、[自带运行时证据](../../pwn-exploit/references/bundled-runtime.md)、[ROP 与栈控制](../../pwn-exploit/references/rop-and-shellcode.md)。
+
+---
+
 ## 通用判定纪律
 
 1. **模式命中 ≠ 漏洞**：每项必须过"用户输入可达性"这关——用 `xrefs-to` 反查调用链，追到 main/recv/read/argv/环境变量才算实。

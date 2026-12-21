@@ -56,7 +56,8 @@ try{
   ['fixed-address-static-pwn','fixed address static glibc no leak tcache stack measurement instrumentation copy sparse gadget'],
   ['two-pass-parser-validator-desync','two pass parser validator desync nested comment range check bypass'],
   ['bigint-serializer-rop','bigint bignum decimal payload trailing zero stack overflow two stage GOT leak reentry alignment'],
- ]) assert((await run(a,'search',{query,kind:'reference'})).items.some(v=>v.id===id), 'catalog entry searchable: '+id);
+  ['object-array-negative-index','object array overflow embedded struct signed count negative index type directed write'],
+  ]) assert((await run(a,'search',{query,kind:'reference'})).items.some(v=>v.id===id), 'catalog entry searchable: '+id);
  const unavailableWeb=new Map(skills);unavailableWeb.delete('ctf-web');assert(!(await run(a,'search',{query:'WAF allowlist'},unavailableWeb)).items.some(v=>v.id==='web-waf-allowlist'));await assert.rejects(run(a,'read_reference',{id:'web-waf-allowlist'},unavailableWeb),/unavailable/);
  let waf='',wafOffset=0,wafSnapshot;do{const p=await run(a,'read_reference',{id:'web-waf-allowlist',offset:wafOffset,max_bytes:2048,...wafSnapshot?{snapshot:wafSnapshot}:{}});waf+=p.text;wafOffset=p.next_offset;wafSnapshot=p.snapshot;}while(wafOffset!==null);assert.equal(waf,fs.readFileSync(base+'/skills/ctf-web/references/waf-allowlist-differentials.md','utf8'));
  assert.equal((await run(a,'search',{query:'seccomp BPF syscall',kind:'reference'})).items[0].id,'seccomp-evidence');

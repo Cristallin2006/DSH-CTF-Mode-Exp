@@ -44,6 +44,7 @@ for (const rel of [
   'skills/pwn-exploit/references/fixed-address-static-pwn.md',
   'skills/pwn-exploit/references/two-pass-parser-validator-desync.md',
   'skills/pwn-exploit/references/bigint-serializer-rop.md',
+  'skills/pwn-exploit/references/object-array-negative-index.md',
 ]) {
   assert(manifest.includes(rel), 'legacy install manifest includes: ' + rel);
 }
