@@ -21,6 +21,9 @@ not flow there automatically.
   review revision conflict guards, the main-session `dsh_ctf_topology` inspection tool, and a
   read-only `ctf-exp` client topology panel with a timeline view for large explorations supplied
   through the experimental `ctfUi` remote.
+- `skills/pwn-exploit/references/windows-kernel-{driver,pool,lab}.md`: Windows kernel driver/KMDF/
+  minifilter reverse engineering, nonpaged-pool UAF and pipe DQE/IRP arbitrary read/write, and
+  disposable-VM/PDB/WinDbg lab workflow; existing Windows user-mode cards remain scoped to user mode.
 - `method-library/method-index.json`: read-only method catalog for `method_lookup`.
 - `method-library/case-ledger.json`: private WP ledger (paths/hashes/method links; no WP text).
 - `method-library/COMPLETENESS.md`: generated coverage report.
@@ -118,7 +121,7 @@ DSH_NATIVE_PACKAGE_ROOT="$(npm root -g)/@deepseek-ai/dsh" \
 The native lifecycle test exercises `finish → add target generation → reopen → followup` and
 confirms that the original continuable child resumes with its history and produces
 `result_revision=2`. The synthetic suite covers method receipt persistence, zero-hit/stale-route
-rejection, partially grounded plans and topology identity conflicts. The current package version
+rejection, partially grounded plans, Windows kernel card retrieval and topology identity conflicts. The current package version
 is `0.8.0-exp.10`; recent changes are recorded under Unreleased in `CHANGELOG.md`.
 
 ## Rebuilding from the private WP archive

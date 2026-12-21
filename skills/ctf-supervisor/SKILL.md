@@ -16,6 +16,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 5. 主 Solver 的 `add` 必须提供非空 `skill_plan.required`；至少包含与目标匹配的专业 skill。方法卡必须写入 `references`（如 `references/browser-pwn.md`），由宿主完整加载。
    - `add` 前必须先调用 `method_lookup`；host 会检查当前会话最新的 lookup 回执。Solver `skill_plan` 中**每一个** method reference 都必须来自该次回执的 `injectable: true` 结果；零可注入命中、仅有根目录卡或回执与当前 route revision 不一致都会被拒绝。此时调整 observations/标签或 `skills` 后重新检索，不能凭空回执或使用任意基础卡；新的 lookup 会原子替换旧回执，旧计划需重新满足门禁。
    - `set_skills` 与带 `skill_plan` 的 `followup` 也受同一计划/方法卡门禁约束；不能通过空计划绕过。
+   - 若题型在首轮发生根本变化（例如未知附件被识别为 Windows 内核驱动），不要沿用旧通用计划：立即用当前观察/标签重新 `method_lookup`，让**同一次最新查询**覆盖计划所需全部 refs，再在 Solver 空闲/首次返回时用 `followup` 带新 `skill_plan` 更新；若 Solver 仍在跑且需要长时间分析，先请求阶段性 checkpoint/返回，不要等几十分钟，也不要依赖 Solver 自行去仓库读卡。Solver 自行用 `read`/`bash` 读技能源文件不构成宿主 `skill_delivery`，仍以正式交付回执为准。
 6. 不要只依赖“已调用 skill 工具”或摘要；以 `skill_delivery`/宿主回执为准。缺卡、缺交付、计划为空时先修正，不进入执行。
 7. `add` 或修改 Solver 计划前调用 `method_lookup`：用当前观察/标签检索，只把 `injectable: true` 的 `skill`/`reference`（`references/*.md`）写入 Solver 的 `skill_plan`，且计划中的每个 reference 都必须出现在最新一次检索结果中；可用 `skills` 限定域。根目录方法卡不能注入；无命中或仅有根目录卡时调整检索词/域重新查询，不得凭空回执、编造或使用未在最新回执中的卡。不得直接向 Solver 注入 WP 原文、题名、flag 或具体偏移。
 8. 监管自己保持证据意识：候选/局部成就不等于目标接受；最终结果由 Solver 提供证据、你复核。
@@ -27,9 +28,9 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点（若为多题评测平台或需探查工作区才能知晓题型，先以 `{ required: [], none_reason: "..." }` 完成 `dsh_ctf select`）。
 2. `dsh_ctf select mode=supervised`（宿主已自动加载 4 项监管编排基础技能；主会话仅在确有必要时附加 1~2 项领域技能）。
-3. 调用 `method_lookup` 得到方法/参考卡；用返回的 `injectable: true` 的 `skill`/`reference` 组成主 Solver 的非空 `skill_plan`，且每个 reference 都必须来自最新一次检索回执（多题评测先派主 Solver 拉取题目列表/分诊单题；切换新题型时先重新 `method_lookup`，再通过 `followup`/`set_skills` 或收尾旧项后 `add` 更新 Solver 技能卡；新检索替换旧回执）。
+3. 调用 `method_lookup` 得到方法/参考卡；用返回的 `injectable: true` 的 `skill`/`reference` 组成主 Solver 的非空 `skill_plan`，且每个 reference 都必须来自最新一次检索回执（多题评测先派主 Solver 拉取题目列表/分诊单题；未知附件先做平台/类型分诊并让 Solver 简短回报，再按结果重查并更新计划；切换新题型时先重新 `method_lookup`，再通过 `followup`/`set_skills` 或收尾旧项后 `add` 更新 Solver 技能卡；新检索替换旧回执）。
 4. `dsh_orchestration enable`（`max_parallel: 1`）→ `add` 唯一的 primary Solver，brief 写清目标、约束、已有证据、需要的技能卡。
-5. 派发后检查 `skill_delivery`/状态；必要时 steer 或 followup；不要另开 Solver。
+5. 派发后检查 `skill_delivery`/状态；必要时 steer 或 followup；不要另开 Solver。发现领域变化或计划不再适用时，按规则 5 重新检索并在 Solver 空闲时更新计划；长安装/长扫描任务提醒 Solver 拆短命令、写盘/截图回执，不依赖被后台化的输出。
 6. 主 Solver 返回后 review 证据；只把已验证范围写进结论。需要续做时优先 followup 同一 Solver；分阶段任务不要过早 finish/complete，已收尾时用 `dsh_orchestration reopen` 恢复同一 epoch 后再 followup。
 7. 收尾用 orchestration review/resolve/finish；不要把 finish 当成题目完成。若平台任务仍有效且用户未要求停止，不要调用 `resolve complete` 或把任务标为 `complete`；需要换轮次时 finish 当前 run，保留任务状态以便下一次 `enable`。
 
@@ -49,6 +50,9 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 监管自己上手打——先派给主 Solver；主会话没有目标执行权限。
 - 方法卡只写技能名、不写 references——宿主无法知道要加载哪张卡。
 - 把 WP/题名/历史叙事放进方法层——只保留机制、信号、首实验与失败边界。
+- 让通用计划跑几十分钟才发现题型变化——未知附件先分诊，识别 Windows 内核驱动等新领域后立即重查并更新计划。
+- 把一个计划拼自多个历史回执——最新 `method_lookup` 会替换旧回执，计划中每个 ref 都必须出现在同一次最新查询结果中。
+- 把 Solver 自行读仓库技能源文件当作正式 skill 交付——仍以 `skill_delivery` 为准。
 - 猜“2 小时时限”提前收尾、关闭容器并标记 complete——平台没有返回 `invalid_state` 就不是时限结束。
 - 把 `finish` 和 `complete` 当成同一件事；`finish` 只结束 run，任务 `complete` 是终态（可用显式 `reopen` 恢复）。
 - 为了调用 `method_lookup` 而反复 `disable`/`enable`——协调者现在可以在 run 运行时调用 `method_lookup`；disable/enable 会切换 epoch 并使旧 works 不可访问。

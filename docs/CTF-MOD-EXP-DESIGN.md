@@ -28,6 +28,7 @@ V2 变更：放弃“同 profile 第二 preset”的方案，改为**独立 prof
 - 非 PWN 覆盖：为 24 个非 PWN WP 中的 21 个有实质内容的 WP 新增方法卡：Web 8、Crypto 5、Misc 5、Reverse 3；Web1/Crypto6 未解出且无 WP 内容、Misc6 为问卷，三者保留 ledger 并映射到基础方法卡（由 24/24 非 PWN WP 覆盖，未省略来源）。
 - Reverse 二轮覆盖：另新增 1 张交叉卡 `re-dynamic/references/verification-decoy-triage.md`，并把输入相关代码解密、TF/syscall 时序、加载期反调试、跨架构动态取数、白盒/旁路载荷边界补入既有 Reverse 卡。
 - PWN 缺失补齐：新增 `constrained-polyglot.md`（PWN14）、`kvm-guest-receipts.md`（PWN16）、`windows-driver-ring.md`（PWN17），并加入 `pwn-exploit/SKILL.md`；原 17 张卡正文保持不变，未被删除或重写。
+- Windows 内核能力补齐：新增 `windows-kernel-driver.md`、`windows-kernel-pool.md`、`windows-kernel-lab.md`，分别承载 KMDF/WDM/minifilter 驱动逆向与路线选择、非分页池 UAF/Pipe DQE/IRP 任意读写、可弃置 VM/PDB/WinDbg 实验流程；`windows-pwn/mitigations/heap/abi-rop` 明确限定为用户态，`windows-driver-ring` 保留为会话缓存/RING/TXN/MAC 专题；`ctf-supervisor` 增加题型变化后重查/更新计划与正式交付要求。
 - 审计：用 DSH credentials 中的模型 key 对 PWN14/16/17 WP 与新卡做过三轮语义审计，补充了状态/投影/编码、多进程、协议边界、插值/认证、驱动提交契约、运行时发现、证据层级等缺失项；完整 WP 源仍在 case ledger/上游 WP 库，未丢弃。
 - 验证：`tests/method-library.mjs` 覆盖 263 个 skill Markdown、41/41 WP 映射、24 张新 WP 方法卡（3 PWN + 21 其他类别）、1 张 Reverse 交叉卡、17/17 PWN 映射及跨类别检索排序；synthetic suite 18 组通过；`dsh2 web` 在 3081 启动、HTTP 响应正常，测试实例已停止。
 - 已知边界：本轮未重写原 17 张卡中的 review/WP 叙事；method/case 分离目前是索引层、私有 ledger 与新增卡层面，原有卡正文的知识完整保留。Phase 3 UI、自动候选、自动预取与实际模型解题对比尚未实现。

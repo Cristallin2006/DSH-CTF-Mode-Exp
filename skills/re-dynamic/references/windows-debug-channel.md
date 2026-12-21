@@ -1,5 +1,7 @@
 # Windows 调试通道：按待验证命题选择
 
+本文只覆盖**用户态 Windows 进程**的调试与策略观察。内核驱动、VM 内内核调试、WinDbg/KD、PDB 与结构偏移见 [Windows 内核实验环境、PDB 与内核调试](../../pwn-exploit/references/windows-kernel-lab.md)；`windows_debug.py` 不用于驱动/内核对象。
+
 | 后端 | 可回答的问题与边界 |
 |---|---|
 | Qiling PE 函数实验 | 已支持架构/ABI 下的局部语义；依赖 rootfs、解释器和初始化，不替代原生 Windows 内核/加载器行为 |
