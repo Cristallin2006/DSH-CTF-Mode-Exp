@@ -50,7 +50,9 @@ try{
   ['windows-kernel-mitigations','Windows kernel mitigations HVCI kCFG CET SMEP kASLR'],
   ['windows-kernel-build-profile','Windows kernel build profile PDB RSDS offset drift cross-build'],
   ['windows-kernel-lab','Windows kernel VM PDB WinDbg'],
- ]) assert((await run(a,'search',{query,kind:'reference'})).items.some(v=>v.id===id), 'Windows kernel catalog entry searchable: '+id);
+  ['format-shell-quote-injection','format string quote escape audit log shell injection sanitizer bypass'],
+  ['stream-transform-oracle','custom binary protocol stream transform round count oracle GDB known plaintext'],
+ ]) assert((await run(a,'search',{query,kind:'reference'})).items.some(v=>v.id===id), 'catalog entry searchable: '+id);
  const unavailableWeb=new Map(skills);unavailableWeb.delete('ctf-web');assert(!(await run(a,'search',{query:'WAF allowlist'},unavailableWeb)).items.some(v=>v.id==='web-waf-allowlist'));await assert.rejects(run(a,'read_reference',{id:'web-waf-allowlist'},unavailableWeb),/unavailable/);
  let waf='',wafOffset=0,wafSnapshot;do{const p=await run(a,'read_reference',{id:'web-waf-allowlist',offset:wafOffset,max_bytes:2048,...wafSnapshot?{snapshot:wafSnapshot}:{}});waf+=p.text;wafOffset=p.next_offset;wafSnapshot=p.snapshot;}while(wafOffset!==null);assert.equal(waf,fs.readFileSync(base+'/skills/ctf-web/references/waf-allowlist-differentials.md','utf8'));
  assert.equal((await run(a,'search',{query:'seccomp BPF syscall',kind:'reference'})).items[0].id,'seccomp-evidence');

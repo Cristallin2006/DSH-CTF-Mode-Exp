@@ -30,7 +30,7 @@ decompile <bin> <调用者>            # 确认 format 参数来源
 search-decompiled <bin> "printf\([a-z]"   # 粗筛非字面量 format
 ```
 
-**判定标准**：format 串含用户输入（read/recv/argv/环境变量）→ 命中。`printf(buf)` 中 buf 为纯内部日志模板 → 误报。Windows 上 `printf(user)` 可致崩溃泄信息，Linux 上 `%n` 可写内存。
+**判定标准**：format 串含用户输入（read/recv/argv/环境变量）→ 命中。`printf(buf)` 中 buf 为纯内部日志模板 → 误报。Windows 上 `printf(user)` 可致崩溃泄信息，Linux 上 `%n` 可写内存。若 format 不是用于内存破坏，而是把用户字段在 quote/sanitize 之后展开成 shell 命令/日志，查看 §5 的“二次解释链”并参考 [格式展开与引号上下文逃逸](../../pwn-exploit/references/format-shell-quote-injection.md)。
 
 **常见误报**：format 来自配置文件但配置不可控；`printf("%s", user)` 是安全写法（有格式符），别记。
 
@@ -78,6 +78,16 @@ search-decompiled <bin> "system\(|popen\(|ShellExecute"
 **判定标准**：命令串任意片段来自用户输入且无白名单/转义 → 命中。命令串全为字面量、参数来自固定枚举 → 安全。
 
 **常见误报**：拼接的是程序自身路径/安装目录（仍可能 PATH 劫持，降级为备注）；`CreateProcess` 用独立 argv 而非 shell 串（注入面小很多，降级）。
+
+**二次解释链（quote/sanitize → format/template → shell）**：程序先把用户字段插入日志/审计模板，做了 shell 引号或转义，然后对整串调用 `format`/模板展开，最后交给 `system`/`popen`/shell。检查点：
+
+- 模板里用户可控插槽与引号分支（单引号/双引号/转义规则）；format 在 quote 之前还是之后；
+- format 指令是否来自用户输入、消耗哪些参数、输出是否带引号/空格/控制符；
+- 是否可用跨请求状态先改变引号上下文、再由另一请求闭合注入；协议响应错误是否仍执行 shell；
+- 注入输出是否污染协议 stdout，是否需要重定向/截断模板余部；
+- 验证需在真实 `system`/shell 调用点捕获命令，并区分目标进程权限/文件 ACL。
+
+这类缺陷可能完全没有 `%n` 内存破坏，不能因 checksec/内存保护强而漏报。完整方法见 [格式展开与引号上下文逃逸](../../pwn-exploit/references/format-shell-quote-injection.md)；若还需先恢复未知二进制协议/流变换，见 [流变换 oracle](../../pwn-exploit/references/stream-transform-oracle.md)。
 
 ## 6. 危险 API 组合（triage 六组升级版）
 

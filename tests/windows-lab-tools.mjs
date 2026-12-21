@@ -38,6 +38,8 @@ for (const rel of [
   'skills/pwn-exploit/references/windows-kernel-lab.md',
   'skills/pwn-exploit/scripts/windows_lab_assets.py',
   'skills/pwn-exploit/scripts/windows_vm_ctl.py',
+  'skills/pwn-exploit/references/format-shell-quote-injection.md',
+  'skills/pwn-exploit/references/stream-transform-oracle.md',
 ]) {
   assert(manifest.includes(rel), 'legacy install manifest includes: ' + rel);
 }
