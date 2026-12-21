@@ -26,6 +26,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 11. **读取信息优先用结构化接口。** 用 `status`/`result`/`trace`/`events` 获取 Solver 状态和最近工具结果；`trace` 已支持当前 DSH 会话格式。需要核对本地证据时只读使用 `read`/`glob`/`grep`/`read_image`，避免每步对整个工作目录做全量 glob 或反复读取不断增长的 flags 文件。
 12. **运行中更新目标要用 `reopen` 续接。** 若在 run 已 enabled/dispatch/运行中调用 `analysis_session target` 记录或刷新目标代次，编排会自动 pause；此时 `resume` 会报 `Target generation changed`。应使用 `dsh_orchestration reopen options={work:"当前workID"}` 刷新目标绑定（同一 epoch，保留原 Solver），再继续 `followup`；能提前记录的 target/attachment 尽量在 enable/首次 dispatch 前记录，减少中途打断。
 13. **不要给 Solver 授予 `job_*` 工具。** 主 Solver 的默认工具集不包含 `job_output`/`job_kill`/`job_list`，把这些写入 `add.tools` 会被拒绝；长安装、扫描、编译或 VM 操作应拆成短命令/脚本、写盘或通过截图/串口回执，不依赖后台 job 输出。
+14. **方法卡包控制体积与相关性。** 一次 `followup`/`skill_plan` 的方法卡包受宿主体积上限约束（当前 64 KiB，超出会在模型执行前阻塞）。换卡优先 2–3 张当前最相关卡，必要时先估算 `skill_delivery`/卡文件大小；被阻塞后检查回执，剔除低相关或非关键的大卡，保留与当前架构、运行时和原语最匹配的卡（例如小端 RISC-V/glibc 不应因为词法分高就优先 big-endian/uClibc 卡）。最终以 `skill_delivery.bytes` 和实际 refs 为准，不能声称已交付未送达的卡。
+15. **Steer 前先对齐 Solver 的最新信息。** 发 `steer`/`followup` 前用 `trace`/`events` 更新到最新 seq，区分三件事：Solver 已自行得出的结论、正在执行的实验、真正未覆盖的分支。不要把 Solver 已推导/正在验证的结论重复包装成新指导；先看最新推理与工具结果，再决定是否需要纠偏。`steer` 是排队到下一次模型步骤送达，不保证立即生效；记录 guidance 所依据的证据时间与 observation，并在后续 trace 中核对 Solver 是否真的据此改变了实验；确认性消息不要计为关键突破。若 Solver 已接近成功，优先短确认/等待或只补充未覆盖的判别实验。
 
 ## 推荐流程
 
@@ -33,7 +35,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 2. `dsh_ctf select mode=supervised`（宿主已自动加载 4 项监管编排基础技能；主会话仅在确有必要时附加 1~2 项领域技能）。
 3. 调用 `method_lookup` 得到方法/参考卡；用返回的 `injectable: true` 的 `skill`/`reference` 组成主 Solver 的非空 `skill_plan`，且每个 reference 都必须来自最新一次检索回执（多题评测先派主 Solver 拉取题目列表/分诊单题；未知附件先做平台/类型分诊并让 Solver 简短回报，再按结果重查并更新计划；切换新题型时先重新 `method_lookup`，再通过 `followup`/`set_skills` 或收尾旧项后 `add` 更新 Solver 技能卡；新检索替换旧回执）。
 4. `dsh_orchestration enable`（`max_parallel: 1`）→ `add` 唯一的 primary Solver，brief 写清目标、约束、已有证据、需要的技能卡。
-5. 派发后检查 `skill_delivery`/状态；必要时 steer 或 followup；不要另开 Solver。发现领域变化或计划不再适用时，按规则 5 重新检索并在 Solver 空闲时更新计划；长安装/长扫描任务提醒 Solver 拆短命令、写盘/截图回执，不依赖被后台化的输出。
+5. 派发后检查 `skill_delivery`/状态；必要时 steer 或 followup（先按规则 15 对齐 Solver 最新信息；换卡按规则 14 控制卡包体积）；不要另开 Solver。发现领域变化或计划不再适用时，按规则 5 重新检索并在 Solver 空闲时更新计划；长安装/长扫描任务提醒 Solver 拆短命令、写盘/截图回执，不依赖被后台化的输出。
 6. 主 Solver 返回后 review 证据；只把已验证范围写进结论。需要续做时优先 followup 同一 Solver；分阶段任务不要过早 finish/complete，已收尾时用 `dsh_orchestration reopen` 恢复同一 epoch 后再 followup。
 7. 收尾用 orchestration review/resolve/finish；不要把 finish 当成题目完成。若平台任务仍有效且用户未要求停止，不要调用 `resolve complete` 或把任务标为 `complete`；需要换轮次时 finish 当前 run，保留任务状态以便下一次 `enable`。
 
@@ -58,6 +60,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 把 Solver 自行读仓库技能源文件当作正式 skill 交付——仍以 `skill_delivery` 为准。
 - 先说“已注入方法卡”，`followup` 却没带 `skill_plan`——同一次 followup 必须同时带 `work`、`skill_plan`、`message`；`set_skills` 只用于 pending。
 - 对已返回/已 adopted 的 Solver 调 `set_skills` 换卡——会被拒绝并可能错过唤醒时机；用带 `skill_plan` 的 `followup`。
+- 一次 `followup` 塞入 4 张以上大卡导致超过 64 KiB 被宿主阻塞，重发时却丢掉最相关的大卡、保留低相关卡——先控制卡包体积并按架构/运行时语义选卡。
+- Solver 已自行推出同一结论/正在做同一实验时仍发滞后 `steer`，并把“方向一致”的确认计为关键指导——先看最新 trace/events，区分确认与新增判别实验。
 - 在 Solver `tools` 中写 `job_output`/`job_kill`/`job_list`——这些工具不可授予；改短命令/落盘/截图。
 - 运行中记录 `analysis_session target` 后直接 `resume`——会因 `Target generation changed` 失败；用 `reopen options={work}` 刷新绑定。
 - 猜“2 小时时限”提前收尾、关闭容器并标记 complete——平台没有返回 `invalid_state` 就不是时限结束。

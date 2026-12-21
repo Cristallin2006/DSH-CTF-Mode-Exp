@@ -40,6 +40,8 @@ for (const rel of [
   'skills/pwn-exploit/scripts/windows_vm_ctl.py',
   'skills/pwn-exploit/references/format-shell-quote-injection.md',
   'skills/pwn-exploit/references/stream-transform-oracle.md',
+  'skills/pwn-exploit/references/riscv-keystone-enclave-ocall.md',
+  'skills/pwn-exploit/references/fixed-address-static-pwn.md',
 ]) {
   assert(manifest.includes(rel), 'legacy install manifest includes: ' + rel);
 }

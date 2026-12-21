@@ -49,6 +49,8 @@ basic-blocks <bin> <函数>           # free 后是否有路径重新引用 p
 
 **常见误报**：free 的是局部临时对象且作用域结束；自定义 allocator 的 "free" 语义不同（Go/Rust 二进制不适用本条）。
 
+**利用边界**：崩溃/重复释放被检测不等于不可利用；若 UAF 写可覆盖已释放块的前 16 字节，核对 tcache `key` 检查是否可被清除（版本/布局相关，见 [堆版本证据](../../pwn-exploit/references/heap-version-evidence.md)）。固定地址/静态 glibc/无泄漏环境不要直接套泄漏路线，先按 [固定地址静态目标](../../pwn-exploit/references/fixed-address-static-pwn.md) 实测堆/栈；enclave/TEE 题还要先看宿主 OCALL/edgecall 边界（[RISC-V/Keystone enclave](../../pwn-exploit/references/riscv-keystone-enclave-ocall.md)）。
+
 ## 4. 整数溢出（分配前算术）
 
 **识别信号**：`malloc(n)`/`calloc`/operator new 的 size 参数是用户可控值的乘/加运算（`malloc(count * 16)`），且 count 无上限检查；或比较用有符号、索引用无符号导致的回绕。

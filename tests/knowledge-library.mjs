@@ -52,6 +52,8 @@ try{
   ['windows-kernel-lab','Windows kernel VM PDB WinDbg'],
   ['format-shell-quote-injection','format string quote escape audit log shell injection sanitizer bypass'],
   ['stream-transform-oracle','custom binary protocol stream transform round count oracle GDB known plaintext'],
+  ['riscv-keystone-enclave-ocall','RISC-V Keystone enclave OCALL edgecall host runner syscall dispatch'],
+  ['fixed-address-static-pwn','fixed address static glibc no leak tcache stack measurement instrumentation copy sparse gadget'],
  ]) assert((await run(a,'search',{query,kind:'reference'})).items.some(v=>v.id===id), 'catalog entry searchable: '+id);
  const unavailableWeb=new Map(skills);unavailableWeb.delete('ctf-web');assert(!(await run(a,'search',{query:'WAF allowlist'},unavailableWeb)).items.some(v=>v.id==='web-waf-allowlist'));await assert.rejects(run(a,'read_reference',{id:'web-waf-allowlist'},unavailableWeb),/unavailable/);
  let waf='',wafOffset=0,wafSnapshot;do{const p=await run(a,'read_reference',{id:'web-waf-allowlist',offset:wafOffset,max_bytes:2048,...wafSnapshot?{snapshot:wafSnapshot}:{}});waf+=p.text;wafOffset=p.next_offset;wafSnapshot=p.snapshot;}while(wafOffset!==null);assert.equal(waf,fs.readFileSync(base+'/skills/ctf-web/references/waf-allowlist-differentials.md','utf8'));

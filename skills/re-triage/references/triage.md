@@ -38,6 +38,8 @@
 | WASM magic `\0asm` | WASM | wasm-decompile / wasm2wat，离开 Ghidra（**先确认已装**：`command -v wasm2wat`，缺则 `apt-get install -y wabt wasmtime`） |
 | ELF 但 `e_machine` 非 x86-64（riscv64/aarch64/mips…，`readelf -h` 看 Machine） | foreign-arch | **先 import 进 Ghidra 用对应 processor 反编译**（`/opt/ghidra/Ghidra/Processors/` 有 RISCV/AARCH64 等），objdump 只用于核对单点——手读整份 dump 是参数角色错读的土壤（判例D：2.3MB/97449 行 asm 手读导致 riscv64 `chall` 全程没进 Ghidra）；运行/调试走 re-dynamic 跨架构分支（qemu-user + gdb-multiarch，本机已装）；跨架构题常带 host/协议层，台账用 `--locus` 按多方件记账 |
 
+若非 x86 目标同时带 enclave/TEE/固件/宿主 runner（例如 Keystone/eyrie、`.ke` 自解压包、QEMU 启动脚本），在完成架构分诊后按 [RISC-V/Keystone enclave 与宿主 OCALL](../../pwn-exploit/references/riscv-keystone-enclave-ocall.md) 先画 enclave↔宿主边界；固定地址静态 glibc、无泄漏且需 tcache→栈/稀疏 gadget 时读 [固定地址静态目标](../../pwn-exploit/references/fixed-address-static-pwn.md)。不要只按普通 Linux 进程套 execve/ROP。
+
 ## 4. 字符串快赢（triage 期必扫）
 
 > **Git Bash 无 binutils**：`strings`/`readelf`/`nm`/`objdump` 一律加 `wsl -d Ubuntu -u root --` 前缀在 Ubuntu 里跑，Windows 路径写 `/mnt/c/...`。例：
