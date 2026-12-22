@@ -33,6 +33,8 @@
 
 - **Web 认证与注入（B1）**：[认证/会话/访问控制](skills/ctf-web/references/auth-access-control.md)、[JWT/JWE](skills/ctf-web/references/auth-jwt.md)、[OAuth/OIDC/SAML/CORS](skills/ctf-web/references/auth-oauth-saml.md)、[SQL/NoSQL 注入](skills/ctf-web/references/sql-injection.md)。
 - **Web 服务端注入与解析（B2）**：[SSTI 模板注入](skills/ctf-web/references/ssti-template-injection.md)、[XXE/XML](skills/ctf-web/references/xxe-xml.md)、[LFI/路径穿越](skills/ctf-web/references/file-inclusion-path-traversal.md)、[GraphQL](skills/ctf-web/references/graphql.md)。
+- **Web 客户端与对象链（B3）**：[客户端 XSS/CSP](skills/ctf-web/references/client-side-xss-csp.md)、[缓存投毒/请求走私](skills/ctf-web/references/cache-poisoning-request-smuggling.md)、[Java/Python/.NET 反序列化](skills/ctf-web/references/deserialization-java-python-dotnet.md)、[Node 原型链](skills/ctf-web/references/node-prototype-pollution.md)。
+- **Web 高阶与收尾（B4）**：[语言代码执行/命令注入](skills/ctf-web/references/code-exec-language-specific.md)、[Web 多阶段链](skills/ctf-web/references/web-multistage-auth-chain.md)、[Web CVE 模式](skills/ctf-web/references/web-cve-patterns.md)、[Web3/智能合约](skills/ctf-web/references/web3-blockchain.md)。
 - **Web 解析与框架**：[WAF 与白名单差异](skills/ctf-web/references/waf-allowlist-differentials.md)、[Elixir / BEAM 应用](skills/ctf-web/references/elixir-beam-web.md)。
 - **逆向与制品**：[BEAM 静态清点](skills/re-triage/references/beam-artifacts.md)、[已保存分块组装](skills/re-triage/references/evidence-chunks.md)。
 - **密码与协议**：[CRC 模型与 oracle 条件](skills/ctf-crypto/references/crc-oracle-contracts.md)、[分层协议与连接状态](skills/pwn-exploit/references/relay-session-contracts.md)。
@@ -185,7 +187,7 @@ python3 tests/run.py --native
 | 了解设计和目录结构 | [架构与运行边界](docs/ARCHITECTURE.md) |
 | 准备分析工具或运行演示 | [工具环境](TOOLSET.md) · [可运行示例](examples/README.md) |
 | 查看战绩或版本变化 | [评测记录](docs/BENCHMARKS.md) · [更新日志](CHANGELOG.md) |
-| Web 能力缺口、B1–B2 转化与评测规划 | [Web 能力缺口审计](docs/WEB-CAPABILITY-GAP.md) · [评测查询设计](docs/web-eval-design.yaml) |
+| Web 能力缺口、B1–B4 转化与评测规划 | [Web 能力缺口审计](docs/WEB-CAPABILITY-GAP.md) · [评测查询设计](docs/web-eval-design.yaml) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

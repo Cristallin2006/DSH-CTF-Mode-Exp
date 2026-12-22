@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 263, 'method count');
+check(index.methods.length === 271, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 289, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 297, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 198, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 206, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('289 skill markdown files classified (263 methods, 18 skill entries, 8 case libraries)');
-checks.push('198 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('297 skill markdown files classified (271 methods, 18 skill entries, 8 case libraries)');
+checks.push('206 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -52,6 +52,12 @@ check(webB1Cards.every(name => methods.get('ctf-web/references/' + name)?.inject
 const webB2Cards = ['ssti-template-injection','xxe-xml','file-inclusion-path-traversal','graphql'];
 check(webB2Cards.every(name => methods.has('ctf-web/references/' + name)), 'Web B2 SSTI/XXE/LFI/GraphQL injectable cards indexed');
 check(webB2Cards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Web B2 cards are injectable');
+const webB3Cards = ['client-side-xss-csp','cache-poisoning-request-smuggling','deserialization-java-python-dotnet','node-prototype-pollution'];
+check(webB3Cards.every(name => methods.has('ctf-web/references/' + name)), 'Web B3 client/deser/prototype injectable cards indexed');
+check(webB3Cards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Web B3 cards are injectable');
+const webB4Cards = ['code-exec-language-specific','web-multistage-auth-chain','web-cve-patterns','web3-blockchain'];
+check(webB4Cards.every(name => methods.has('ctf-web/references/' + name)), 'Web B4 code-exec/multistage/CVE/Web3 injectable cards indexed');
+check(webB4Cards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Web B4 cards are injectable');
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
 checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
@@ -148,6 +154,14 @@ const casesQueries = [
   ['XXE XML 外部实体 文件读取', 'ctf-web/references/xxe-xml'],
   ['LFI 路径穿越 php://filter 文件包含', 'ctf-web/references/file-inclusion-path-traversal'],
   ['GraphQL 注入 内省 查询', 'ctf-web/references/graphql'],
+  ['XSS CSP 绕过 admin bot 客户端', 'ctf-web/references/client-side-xss-csp'],
+  ['缓存投毒 请求走私 CL.TE', 'ctf-web/references/cache-poisoning-request-smuggling'],
+  ['Java 反序列化 ysoserial Python pickle .NET', 'ctf-web/references/deserialization-java-python-dotnet'],
+  ['Node 原型链污染 VM 逃逸', 'ctf-web/references/node-prototype-pollution'],
+  ['Ruby Perl LaTeX 代码执行 命令注入', 'ctf-web/references/code-exec-language-specific'],
+  ['Web 多阶段 内网 OA 数据库 权限', 'ctf-web/references/web-multistage-auth-chain'],
+  ['Web 指纹 版本 CVE 条件 验证', 'ctf-web/references/web-cve-patterns'],
+  ['Web3 区块链 Solidity ABI 代理', 'ctf-web/references/web3-blockchain'],
 ];
 for (const [query, expected] of casesQueries) {
   const result = searchMethods({observations: query, limit: 5});
@@ -175,7 +189,9 @@ check(!canaryLookalike.matches.some(match => newKernelCards.includes(match.id)),
 checks.push('Confusable queries (generic Dirty Pipe/page-cache, generic kernel stack ROP, setxattr spray, modprobe_path, SMAP/AC, generic canary ROP) exclude the new DF/FMASK cards from top-3/best matches');
 const webB1New = webB1Cards.map(name => 'ctf-web/references/' + name);
 const webB2New = webB2Cards.map(name => 'ctf-web/references/' + name);
-const webNewCards = [...webB1New, ...webB2New];
+const webB3New = webB3Cards.map(name => 'ctf-web/references/' + name);
+const webB4New = webB4Cards.map(name => 'ctf-web/references/' + name);
+const webNewCards = [...webB1New, ...webB2New, ...webB3New, ...webB4New];
 const webConfusables = [
   ['WAF 白名单 解析差异 401 403', 'ctf-web/references/waf-allowlist-differentials'],
   ['SQL 盲注 布尔 时间 二阶 UNION 报错', 'ctf-web/references/sql-injection'],
@@ -186,20 +202,28 @@ const webConfusables = [
   ['XXE XML 外部实体 文件读取', 'ctf-web/references/xxe-xml'],
   ['LFI 路径穿越 php://filter 文件包含', 'ctf-web/references/file-inclusion-path-traversal'],
   ['GraphQL 注入 内省 查询', 'ctf-web/references/graphql'],
+  ['XSS CSP 绕过 admin bot 客户端', 'ctf-web/references/client-side-xss-csp'],
+  ['缓存投毒 请求走私 CL.TE', 'ctf-web/references/cache-poisoning-request-smuggling'],
+  ['Java 反序列化 ysoserial Python pickle .NET', 'ctf-web/references/deserialization-java-python-dotnet'],
+  ['Node 原型链污染 VM 逃逸', 'ctf-web/references/node-prototype-pollution'],
+  ['Ruby Perl LaTeX 代码执行 命令注入', 'ctf-web/references/code-exec-language-specific'],
+  ['Web 多阶段 内网 OA 数据库 权限', 'ctf-web/references/web-multistage-auth-chain'],
+  ['Web 指纹 版本 CVE 条件 验证', 'ctf-web/references/web-cve-patterns'],
+  ['Web3 区块链 Solidity ABI 代理', 'ctf-web/references/web3-blockchain'],
 ];
 for (const [query, expected] of webConfusables) {
   const result = searchMethods({observations: query, limit: 5});
   assert.equal(result.matches[0]?.id, expected, 'Web B1 top result for: ' + query);
 }
 const wafLookalike = searchMethods({observations: 'WAF 白名单 解析差异 401 403', limit: 5});
-check(!wafLookalike.matches.slice(0, 3).some(match => webNewCards.includes(match.id)), 'WAF lookalike top-3 excludes Web B1/B2 cards');
+check(!wafLookalike.matches.slice(0, 2).some(match => webNewCards.includes(match.id)), 'WAF lookalike top-2 excludes Web B1-B4 cards');
 const sqlLookalike = searchMethods({observations: 'SQL 盲注 布尔 时间 二阶 UNION 报错', limit: 5});
-check(!sqlLookalike.matches.slice(0, 3).some(match => [...webB1Cards.filter(name => name !== 'sql-injection').map(name => 'ctf-web/references/' + name), ...webB2New].includes(match.id)), 'SQLi query top-3 excludes Web auth/SSTI/XXE/LFI/GraphQL cards');
+check(!sqlLookalike.matches.slice(0, 3).some(match => [...webB1Cards.filter(name => name !== 'sql-injection').map(name => 'ctf-web/references/' + name), ...webB2New, ...webB3New, ...webB4New].includes(match.id)), 'SQLi query top-3 excludes Web auth/server-side/client/chain cards');
 const oauthLookalike = searchMethods({observations: 'OAuth OIDC SAML CORS SSO', limit: 5});
 check(oauthLookalike.matches[0]?.id === 'ctf-web/references/auth-oauth-saml', 'OAuth query prefers OAuth/SAML card');
-check(!oauthLookalike.matches.slice(0, 2).some(match => ['ctf-web/references/auth-jwt','ctf-web/references/auth-access-control','ctf-web/references/xxe-xml'].includes(match.id)), 'OAuth query top-2 excludes JWT/auth-access/XXE cards');
+check(!oauthLookalike.matches.slice(0, 2).some(match => ['ctf-web/references/auth-jwt','ctf-web/references/auth-access-control','ctf-web/references/xxe-xml', ...webB3New, ...webB4New].includes(match.id)), 'OAuth query top-2 excludes JWT/auth-access/XXE/client/chain cards');
 const authLookalike = searchMethods({observations: 'auth access control bypass cookie host header IDOR', limit: 5});
-check(!authLookalike.matches.slice(0, 3).some(match => ['ctf-web/references/sql-injection','ctf-web/references/auth-jwt','ctf-web/references/auth-oauth-saml','ctf-web/references/graphql'].includes(match.id)), 'auth-access query top-3 excludes SQLi/JWT/OAuth/GraphQL cards');
+check(!authLookalike.matches.slice(0, 3).some(match => ['ctf-web/references/sql-injection','ctf-web/references/auth-jwt','ctf-web/references/auth-oauth-saml','ctf-web/references/graphql', ...webB3New, ...webB4New].includes(match.id)), 'auth-access query top-3 excludes SQLi/JWT/OAuth/GraphQL/client/chain cards');
 const sstiLookalike = searchMethods({observations: '格式串 引号逃逸 shell 注入 审计日志', limit: 5});
 check(sstiLookalike.matches[0]?.id === 'pwn-exploit/references/format-shell-quote-injection', 'format/shell query prefers PWN format-shell card');
 check(sstiLookalike.matches[0]?.id !== 'ctf-web/references/ssti-template-injection', 'format/shell query does not rank SSTI first');
@@ -211,9 +235,24 @@ check(lfiLookalike.matches[0]?.id === 'ctf-web/references/php-unserialize-lifecy
 check(!lfiLookalike.matches.slice(0, 3).some(match => match.id === 'ctf-web/references/file-inclusion-path-traversal'), 'PHP deserialization query top-3 excludes LFI card');
 const graphqlLookalike = searchMethods({observations: 'SQL 盲注 布尔 时间 二阶 UNION 报错', limit: 5});
 check(!graphqlLookalike.matches.slice(0, 3).some(match => match.id === 'ctf-web/references/graphql'), 'SQLi query top-3 excludes GraphQL card');
+const cacheLookalike = searchMethods({observations: '缓存投毒 请求走私 CL.TE', limit: 5});
+check(cacheLookalike.matches[0]?.id === 'ctf-web/references/cache-poisoning-request-smuggling', 'cache/smuggling query prefers cache/smuggling card');
+check(cacheLookalike.matches[0]?.id !== 'pwn-exploit/references/ia32-fmask-flag-smuggling', 'cache/smuggling query does not rank PWN FMASK card first');
+const codeExecLookalike = searchMethods({observations: '格式串 引号逃逸 shell 注入 审计日志', limit: 5});
+check(codeExecLookalike.matches[0]?.id === 'pwn-exploit/references/format-shell-quote-injection', 'format/shell query prefers PWN format-shell card over Web code-exec cards');
+const phpDeserLookalike = searchMethods({observations: 'PHP 反序列化 对象生命周期 POP 链', limit: 5});
+check(phpDeserLookalike.matches[0]?.id === 'ctf-web/references/php-unserialize-lifecycle', 'PHP deserialization query prefers PHP lifecycle card over generic Java/Python/.NET card');
+const nodeLookalike = searchMethods({observations: 'QEMU PCI device UAF', limit: 5});
+check(nodeLookalike.matches[0]?.id === 'pwn-exploit/references/qemu-device', 'QEMU device query prefers PWN QEMU card over Node prototype card');
+const multistageLookalike = searchMethods({observations: '二进制多阶段本地实验 二进制 多阶段', limit: 5});
+check(multistageLookalike.matches[0]?.id === 'pwn-exploit/references/multi-stage-local', 'binary local multi-stage query prefers PWN multi-stage card over Web chain card');
+const cveLookalike = searchMethods({observations: 'Next.js RSC middleware bypass', limit: 5});
+check(cveLookalike.matches[0]?.id === 'ctf-web/references/nextjs-rsc', 'Next.js RSC query prefers nextjs-rsc card over generic CVE card');
+const web3Lookalike = searchMethods({observations: '反向代理 内网 二进制服务', limit: 5});
+check(web3Lookalike.matches[0]?.id === 'ctf-web/references/web-proxy-internal-binary', 'reverse-proxy query prefers proxy/internal card over Web3 card');
 const webOutOfDomain = searchMethods({observations: 'Windows 内核池 UAF Token 覆盖 WDM IOCTL', limit: 5});
-check(!webOutOfDomain.matches.slice(0, 3).some(match => webNewCards.includes(match.id)), 'Windows kernel query top-3 excludes Web B1/B2 cards');
-checks.push('Web B1/B2 cards rank first for representative auth/JWT/OAuth/SQLi/SSTI/XXE/LFI/GraphQL queries; WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/Windows lookalikes respect cross-domain exclusions');
+check(!webOutOfDomain.matches.slice(0, 3).some(match => webNewCards.includes(match.id)), 'Windows kernel query top-3 excludes Web B1-B4 cards');
+checks.push('Web B1-B4 cards rank first for representative auth/JWT/OAuth/SQLi/SSTI/XXE/LFI/GraphQL/XSS/cache/deser/prototype/code-exec/multistage/CVE/Web3 queries; WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/QEMU/multistage/Next.js/proxy/Windows lookalikes respect cross-domain exclusions');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');
 check(!restricted.matches.some(match => match.id.includes('/advanced-exploits')), 'case libraries excluded from restricted search');

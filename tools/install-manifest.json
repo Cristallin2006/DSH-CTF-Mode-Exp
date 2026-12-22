@@ -444,5 +444,13 @@
   "skills/ctf-web/references/file-inclusion-path-traversal.md",
   "skills/ctf-web/references/graphql.md",
   "skills/ctf-web/references/ssti-template-injection.md",
-  "skills/ctf-web/references/xxe-xml.md"
+  "skills/ctf-web/references/xxe-xml.md",
+  "skills/ctf-web/references/cache-poisoning-request-smuggling.md",
+  "skills/ctf-web/references/client-side-xss-csp.md",
+  "skills/ctf-web/references/code-exec-language-specific.md",
+  "skills/ctf-web/references/deserialization-java-python-dotnet.md",
+  "skills/ctf-web/references/node-prototype-pollution.md",
+  "skills/ctf-web/references/web-cve-patterns.md",
+  "skills/ctf-web/references/web-multistage-auth-chain.md",
+  "skills/ctf-web/references/web3-blockchain.md"
 ]

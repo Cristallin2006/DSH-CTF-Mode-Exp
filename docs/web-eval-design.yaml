@@ -1,5 +1,5 @@
-# Web retrieval evaluation DESIGN. B1-B2 queries are wired into tests/method-library.mjs;
-# B3-B4 remain design-only.
+# Web retrieval evaluation DESIGN. B1-B4 queries are wired into tests/method-library.mjs;
+# further high-difficulty Web topics are candidates for external-source distillation.
 # Baseline measured 2026-12-22 (pre-B1) against method-index catalog_hash:
 #   a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770
 schema: capdist.web-eval-design/v1
@@ -9,7 +9,7 @@ baseline_catalog_hash: a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9
 baseline_command: "node --input-type=module -e \"import {searchMethods} from './plugins/ctf-mode/method-library.mjs'; console.log(JSON.stringify(searchMethods({observations: QUERY, limit: 5}), null, 2))\""
 
 implementation:
-  batches: [B1, B2]
+  batches: [B1, B2, B3, B4]
   status: converted
   date: 2026-12-22
   target_ids:
@@ -21,6 +21,14 @@ implementation:
     - ctf-web/references/xxe-xml
     - ctf-web/references/file-inclusion-path-traversal
     - ctf-web/references/graphql
+    - ctf-web/references/client-side-xss-csp
+    - ctf-web/references/cache-poisoning-request-smuggling
+    - ctf-web/references/deserialization-java-python-dotnet
+    - ctf-web/references/node-prototype-pollution
+    - ctf-web/references/code-exec-language-specific
+    - ctf-web/references/web-multistage-auth-chain
+    - ctf-web/references/web-cve-patterns
+    - ctf-web/references/web3-blockchain
   catalog_ids:
     - web-auth-access-control
     - web-auth-jwt
@@ -30,11 +38,19 @@ implementation:
     - web-xxe-xml
     - web-file-inclusion-path-traversal
     - web-graphql
+    - web-client-side-xss-csp
+    - web-cache-poisoning-request-smuggling
+    - web-deserialization-java-python-dotnet
+    - web-node-prototype-pollution
+    - web-code-exec-language-specific
+    - web-multistage-auth-chain
+    - web-cve-patterns
+    - web-web3-blockchain
   tests:
     - tests/method-library.mjs
     - tests/knowledge-library.mjs
-  post_b1_b2_catalog_hash: d314638eba286d7de0758063ac921c10d07ced842f45011082e40d9e23f23e1b
-  note: "B1-B2 cards are E1/source-derived (scope: untested, version-bound); retrieval tests pass, live single-challenge validation pending. Remaining proposed cards below are design-only."
+  post_b1_b4_catalog_hash: 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee
+  note: "B1-B4 cards are E1/source-derived (scope: untested, version-bound); retrieval tests pass, live single-challenge validation pending. Next candidates come from curated external high-difficulty Web sources."
 
 existing_injectable_positives:
   - id: web-waf

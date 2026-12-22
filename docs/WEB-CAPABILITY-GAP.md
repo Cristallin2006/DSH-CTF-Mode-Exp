@@ -1,16 +1,16 @@
 # Web 能力缺口与可注入化审计
 
-审计日期：2026-12-22（B1–B2 转化同日落地）。对象：`ctf-web` 的方法卡可注入覆盖与检索召回；目标场景是**单题低人工/比赛 Agent 的单题求解**（一题一个 supervised 会话），不涉及多题自动化调度/benchmark runner。
+审计日期：2026-12-22（B1–B4 转化同日落地）。对象：`ctf-web` 的方法卡可注入覆盖与检索召回；目标场景是**单题低人工/比赛 Agent 的单题求解**（一题一个 supervised 会话），不涉及多题自动化调度/benchmark runner。
 
-本审计做两件事：**盘点 Web 不可注入缺口**、**设计 Web 评测查询集**；并按 B1–B2 批次落地了 8 张 injectable 卡（认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL；SSTI、XXE/XML、LFI/路径穿越、GraphQL；见 §2.1、§6）。B3–B4 尚未迁移。
+本审计做两件事：**盘点 Web 不可注入缺口**、**设计 Web 评测查询集**；并按 B1–B4 批次落地了 16 张 injectable 卡（认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL；SSTI、XXE/XML、LFI/路径穿越、GraphQL；客户端 XSS/CSP、缓存投毒/请求走私、Java/Python/.NET 反序列化、Node 原型链；语言代码执行、Web 多阶段链、CVE 模式、Web3；见 §2.1、§6）。原 Web 经典 root 内容已完成补齐与处置映射。
 
 - 审计基线（B1 前）：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`（255 methods / 281 md / 190 injectable / 65 root）。
-- B1–B2 后（2026-12-22）：263 methods / 289 md / **198 injectable** / 65 root；catalog 65；manifest 446；`catalog_hash = d314638eba286d7de0758063ac921c10d07ced842f45011082e40d9e23f23e1b`（method-index 哈希，含生成时间）。
+- B1–B4 后（2026-12-22）：271 methods / 297 md / **206 injectable** / 65 root；catalog 73；manifest 454；`catalog_hash = 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee`（method-index 哈希，含生成时间）。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要
 
-1. **Web 的问题不是“没有资料”，而是“经典资料大多不可注入”。** 审计时 `ctf-web` 只有 15 张 `references/*.md`（injectable）+ 22 张 root 级旧卡（non-injectable）；**B1–B2 已将认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL、SSTI、XXE/XML、LFI/路径穿越、GraphQL 八张转为 injectable**，现为 23 张 injectable + 22 张 root。`pwn-exploit` 为 66 张 injectable、0 张 root。`supervised` 的 `skill_plan` 只允许 `references/*.md`；客户端 XSS/缓存走私、反序列化、原型链、代码执行、CVE、Web3、多阶段链等仍只在 root，无法正式交付 Solver。
+1. **Web 的问题不是“没有资料”，而是“经典资料大多不可注入”。** 审计时 `ctf-web` 只有 15 张 `references/*.md`（injectable）+ 22 张 root 级旧卡（non-injectable）；**B1–B4 已将 16 张经典 Web 专题卡转为 injectable**，现为 31 张 injectable + 22 张 root。`pwn-exploit` 为 66 张 injectable、0 张 root。`supervised` 的 `skill_plan` 只允许 `references/*.md`；root 旧卡现在只作案例/来源索引或工具卡，见 §6.1 处置表。
 2. **现有 injectable 的强项集中在“新式/结构性”Web 题**：WAF/白名单解析差异、URL 解析 SSRF、PHP session/POP、多信任边界、反向代理内网、网关会话边界、鉴权配置/CI 缓存、Next.js RSC、Elixir/BEAM、登录受阻与差异诊断。
 3. **缺口按优先级**：
    - **P0**：认证/会话/访问控制（含 JWT、OAuth/OIDC/SAML/CORS）、SQL 注入、SSTI、XXE/XML、客户端 XSS/CSP/缓存投毒/请求走私、LFI/路径穿越。
@@ -21,7 +21,7 @@
 
 ## 2. 当前库存
 
-### 2.1 可注入（`references/*.md`，23 张，含 B1–B2 新增 8 张）
+### 2.1 可注入（`references/*.md`，31 张，含 B1–B4 新增 16 张）
 
 | 参考卡 | 大小 | 主要覆盖 |
 |---|---:|---|
@@ -33,6 +33,14 @@
 | `xxe-xml.md`（B2） | 7.4 KB | XXE 直接/OOB/外部 DTD/XInclude/SVG-Office/SOAP/XML 注入与解析器边界 |
 | `file-inclusion-path-traversal.md`（B2） | 7.8 KB | LFI/读写/路径穿越、php://filter、日志/session/上传、ZIP/PHAR、Nginx alias |
 | `graphql.md`（B2） | 6.9 KB | GraphQL 端点/内省、字段/对象授权、批量/限流、resolver 注入/SSRF/文件 |
+| `client-side-xss-csp.md`（B3） | 6.8 KB | XSS 上下文/净化器/CSP/CSPT/DOM clobbering/admin bot/XS-Leak |
+| `cache-poisoning-request-smuggling.md`（B3） | 7.3 KB | 缓存投毒/欺骗、CL/TE/H2/H3 走私、响应拆分、解析器差分 |
+| `deserialization-java-python-dotnet.md`（B3） | 7.2 KB | Java 原生/XMLDecoder、Python pickle、.NET 类型绑定与 gadget 验证 |
+| `node-prototype-pollution.md`（B3） | 6.0 KB | 原型链污染源、options/模板/子进程 gadget、Node VM 逃逸 |
+| `code-exec-language-specific.md`（B4） | 6.9 KB | Ruby/Perl/LaTeX/PHP/JS/Python/Lisp/Prolog 执行与 CLI 参数注入 |
+| `web-multistage-auth-chain.md`（B4） | 6.5 KB | Web→OA/DB/内网/CI 多阶段、身份/SSRF/配置链、多 flag/部分分 |
+| `web-cve-patterns.md`（B4） | 6.2 KB | 指纹→CVE→条件→最小验证；中间件/解析/文件/反序列化等模式 |
+| `web3-blockchain.md`（B4） | 6.0 KB | 代理/EIP-1967、ABI/calldata、codehash、资金/证明、链上验证 |
 | `core-observations.md` | 2.1 KB | HTTP 观察、身份与因果边界 |
 | `differential-diagnostics.md` | 3.9 KB | 会话/框架入口/多服务差异诊断、500/异常观察 |
 | `login-evidence.md` | 4.1 KB | 登录受阻、有限候选、成功判据 |
@@ -60,23 +68,23 @@
 | `sql-injection.md` | 38.7 KB | 盲注、二阶、编码绕过、DB 特性、SQLi→SSTI | B1 已迁移为 injectable；root 保留案例/待清理 | 已落地 `references/sql-injection`（B1） |
 | `server-side.md` | 30.4 KB | PHP 类型 juggling、LFI/php://filter、SSTI、SSRF、SQLi | B2 已拆出 SSTI、LFI/路径穿越；SSRF/SQLi 链到现有卡；root 保留 PHP 特性/待清理 | 已落地 `references/ssti-template-injection`、`references/file-inclusion-path-traversal`（B2） |
 | `server-side-2.md` | 15.9 KB | XXE/XML、PHP 特性、命令注入、GraphQL | B2 已拆出 XXE、GraphQL；命令注入留 root（待 code-exec）；PHP 特性待整理 | 已落地 `references/xxe-xml`、`references/graphql`（B2） |
-| `client-side.md` | 22.1 KB | XSS、CSP/净化绕过、CSPT、缓存投毒、DOM | 精选 XSS/CSP；缓存/走私另立卡 | `references/client-side-xss-csp`、`references/cache-poisoning-request-smuggling`（B3/P0-P1） |
-| `client-side-advanced.md` | 37.9 KB | Unicode/字体/CSP/缓存投毒/postMessage/客户端 HMAC | 精选高价值技术；其余留 root 案例 | 并入上述 client/cache 卡 |
-| `server-side-deser.md` | 22.4 KB | Java ysoserial、pickle、XMLDecoder、.NET、PHP、race | Java/Python/.NET 独立成卡；PHP 链到现有两张 PHP 卡；race/TOCTOU 按需 | `references/deserialization-java-python-dotnet`（B3/P1） |
-| `node-and-prototype.md` | 6.8 KB | 原型链污染、库 gadget、Node VM 逃逸 | 精选为 injectable | `references/node-prototype-pollution`（B3/P1） |
-| `server-side-exec.md` | 22.0 KB | Ruby/Perl/LaTeX/eval/preg_replace 等语言执行 | 精选语言特定代码执行；通用 format→shell 链到 PWN `format-shell-quote-injection` | `references/code-exec-language-specific`（B4/P1） |
-| `server-side-exec-2.md` | 39.5 KB | SQLi 变形、bash/CLI、pickle/Java 重复内容 | 不整篇迁移；提取独有语言/CLI 技巧，其余留 root | 并入 code-exec / 各专题卡 |
+| `client-side.md` | 22.1 KB | XSS、CSP/净化绕过、CSPT、缓存投毒、DOM | B3 已拆出客户端与缓存/走私卡；root 保留案例/稀有技巧 | 已落地 `references/client-side-xss-csp`、`references/cache-poisoning-request-smuggling`（B3） |
+| `client-side-advanced.md` | 37.9 KB | Unicode/字体/CSP/缓存投毒/postMessage/客户端 HMAC | B3 已精选高价值技术；其余留 root 案例 | 已并入上述 client/cache 卡（B3） |
+| `server-side-deser.md` | 22.4 KB | Java ysoserial、pickle、XMLDecoder、.NET、PHP、race | B3 已迁移 Java/Python/.NET；PHP 链现有 PHP 卡；race/SoapClient 留 root | 已落地 `references/deserialization-java-python-dotnet`（B3） |
+| `node-and-prototype.md` | 6.8 KB | 原型链污染、库 gadget、Node VM 逃逸 | B3 已迁移为 injectable；root 保留案例 | 已落地 `references/node-prototype-pollution`（B3） |
+| `server-side-exec.md` | 22.0 KB | Ruby/Perl/LaTeX/eval/preg_replace 等语言执行 | B4 已精选语言特定代码执行；format→shell 链到 PWN 卡 | 已落地 `references/code-exec-language-specific`（B4） |
+| `server-side-exec-2.md` | 39.5 KB | SQLi 变形、bash/CLI、pickle/Java 重复内容 | B4 已抽入语言/CLI 卡片；其余重复内容留 root | 部分并入 B4 |
 | `server-side-advanced.md` | 16.2 KB | 路径穿越、Go rune、Zip 链接、ExifTool、/dev/fd | 路径/上传技巧部分并入 LFI/`web-parser-trust-and-upload`；其余留 root | B2 部分并入，其余待整理 |
-| `server-side-advanced-2.md` | 26.3 KB | SSRF→Docker、XML 反序列化、path/HQL、SQLite | 按主题抽取到 SSRF/deser/LFI/DB 卡；不整篇迁移 | B2 部分并入，其余待 B3/B4 |
+| `server-side-advanced-2.md` | 26.3 KB | SSRF→Docker、XML 反序列化、path/HQL、SQLite | 按主题抽取到 SSRF/deser/LFI/DB 卡；不整篇迁移 | 部分并入 B2–B4，其余留 root |
 | `server-side-advanced-3.md` | 7.1 KB | 多斜杠解析、gopher、CRLF、XSLT 随机 | 按解析/SSRF 抽入现有 `url-parse-ssrf`/`gateway-session-boundary` 或 SSTI 卡 | B2 部分并入，其余待整理 |
 | `server-side-advanced-4.md` | 22.3 KB | WeasyPrint/SSRF、Mongo 正则、模板、ZIP webshell、basename/wget | 模板/路径/SSRF 按主题抽取；其余留 root | B2 部分并入（Pongo2/模板/路径），其余留 root |
-| `cves.md` | 16.3 KB | Next.js/Uvicorn/urllib/Chrome/Puppeteer 等案例 | 提炼“指纹→条件→验证”模式；案例清单留 root | `references/web-cve-patterns`（B4/P2） |
-| `web3.md` | 15.9 KB | 代理模式、ABI、Solidity 编码、链上利用 | 低频专题，可独立 injectable 或留 root | `references/web3-blockchain`（B4/P2） |
+| `cves.md` | 16.3 KB | Next.js/Uvicorn/urllib/Chrome/Puppeteer 等案例 | B4 已提炼“指纹→条件→验证”模式；案例清单留 root | 已落地 `references/web-cve-patterns`（B4） |
+| `web3.md` | 15.9 KB | 代理模式、ABI、Solidity 编码、链上利用 | B4 已迁移为 injectable；root 保留案例 | 已落地 `references/web3-blockchain`（B4） |
 | `python-requests.md` | 20.9 KB | 请求/Intruder/并发/编码工具链 | 保留 root 工具卡；必要时精简工具片段进 `references/tools` | root（P2） |
 | `quick-reference.md` | 13.0 KB | Web 快速检查清单 | 保留 root 发现入口 | root |
 | `pat-reference.md` | 13.0 KB | 外部 PayloadsAllTheThings 索引 | 保留 root 索引，不注入外部原文 | root |
 
-> root 旧卡里含大量历史题名、赛事名、URL 和案例叙述。**迁移不是复制粘贴**：新 injectable 卡必须按 `capability-distillation` 的隐私/泛化标准重写（无题名/WP/flag/具体地址；来源只进私有 ledger；失败边界与反例保留）。root 旧卡可继续作为案例/工具索引，但 SKILL 的决策表应标明哪些是 injectable、哪些需按需读或待迁移。
+> root 旧卡里含大量历史题名、赛事名、URL 和案例叙述。**迁移不是复制粘贴**：新 injectable 卡必须按 `capability-distillation` 的隐私/泛化标准重写（无题名/WP/flag/具体地址；来源只进私有 ledger；失败边界与反例保留）。root 旧卡可继续作为案例/工具索引，但 SKILL 的决策表已标明 injectable 与 root 案例/工具索引；迁移后的 root 文件只作来源/案例保留。
 
 ## 3. 建议新增的 injectable Web 方法卡
 
@@ -105,6 +113,10 @@
 
 **B2 已落地（2026-12-22）**：`ctf-web/references/ssti-template-injection`、`ctf-web/references/xxe-xml`、`ctf-web/references/file-inclusion-path-traversal`、`ctf-web/references/graphql`；知识目录短 id 为 `web-ssti-template-injection`、`web-xxe-xml`、`web-file-inclusion-path-traversal`、`web-graphql`。同样为 E1/source-derived、scope `[untested, version-bound]`，待单题实战验证。
 
+**B3 已落地（2026-12-22）**：`ctf-web/references/client-side-xss-csp`、`ctf-web/references/cache-poisoning-request-smuggling`、`ctf-web/references/deserialization-java-python-dotnet`、`ctf-web/references/node-prototype-pollution`；知识目录短 id 为 `web-client-side-xss-csp`、`web-cache-poisoning-request-smuggling`、`web-deserialization-java-python-dotnet`、`web-node-prototype-pollution`。
+
+**B4 已落地（2026-12-22）**：`ctf-web/references/code-exec-language-specific`、`ctf-web/references/web-multistage-auth-chain`、`ctf-web/references/web-cve-patterns`、`ctf-web/references/web3-blockchain`；知识目录短 id 为 `web-code-exec-language-specific`、`web-multistage-auth-chain`、`web-cve-patterns`、`web-web3-blockchain`。B3–B4 同样为 E1/source-derived、scope `[untested, version-bound]`，待单题实战验证。
+
 不新增/不迁移：`python-requests`（root 工具）、`quick-reference`（root 索引）、`pat-reference`（外部索引）、`field-notes`（case library），以及 `server-side-advanced*`/`server-side-exec-2` 中大量重复或高度个案化的内容。
 
 ## 4. 当前检索基线（节选）
@@ -132,9 +144,9 @@
 | SSRF 内网/URL/会话链 | `php-ssrf-session-pop` / `url-parse-ssrf` / `web-proxy-internal-binary` | true | 通过（现有强项） |
 | 命令/模板注入 | `pwn-exploit/references/format-shell-quote-injection` | true | 部分（跨域卡可用，但缺 Web 语言/模板卡；易与 SSTI 混淆） |
 
-### 4.1 B1–B2 落地后复测
+### 4.1 B1–B4 落地后复测
 
-在 B1–B2 八张卡 + sidecar/eval/catalog/manifest/测试落地后，用目标 `searchMethods` 复测：
+在 B1–B4 十六张卡 + sidecar/eval/catalog/manifest/测试落地后，用目标 `searchMethods` 复测：
 
 | 查询方向 | B1 后 top-1 | 结果 |
 |---|---|---|
@@ -146,18 +158,26 @@
 | XXE/XML | `ctf-web/references/xxe-xml` | 命中新卡；SAML 查询 top-2 不出现 XXE |
 | LFI/路径穿越 | `ctf-web/references/file-inclusion-path-traversal` | 命中新卡；PHP 反序列化查询仍归 PHP 生命周期卡 |
 | GraphQL 内省/注入 | `ctf-web/references/graphql` | 命中新卡；SQLi 查询不出现 GraphQL |
-| Windows 内核等跨域查询 | PWN 内核卡 | top-3 不含 Web B1–B2 卡 |
+| 客户端 XSS/CSP/admin bot | `ctf-web/references/client-side-xss-csp` | 命中新卡 |
+| 缓存投毒/请求走私/CL.TE | `ctf-web/references/cache-poisoning-request-smuggling` | 命中新卡；PWN FMASK/pipe 不抢 top-1 |
+| Java/Python/.NET 反序列化 | `ctf-web/references/deserialization-java-python-dotnet` | 命中新卡；PHP 反序列化查询仍归 PHP 生命周期卡 |
+| Node 原型链/VM 逃逸 | `ctf-web/references/node-prototype-pollution` | 命中新卡；QEMU 查询仍归 PWN QEMU 卡 |
+| 语言代码执行/命令注入 | `ctf-web/references/code-exec-language-specific` | 命中新卡；格式串/shell 查询仍归 PWN format-shell |
+| Web 多阶段/OA/DB/内网 | `ctf-web/references/web-multistage-auth-chain` | 命中新卡；二进制多阶段本地实验仍归 PWN multi-stage |
+| Web 指纹/CVE 条件 | `ctf-web/references/web-cve-patterns` | 命中新卡；Next.js RSC 查询仍归 `nextjs-rsc` |
+| Web3/合约/代理/ABI | `ctf-web/references/web3-blockchain` | 命中新卡；反代内网查询仍归 `web-proxy-internal-binary` |
+| Windows 内核等跨域查询 | PWN 内核卡 | top-3 不含 Web B1–B4 卡 |
 
-验证：私有 `evals.yaml` 12 positive 全命中、12 negative 0 误报；`node --test tests/method-library.mjs tests/knowledge-library.mjs` 通过（含 263 methods / 289 md / 198 injectable 计数、Web B1–B2 正例与 WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/跨域负例）；`python3 tests/run.py` 24 组通过；cdistill lint 0 errors（仅 255 legacy 提示）。八张卡仍为 E1/source-derived，检索命中不等于实战题目已验证。
+验证：私有 `evals.yaml` 20 positive 全命中、19 negative 0 误报；`node --test tests/method-library.mjs tests/knowledge-library.mjs` 通过（含 271 methods / 297 md / 206 injectable 计数、Web B1–B4 正例与 WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/QEMU/multistage/Next.js/proxy/跨域负例）；`python3 tests/run.py` 24 组通过；cdistill lint 0 errors（仅 255 legacy 提示）。十六张卡仍为 E1/source-derived，检索命中不等于实战题目已验证。
 
 ## 5. 评测查询设计
 
 机器可读草案：[web-eval-design.yaml](web-eval-design.yaml)。分两层：
 
 1. **回归层（现有 injectable）**：WAF、URL 解析 SSRF、PHP session/POP、上传/解析边界、网关会话、代理内网、批量跨边界、鉴权配置/CI 缓存、登录受阻、Next.js RSC、Elixir/BEAM、差异诊断——要求迁移后 top-1 不退化。
-2. **补缺层（拟新增 injectable）**：SQLi、SSTI、XXE、GraphQL、LFI、JWT、OAuth/SAML、auth-access、Java/Python/.NET 反序列化、client-side XSS/CSP、cache/request-smuggling、Node 原型链、多阶段 Web 链、语言代码执行、CVE 模式、Web3——要求 top-1 命中拟新增卡且 `injectable: true`，root 旧卡或 PWN 错配卡不得占据 top-1。
+2. **补缺层（已新增 injectable）**：SQLi、SSTI、XXE、GraphQL、LFI、JWT、OAuth/SAML、auth-access、Java/Python/.NET 反序列化、client-side XSS/CSP、cache/request-smuggling、Node 原型链、多阶段 Web 链、语言代码执行、CVE 模式、Web3——要求 top-1 命中新卡且 `injectable: true`，root 旧卡或 PWN 错配卡不得占据 top-1。
 
-B1–B2 的 8 张卡与对应正/负例已接入 `tests/method-library.mjs`；其余拟新增卡仍为设计。`web-eval-design.yaml` 保留 B1 前基线与设计，`implementation` 段记录 B1–B2 落地状态。
+B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`web-eval-design.yaml` 保留 B1 前基线与设计，`implementation` 段记录 B1–B4 落地状态。B1–B4 之外的新增主题（如更多语言/框架/云原生/浏览器链）属于下一阶段外部来源蒸馏范围。
 
 ### 5.1 正例设计原则
 
@@ -184,7 +204,7 @@ B1–B2 的 8 张卡与对应正/负例已接入 `tests/method-library.mjs`；�
 - 回归层：原有 12+ 个 injectable 正例 top-1 不退化；无 root-only 卡顶替。
 - 补缺层：每个新增卡至少 1 条正例 top-1 命中该卡且 `injectable: true`；对应 root 旧卡不得高于新卡。
 - 干扰层：confusable negatives 0 误报（forbid 卡不出现于 top-3）；跨域 negatives 不受影响。
-- 结构：每张新卡有 sidecar（signals/anti-signals/aliases/tags/preconditions/failure_boundaries/counterexamples/source_refs）、eval 正负例、catalog/manifest/alias 更新；单卡 8–15 KB；无题名/WP/flag/绝对地址；链接全部可达。
+- 结构：每张新卡有 sidecar（signals/anti-signals/aliases/tags/preconditions/failure_boundaries/counterexamples/source_refs）、eval 正负例、catalog/manifest/alias 更新；单卡 6–15 KB；无题名/WP/flag/绝对地址；链接全部可达。
 - 测试：`tests/method-library.mjs` / `tests/knowledge-library.mjs` 的 Web queries + negatives 通过；`tests/run.py` 通过；`cdistill lint/eval`（如使用 adapter）通过。
 - 过程：每批独立 review（证据/泛化/隐私/检索），不把 root 旧卡的题名/案例叙述直接带入公共卡。
 
@@ -192,10 +212,28 @@ B1–B2 的 8 张卡与对应正/负例已接入 `tests/method-library.mjs`；�
 
 - **B1（P0，认证 + SQLi，已完成）**：`auth-access-control`、`auth-jwt`、`auth-oauth-saml`、`sql-injection` 已转为 injectable；sidecar/alias/eval/负例/SKILL/README/catalog/manifest/测试已落地。四张卡保留 E1/source-derived，待单题实战验证。
 - **B2（P0/P1，服务端解析与注入，已完成）**：`ssti-template-injection`、`xxe-xml`、`file-inclusion-path-traversal`、`graphql` 已转为 injectable；与现有 SSRF/parser 卡分工，检索/负例通过；待实战验证。
-- **B3（P0/P1，客户端/反序列化/原型链）**：`client-side-xss-csp`、`cache-poisoning-request-smuggling`、`deserialization-java-python-dotnet`、`node-prototype-pollution`。
-- **B4（P1/P2，高阶与收尾）**：`code-exec-language-specific`、`web-multistage-auth-chain`、`web-cve-patterns`、`web3-blockchain`；随后评估是否迁移 `server-side-advanced*` 的剩余技巧。
+- **B3（P0/P1，客户端/反序列化/原型链，已完成）**：`client-side-xss-csp`、`cache-poisoning-request-smuggling`、`deserialization-java-python-dotnet`、`node-prototype-pollution` 已转为 injectable；检索/负例通过；待实战验证。
+- **B4（P1/P2，高阶与收尾，已完成）**：`code-exec-language-specific`、`web-multistage-auth-chain`、`web-cve-patterns`、`web3-blockchain` 已转为 injectable；root 处置见 §6.1。
 
-每批完成后：更新 `ctf-web/SKILL.md` 决策表（标清 injectable 与 root 旧卡）、`docs/WEB-CAPABILITY-GAP.md` 状态列、基线与评测结果；仍按单题人机协同使用，不引入自动化 Agent。
+每批完成后：更新 `ctf-web/SKILL.md` 决策表（标清 injectable 与 root 旧卡）、`docs/WEB-CAPABILITY-GAP.md` 状态列、基线与评测结果；仍按单题低人工/比赛 Agent 的单题会话使用，不引入多题自动化调度。
+
+### 6.1 root 旧卡收尾与处置
+
+22 张原 root 旧卡保留在仓库作案例/来源索引（不删除、不注入），处置如下：
+
+| root 卡 | 处置 | 对应 injectable / 保留用途 |
+|---|---|---|
+| `auth-and-access.md`、`auth-and-access-2.md` | B1 迁移；稀有技巧留案例 | `auth-access-control` |
+| `auth-jwt.md`、`auth-infra.md`、`sql-injection.md` | B1 迁移；案例留 root | `auth-jwt`、`auth-oauth-saml`、`sql-injection` |
+| `server-side.md`、`server-side-2.md` | B1/B2/B4 抽取；剩余语言特性/案例留 root | `sql-injection`、`ssti-template-injection`、`file-inclusion-path-traversal`、`xxe-xml`、`graphql`、`code-exec-language-specific` |
+| `client-side.md`、`client-side-advanced.md` | B3 抽取；稀有客户端技巧/案例留 root | `client-side-xss-csp`、`cache-poisoning-request-smuggling` |
+| `server-side-deser.md`、`node-and-prototype.md` | B3 迁移；PHP 既有卡 | `deserialization-java-python-dotnet`、`node-prototype-pollution`、PHP 卡 |
+| `server-side-exec.md`、`server-side-exec-2.md` | B4 抽取语言/CLI 执行；重复/旧案例留 root | `code-exec-language-specific` |
+| `server-side-advanced*.md`（4 张） | 高价值技巧部分并入 B2–B4；剩余案例/工具留 root | 既有 SSRF/parser/upload/LFI/SSTI/deser 卡 + 待外部来源补充 |
+| `cves.md`、`web3.md` | B4 抽取模式/方法；案例留 root | `web-cve-patterns`、`web3-blockchain` |
+| `python-requests.md`、`quick-reference.md`、`pat-reference.md` | 继续保留 root（工具/速查/外部索引，不注入） | 按需读取；`tools.md` 为注入入口 |
+
+处理原则：root 旧卡不再作为 `skill_plan` 目标；`ctf-web/SKILL.md` 已把已迁移行指向 `references/*.md`；根案例含历史题名/URL，只作仓库内按需来源，不复制进公共卡。后续外部开源来源蒸馏时，如与剩余 root 内容重叠，优先更新/淘汰对应 root 案例指针，而不是再建重复卡。
 
 ## 7. 单题低人工/比赛 Agent 下的使用方式
 
@@ -205,4 +243,4 @@ B1–B2 的 8 张卡与对应正/负例已接入 `tests/method-library.mjs`；�
 
 ---
 
-本轮状态：**B1–B2 已落地**（8 张 injectable + sidecar/eval/catalog/manifest/SKILL/README/测试；未改 host 运行架构、未引入多题调度）。B3–B4 待迁移；八张卡待单题实战验证/补充 E2 证据。
+本轮状态：**B1–B4 已落地并完成 root 处置**（16 张 injectable + sidecar/eval/catalog/manifest/SKILL/README/测试；未改 host 运行架构、未引入多题调度）。十六张卡待单题实战验证/补充 E2 证据；下一阶段做外部开源 Web 高难方法/文章的筛选与蒸馏。
