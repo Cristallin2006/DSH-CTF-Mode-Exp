@@ -1,6 +1,6 @@
 # 逆向能力盘点与强网杯难度评估
 
-日期：2026-12-22。基于当前 `method-index.json`（283 methods 时点；Wave C 后 287/222 injectable 总体不变，Rev 部分不变）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录。结论先说：
+日期：2026-12-22。基于当前 `method-index.json`（转化收尾后 299 methods / 234 injectable；Rev 部分不变）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录。结论先说：
 
 - **方法卡转化**：Rev 技术方法卡已基本全部为 injectable（63 张 / 约 320.5 KB）；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
 - **强网杯逆向“游刃有余”**：**目前不能承诺**。对 2026 强网杯 3 道 Reverse 的具体题型，卡片有直接覆盖（3/3 WP 已映射到专门卡片）；但缺少盲测验证（E2）、长周期/多届 QWB 难度的实战统计、以及重 VM/混淆/WASM/Android native/.NET/Go-Rust/约束爆炸等未验证分支。更准确说：**有较强的方法储备和针对性卡片，但离“稳、快、无人工、游刃有余”还缺一轮真实盲测与失败驱动补强。**

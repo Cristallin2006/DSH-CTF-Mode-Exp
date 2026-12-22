@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 287, 'method count');
+check(index.methods.length === 299, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 313, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 325, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 222, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 234, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('313 skill markdown files classified (287 methods, 18 skill entries, 8 case libraries)');
-checks.push('222 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('325 skill markdown files classified (299 methods, 18 skill entries, 8 case libraries)');
+checks.push('234 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -67,6 +67,13 @@ check(webWaveBCards.every(name => methods.get('ctf-web/references/' + name)?.inj
 const webWaveCCards = ['websocket-realtime-protocols','cloud-ssrf-internal-chains','dependency-confusion-ci-supply-chain','browser-extension-reverse'];
 check(webWaveCCards.every(name => methods.has('ctf-web/references/' + name)), 'Wave C realtime/cloud/supply-chain/extension cards indexed');
 check(webWaveCCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave C cards are injectable');
+const cryptoRefs = ['rsa-attacks','ecc-and-isogeny','lattice-lwe-pq','prng-lfsr-stream','block-modes-and-hash','classic-dh-exotic','zkp-and-solvers'];
+const miscRefs = ['encodings-media','python-bash-jails','games-vms-constraints','dns-linux-privesc','rf-sdr-and-tooling'];
+check(cryptoRefs.every(name => methods.has('ctf-crypto/references/' + name) && methods.get('ctf-crypto/references/' + name)?.injectable === true), 'crypto conversion cards indexed and injectable');
+check(miscRefs.every(name => methods.has('ctf-misc/references/' + name) && methods.get('ctf-misc/references/' + name)?.injectable === true), 'misc conversion cards indexed and injectable');
+const trafficRefs = ['pcap-triage','protocol-reversing','tunnels','usb-hid','wifi-tls'];
+check(trafficRefs.every(name => methods.has('traffic-analysis/references/' + name) && methods.get('traffic-analysis/references/' + name)?.injectable === true), 'traffic-analysis cards are all injectable');
+
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
 checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
@@ -187,6 +194,18 @@ const casesQueries = [
   ['SSRF 云元数据 IMDSv2 gopher Redis Docker K8s 内网', 'ctf-web/references/cloud-ssrf-internal-chains'],
   ['依赖混淆 供应链 npm PyPI 构建缓存 制品污染 CI', 'ctf-web/references/dependency-confusion-ci-supply-chain'],
   ['浏览器扩展逆向 CRX MV3 service worker 权限 nativeMessaging', 'ctf-web/references/browser-extension-reverse'],
+  ['RSA 小指数 共模 Wiener Boneh-Durfee 部分因子', 'ctf-crypto/references/rsa-attacks'],
+  ['ECC 小阶 无效曲线 ECDSA nonce 重用 同源', 'ctf-crypto/references/ecc-and-isogeny'],
+  ['格 LLL LWE HNP 截断 LCG Coppersmith', 'ctf-crypto/references/lattice-lwe-pq'],
+  ['MT19937 LFSR 流密码 PRNG 预测', 'ctf-crypto/references/prng-lfsr-stream'],
+  ['AES-GCM nonce 重用 padding oracle 哈希长度扩展', 'ctf-crypto/references/block-modes-and-hash'],
+  ['维吉尼亚 XOR OTP 重用 DH 小群 辫子群', 'ctf-crypto/references/classic-dh-exotic'],
+  ['ZKP Z3 SMT 约束 混淆电路 Shamir', 'ctf-crypto/references/zkp-and-solvers'],
+  ['编码 IEEE754 UTF-16 BCD Gray code SMS PDU', 'ctf-misc/references/encodings-media'],
+  ['pyjail bash jail 绕过 受限 shell', 'ctf-misc/references/python-bash-jails'],
+  ['WASM 游戏 Z3 约束 De Bruijn Brainfuck', 'ctf-misc/references/games-vms-constraints'],
+  ['DNS IXFR NSEC 重绑定 Linux 提权 sudo monit', 'ctf-misc/references/dns-linux-privesc'],
+  ['RF SDR IQ QAM CyberChef CTFd API', 'ctf-misc/references/rf-sdr-and-tooling'],
 ];
 for (const [query, expected] of casesQueries) {
   const result = searchMethods({observations: query, limit: 5});
@@ -254,6 +273,18 @@ const webConfusables = [
   ['SSRF 云元数据 IMDSv2 gopher Redis Docker K8s 内网', 'ctf-web/references/cloud-ssrf-internal-chains'],
   ['依赖混淆 供应链 npm PyPI 构建缓存 制品污染 CI', 'ctf-web/references/dependency-confusion-ci-supply-chain'],
   ['浏览器扩展逆向 CRX MV3 service worker 权限 nativeMessaging', 'ctf-web/references/browser-extension-reverse'],
+  ['RSA 小指数 共模 Wiener Boneh-Durfee 部分因子', 'ctf-crypto/references/rsa-attacks'],
+  ['ECC 小阶 无效曲线 ECDSA nonce 重用 同源', 'ctf-crypto/references/ecc-and-isogeny'],
+  ['格 LLL LWE HNP 截断 LCG Coppersmith', 'ctf-crypto/references/lattice-lwe-pq'],
+  ['MT19937 LFSR 流密码 PRNG 预测', 'ctf-crypto/references/prng-lfsr-stream'],
+  ['AES-GCM nonce 重用 padding oracle 哈希长度扩展', 'ctf-crypto/references/block-modes-and-hash'],
+  ['维吉尼亚 XOR OTP 重用 DH 小群 辫子群', 'ctf-crypto/references/classic-dh-exotic'],
+  ['ZKP Z3 SMT 约束 混淆电路 Shamir', 'ctf-crypto/references/zkp-and-solvers'],
+  ['编码 IEEE754 UTF-16 BCD Gray code SMS PDU', 'ctf-misc/references/encodings-media'],
+  ['pyjail bash jail 绕过 受限 shell', 'ctf-misc/references/python-bash-jails'],
+  ['WASM 游戏 Z3 约束 De Bruijn Brainfuck', 'ctf-misc/references/games-vms-constraints'],
+  ['DNS IXFR NSEC 重绑定 Linux 提权 sudo monit', 'ctf-misc/references/dns-linux-privesc'],
+  ['RF SDR IQ QAM CyberChef CTFd API', 'ctf-misc/references/rf-sdr-and-tooling'],
 ];
 for (const [query, expected] of webConfusables) {
   const result = searchMethods({observations: query, limit: 5});
@@ -348,6 +379,19 @@ for (const [query, expected] of waveCLookalikes) {
   assert.equal(result.matches[0]?.id, expected, 'Wave C lookalike top result for: ' + query);
 }
 checks.push('Wave C cards rank first for WebSocket/cloud-SSRF/dependency/extension queries; SSRF-session/XSS/client-signing/CI-cache lookalikes keep original top-1; Windows top-3 excludes all new Web cards');
+const crossDomainLookalikes = [
+  ['DNS 隧道 pcap 提取', 'traffic-analysis/references/tunnels'],
+  ['流量分析 pcap 协议重组', 'traffic-analysis/references/protocol-reversing'],
+  ['RSA 已知部分因子 小根 单因子解密', 'ctf-crypto/references/rsa-known-bits-fault'],
+  ['Falcon tree bit flip least squares recovery', 'ctf-crypto/references/falcon-tree-noisy-ls'],
+  ['WebSocket CSWSH Socket.IO SSE 跨站劫持 逐消息授权', 'ctf-web/references/websocket-realtime-protocols'],
+  ['DNS IXFR NSEC 重绑定 Linux 提权 sudo monit', 'ctf-misc/references/dns-linux-privesc'],
+];
+for (const [query, expected] of crossDomainLookalikes) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'cross-domain lookalike top result for: ' + query);
+}
+checks.push('crypto/misc/traffic cross-domain queries keep expected top-1 (traffic tunnels, pcap protocol, known-bits RSA, Falcon, WebSocket, DNS/Linux)');
 checks.push('Web B1-B4 cards rank first for representative auth/JWT/OAuth/SQLi/SSTI/XXE/LFI/GraphQL/XSS/cache/deser/prototype/code-exec/multistage/CVE/Web3 queries; WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/QEMU/multistage/Next.js/proxy/Windows lookalikes respect cross-domain exclusions');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');

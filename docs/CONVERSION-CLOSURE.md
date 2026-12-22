@@ -1,0 +1,84 @@
+# 转化收尾报告（2026-12-22）
+
+目标：把 root 旧卡中仍有独立技术主题、但尚未有 injectable 方法卡的领域收尾——本轮补齐 **ctf-crypto** 与 **ctf-misc**；同时核查 **traffic-analysis**、ctf-attack-chain、android-re、re-*、analysis-* 等其它 skill 的转化状态。
+
+## 1. 全 skill 转化状态
+
+| Skill | injectable | root | 状态 |
+|---|---:|---:|---|
+| `pwn-exploit` | 66 | 0 | 已全 injectable（17 原卡 + 49 新增/WP） |
+| `ctf-web` | 47 | 22 | 经典 root 主题已由 B1–B4（16 张）+ Wave A/B/C（16 张）覆盖；剩余 root 为 legacy 深度来源/工具索引（见 §3） |
+| `ctf-crypto` | **16** | 19 | **本轮补齐 7 张**（RSA/ECC/格-PQ/PRNG-流/分组-哈希/古典-DH-异域/ZKP-求解）；root 保留为深度模板/quick-reference |
+| `ctf-misc` | **11** | 14 | **本轮补齐 5 张**（编码媒体/语言沙箱/游戏 VM 约束/DNS-Linux/RF-工具）；root 保留为深度模板/quick-reference |
+| `ghidra-static` | 20 | 0 | 已全 injectable |
+| `re-dynamic` | 16 | 0 | 已全 injectable |
+| `re-triage` | 13 | 0 | 已全 injectable |
+| `ghidra-core` | 8 | 10 | injectable 为方法/接口；10 张 root 为 **ghidra-rpc 引擎/vendor 文档**（非技术卡，按需读） |
+| `re-unpack` | 2 | 0 | 已全 injectable |
+| `android-re` | 4 | 0 | 已全 injectable（4 张/15.8 KB，深度可后续扩） |
+| `traffic-analysis` | 6 | 0 | **已全 injectable**（pcap-triage/protocol-reversing/tunnels/usb-hid/wifi-tls/tools）；无 root 待转化，深度偏薄见 §4 |
+| `ctf-attack-chain` | 6 | 0 | 已全 injectable |
+| `vuln-audit` | 3 | 0 | 已全 injectable |
+| `analysis-orchestration` | 8 | 0 | 已全 injectable |
+| `analysis-memory` | 4 | 0 | 已全 injectable |
+| `analysis-session` | 4 | 0 | 已全 injectable |
+| `ctf-supervisor` | 0 | 0 | 入口/路由类，无方法卡 |
+| `ctf-mode` | 0 | 0 | 入口/路由类，无方法卡 |
+| **合计** | **234** | **65** | 299 methods / 325 md |
+
+> `ctf-forensics` 不在本仓库内，是 profile/全局可用 skill；其磁盘/内存/时间线取证不在本轮 CTF skill 转化范围；本仓库的 pcap 取证由 `traffic-analysis` 承担。
+
+## 2. 本轮新增卡片与 root 映射
+
+### ctf-crypto（7 张，约 30.6 KB）
+
+| 新 injectable 卡 | 覆盖 root 主题 | 关键方法 |
+|---|---|---|
+| `references/rsa-attacks.md` | `rsa-attacks.md`、`rsa-attacks-2.md` | 小指数/共模/Wiener/Boneh-Durfee/Coppersmith/部分信息/非互素/参数/同态/批量 GCD |
+| `references/ecc-and-isogeny.md` | `ecc-attacks.md`、`advanced-math.md` 部分 | 小阶/无效曲线/异常曲线/Pohlig-Hellman/ECDSA nonce/ECDH 校验/同源识别 |
+| `references/lattice-lwe-pq.md` | `lattice-and-lwe.md`、`post-quantum.md` | LLL/BKZ、HNP/截断 LCG、LWE embedding、Coppersmith、ML-KEM/Falcon/estimator |
+| `references/prng-lfsr-stream.md` | `prng.md`、`prng-attacks.md`、`stream-ciphers.md` | MT19937/LCG/LFSR-BM/相关攻击/流密码/OTP 重用 |
+| `references/block-modes-and-hash.md` | `modern-ciphers.md` ~ `modern-ciphers-4.md` | ECB/CBC/CTR/OFB/CFB、padding oracle/GCM/ChaCha nonce 重用、长度扩展/碰撞/CRC/SPN |
+| `references/classic-dh-exotic.md` | `classic-ciphers.md`、`dh-attacks.md`、`exotic-crypto*.md` | 古典/OTP/XOR、DH 小群/p-1 平滑/Lim-Lee、辫子群/BB84/Paillier/热带半环等 |
+| `references/zkp-and-solvers.md` | `zkp-and-advanced.md`、`advanced-math.md` Z3 部分 | ZKP/Shamir/混淆电路/3-coloring、Z3/SMT 约束工程 |
+
+### ctf-misc（5 张，约 20.1 KB）
+
+| 新 injectable 卡 | 覆盖 root 主题 | 关键方法 |
+|---|---|---|
+| `references/encodings-media.md` | `encodings.md`、`encodings-advanced.md` | Base/IE754/UTF-16/BCD/Gray、HDL/RTF/SMS PDU/QR/媒体/多层 |
+| `references/python-bash-jails.md` | `pyjails.md`、`bashjails.md` | pyjail 对象/字符串/Unicode/AST/audit/oracle；bash 受限字符/展开/HISTFILE |
+| `references/games-vms-constraints.md` | `games-and-vms*.md` | 游戏状态/WASM patch/字节码/De Bruijn/Brainfuck/Z3/Nim/递推/VM/ROM |
+| `references/dns-linux-privesc.md` | `dns.md`、`linux-privesc.md` | ECS/NSEC/IXFR/rebinding/tunnel（pcap 交 traffic-analysis）；sudo 通配/monit/Apache/服务/配置 |
+| `references/rf-sdr-and-tooling.md` | `rf-sdr.md`、`cyberchef-cheatsheet.md`、`ctfd-navigation.md` | IQ/QAM/PLL/成帧；CyberChef CLI；CTFd API/token/CSRF |
+
+- 新卡均为可注入 `references/*.md`；不保留题名/WP/flag/地址；本卡为 legacy 材料原创浓缩，未在单题会话中逐项复现（E1/legacy，非 E2）。
+- `quick-reference.md`（crypto/misc 各 1 张）保留 root，作为速查/索引；与 Web 的 `quick-reference`/`pat-reference` 处理一致。
+- root 深度模板继续可按需读；新卡提供注入层的条件/路径/验证/边界，不替代完整代码模板。
+
+## 3. 剩余 root 的处置（65 张，均为有意保留）
+
+| 来源 | 数量 | 处置 | 理由 |
+|---|---:|---|---|
+| `ctf-web` legacy | 22 | 保留 root（非注入），经典主题已由 16 张 B1–B4 + 16 张 Wave A/B/C 覆盖；`python-requests`/`quick-reference`/`pat-reference` 工具索引 | Web 转化 pass 已确认；root 作深度案例/来源/索引；不再重复注入同内容 |
+| `ctf-crypto` legacy | 19 | 保留 root 深度模板；7 张新卡覆盖全部攻击类别；`quick-reference` 速查 | 详细代码/模式体量大（570 KB），注入层用浓缩卡；root 按需读 |
+| `ctf-misc` legacy | 14 | 保留 root 深度模板；5 张新卡覆盖全部主题；`quick-reference` 速查 | 详细配方体量大（248 KB）；同上 |
+| `ghidra-core` engine/vendor | 10 | 保留 root（ghidra-rpc README/docs/flows/install/internals/quickstart/troubleshooting/VENDOR） | 工具实现/运维文档，不是逆向方法卡；按需读；不进入 `skill_plan` |
+
+**结论**：所有**技术方法主题**现在都有可注入方法卡（234 injectable / 299 methods）；剩余 65 root 是“legacy 深度来源/速查索引/vendor 引擎文档”，不是未转化的技术空白。若未来要求“method root 归零”，可把 Web legacy 迁为 case library、crypto/misc 模板移到 docs、ghidra vendor 文档移出 skill；当前不建议，以免丢失深度细节/破坏索引。
+
+## 4. 关于流量分析等其它 skill
+
+- **`traffic-analysis` 已经转化完成**：6 张全部在 `skills/traffic-analysis/references/*.md`（injectable），root 0；接入了 `SKILL.md` 决策表并提供 9 个 pcap 脚本（`scripts/`）。
+- 覆盖：pcap 分诊/修复/文件提取/凭据、协议重组与未知协议+二进制互证、隧道/隐信道（DNS/ICMP/TCP flags/时序）、USB HID/蓝牙、WPA/TLS/SMB3 解密、工具入口。
+- **但深度确实偏薄**：6 张合计约 22 KB，相比 Web 47 张/336 KB、Pwn 66 张/716 KB，流量分析仅够常见 pcap 题；对高难流量题（TLS 1.3/QUIC、加密 C2/多阶段隧道、内存/磁盘取证联动、大流量统计/时序、工业协议等）仍需后续**扩展**（不是 root 转化问题）。
+- `ctf-attack-chain`（6/0）、`android-re`（4/0）、`re-*`（0 root）、`analysis-*`（0 root）均已全 injectable；`ctf-web`/`ctf-crypto`/`ctf-misc` 的 root 见 §3。
+- 下一步建议：① 对 `traffic-analysis` 做高难题/专项补卡（如 TLS1.3/QUIC、加密隧道、工业/工控协议、取证联动）；② Web/Rev 的盲测验证（E1→E2）；③ 不再做“为归零 root”的机械转化。
+
+## 5. 验证与计数
+
+- 全库：**299 methods / 325 md / 234 injectable / 65 root**；canonical 32 / legacy 267；catalog 89；manifest 482；`method-index` hash `2034dc0743f43641e649f543d89ca8a3fa34064141c7a901aea97a695ab99a0c`。
+- 新卡：12 张、50,673 B（约 49.5 KB）；`ctf-crypto` 16 injectable（72.9 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（45.3 KB）+ 14 root（248.1 KB）。
+- 私有 eval：36 positive / 34 negative，0 误报（Web 评测集未被 crypto/misc 新卡干扰）。
+- `tests/method-library.mjs`、`tests/knowledge-library.mjs`、`tests/run.py`（24 组）、`tests/ctf-preset.py`（5 项）通过；`cdistill lint` 0 errors；build plan 为空（manifest 已补 12 路径）。
+- 证据等级：新卡为 legacy 材料浓缩（E1）；未进行本地/实战验证；E2 仍是后续主线。

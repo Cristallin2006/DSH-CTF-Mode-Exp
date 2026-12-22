@@ -30,21 +30,21 @@ SMT、剥离、代数化简、枚举按结构与代价选择，无统一固定�
 |---|---|
 | CRC、checksum oracle、等长差分或参数候选 | `references/crc-oracle-contracts.md`；输入覆盖、实例身份、仿射基线与多解分别核对 |
 | [攻击条件与校验](references/crypto-attack-contracts.md) | 调用密码攻击实现或测试向量时：前提、接口与结果验证 |
-| RSA:n、e、c、公钥、dp/dq 泄露、多组密文 | `rsa-attacks.md`、`rsa-attacks-2.md` |
-| AES/分组模式:ECB/CBC/CFB/OFB/GCM、padding oracle | `modern-ciphers.md` ~ `modern-ciphers-4.md` |
-| ChaCha20/sponge(SHA-3/Ascon)/Trivium | `modern-ciphers-4.md` |
-| LFSR/RC4/自研流密码 | `stream-ciphers.md` |
-| ECC:曲线参数、ECDSA 签名、nonce 问题 | `ecc-attacks.md` |
-| DH/离散对数:g、p、平滑阶 | `dh-attacks.md`;通用 DLP(BSGS/P-H)→ `advanced-math.md` |
-| 格/LLL/BKZ/Coppersmith/HNP/LWE/NTRU/背包 | `lattice-and-lwe.md`、`advanced-math.md` |
-| 后量子识别(Kyber/ML-KEM/Falcon) | `post-quantum.md` |
-| PRNG:MT19937/LCG/xorshift/时间种子 | `prng.md`、`prng-attacks.md` |
-| 古典密码:维吉尼亚/替换/OTP 重用/异或 | `classic-ciphers.md`、`historical.md` |
-| ZKP/Shamir 秘密共享/配对/混淆电路 | `zkp-and-advanced.md` |
-| 结构认不出来(辫子群/Paillier/热带半环…) | `exotic-crypto.md`、`exotic-crypto-2.md` |
-| 需要 Z3 解约束 | `zkp-and-advanced.md` 的 Z3 指南 + `advanced-math.md` |
+| RSA:n、e、c、公钥、dp/dq 泄露、多组密文 | `references/rsa-attacks.md`；深度模板 `rsa-attacks.md`、`rsa-attacks-2.md` |
+| AES/分组模式:ECB/CBC/CFB/OFB/GCM、padding oracle、哈希/自研 SPN | `references/block-modes-and-hash.md`；深度模板 `modern-ciphers.md` ~ `modern-ciphers-4.md` |
+| ChaCha20/sponge(SHA-3/Ascon)/Trivium | `references/block-modes-and-hash.md`；深度模板 `modern-ciphers-4.md` |
+| LFSR/RC4/自研流密码、PRNG/OTP 重用 | `references/prng-lfsr-stream.md`；深度模板 `stream-ciphers.md`、`prng*.md` |
+| ECC:曲线参数、ECDSA 签名、nonce、同源 | `references/ecc-and-isogeny.md`；深度模板 `ecc-attacks.md`、`advanced-math.md` |
+| DH/离散对数:g、p、平滑阶、古典/异域结构 | `references/classic-dh-exotic.md`；深度模板 `dh-attacks.md`、`exotic-crypto*.md`、`advanced-math.md` |
+| 格/LLL/BKZ/Coppersmith/HNP/LWE/NTRU/背包 | `references/lattice-lwe-pq.md`；深度模板 `lattice-and-lwe.md`、`advanced-math.md` |
+| 后量子识别(Kyber/ML-KEM/Falcon) | `references/lattice-lwe-pq.md`；深度模板 `post-quantum.md` |
+| PRNG:MT19937/LCG/xorshift/时间种子 | `references/prng-lfsr-stream.md`；深度模板 `prng.md`、`prng-attacks.md` |
+| 古典密码:维吉尼亚/替换/OTP 重用/异或 | `references/classic-dh-exotic.md`；深度模板 `classic-ciphers.md`、`historical.md` |
+| ZKP/Shamir 秘密共享/配对/混淆电路/Z3 | `references/zkp-and-solvers.md`；深度模板 `zkp-and-advanced.md` |
+| 结构认不出来(辫子群/Paillier/热带半环…) | `references/classic-dh-exotic.md`；深度模板 `exotic-crypto.md`、`exotic-crypto-2.md` |
+| 需要 Z3 解约束 | `references/zkp-and-solvers.md`；深度模板 `zkp-and-advanced.md` 的 Z3 指南 + `advanced-math.md` |
 
-`quick-reference.md` 用于专题不明时的速查；只读取当前相关资料。
+`quick-reference.md` 用于专题不明时的速查；只读取当前相关资料。经典专题已转为 `references/*.md` 可注入方法卡；root 文件保留为深度模板/来源索引，按需读取。
 
 ## 通用方法卡补充
 

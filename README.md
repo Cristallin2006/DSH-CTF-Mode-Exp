@@ -38,6 +38,7 @@
 - **Web 高难外部蒸馏（Wave A）**：[HTTP desync/HTTP2-3](skills/ctf-web/references/http-desync-http2-http3.md)、[XS-Leaks](skills/ctf-web/references/xs-leaks-browser-side-channels.md)、[Next.js 框架缓存链](skills/ctf-web/references/framework-cache-poisoning-chains.md)、[ORM Leaks](skills/ctf-web/references/orm-query-leaks.md)、[Error-based SSTI](skills/ctf-web/references/ssti-error-based-polyglot.md)、[解析器差分/Unicode](skills/ctf-web/references/parser-differentials-unicode.md)。
 - **Web 高难外部蒸馏（Wave B）**：[OAuth/SAML 高级链](skills/ctf-web/references/oauth-saml-advanced-chains.md)、[竞态/single-packet](skills/ctf-web/references/race-conditions-single-packet.md)、[账号接管/业务逻辑](skills/ctf-web/references/account-takeover-business-logic.md)、[.NET/SOAP](skills/ctf-web/references/dotnet-soap-deserialization.md)、[DB 协议/JDBC/Cypher](skills/ctf-web/references/database-protocol-injection.md)、[客户端签名/WebAuthn](skills/ctf-web/references/client-side-signing-webauthn.md)。
 - **Web 高难外部蒸馏（Wave C）**：[WebSocket/SSE](skills/ctf-web/references/websocket-realtime-protocols.md)、[云 SSRF/内网链](skills/ctf-web/references/cloud-ssrf-internal-chains.md)、[依赖混淆/CI 供应链](skills/ctf-web/references/dependency-confusion-ci-supply-chain.md)、[浏览器扩展逆向](skills/ctf-web/references/browser-extension-reverse.md)。
+- **Crypto/Misc 转化收尾**：crypto 新增 [RSA](skills/ctf-crypto/references/rsa-attacks.md)、[ECC/同源](skills/ctf-crypto/references/ecc-and-isogeny.md)、[格/LWE/PQ](skills/ctf-crypto/references/lattice-lwe-pq.md)、[PRNG/流密码](skills/ctf-crypto/references/prng-lfsr-stream.md)、[分组/哈希](skills/ctf-crypto/references/block-modes-and-hash.md)、[古典/DH/异域](skills/ctf-crypto/references/classic-dh-exotic.md)、[ZKP/求解](skills/ctf-crypto/references/zkp-and-solvers.md)；misc 新增 [编码/媒体](skills/ctf-misc/references/encodings-media.md)、[语言沙箱](skills/ctf-misc/references/python-bash-jails.md)、[游戏/VM/约束](skills/ctf-misc/references/games-vms-constraints.md)、[DNS/Linux 提权](skills/ctf-misc/references/dns-linux-privesc.md)、[RF/CyberChef/CTFd](skills/ctf-misc/references/rf-sdr-and-tooling.md)。
 - **Web 解析与框架**：[WAF 与白名单差异](skills/ctf-web/references/waf-allowlist-differentials.md)、[Elixir / BEAM 应用](skills/ctf-web/references/elixir-beam-web.md)。
 - **逆向与制品**：[BEAM 静态清点](skills/re-triage/references/beam-artifacts.md)、[已保存分块组装](skills/re-triage/references/evidence-chunks.md)。
 - **密码与协议**：[CRC 模型与 oracle 条件](skills/ctf-crypto/references/crc-oracle-contracts.md)、[分层协议与连接状态](skills/pwn-exploit/references/relay-session-contracts.md)。
@@ -193,6 +194,7 @@ python3 tests/run.py --native
 | Web 能力缺口、B1–B4 转化与评测规划 | [Web 能力缺口审计](docs/WEB-CAPABILITY-GAP.md) · [评测查询设计](docs/web-eval-design.yaml) |
 | 高难度 Web 外部来源与蒸馏计划 | [外部来源筛选清单](docs/WEB-EXTERNAL-SOURCES.md) · [版本与适用性管理](docs/WEB-VERSION-POLICY.md) · [Skill 重量清单](docs/SKILL-WEIGHT.md) |
 | 逆向能力盘点与强网杯难度评估 | [逆向能力缺口与强网杯评估](docs/REVERSE-CAPABILITY-GAP.md) |
+| 转化收尾与全 skill 状态 | [转化收尾报告](docs/CONVERSION-CLOSURE.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

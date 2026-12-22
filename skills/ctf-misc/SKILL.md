@@ -24,17 +24,17 @@ description: 处理编码与语言沙箱能力隔离、受限解释器、二维�
 
 | 症状/线索 | 读 |
 |---|---|
-| pyjail:eval/exec 过滤、builtins 裁剪、audit hook | `pyjails.md` |
-| bash jail / 受限 shell(rbash、命令白名单) | `bashjails.md` |
-| 编码识别、多层解码链、二维码、DTMF、SMS PDU | `encodings.md`、`encodings-advanced.md`;确定性变换直接用 `cyberchef` CLI(见 `cyberchef-cheatsheet.md`) |
-| RF/SDR/IQ 信号(QAM、载波恢复) | `rf-sdr.md` |
-| DNS 利用(ECS 欺骗、NSEC 走链、IXFR) | `dns.md`;**pcap 里的 DNS 隧道 → traffic-analysis** |
-| 游戏题/WASM/K8s/浮点/汇编沙箱/Docker 逃逸 | `games-and-vms.md`、`games-and-vms-2.md`、`games-and-vms-3.md`、`games-and-vms-4.md` |
-| Linux 提权(sudo/SUID/cron/docker 组) | `linux-privesc.md` |
-| CTFd 平台 API(列题/下载/交 flag) | `ctfd-navigation.md` |
+| pyjail:eval/exec 过滤、builtins 裁剪、audit hook | `references/python-bash-jails.md`；深度模板 `pyjails.md` |
+| bash jail / 受限 shell(rbash、命令白名单) | `references/python-bash-jails.md`；深度模板 `bashjails.md` |
+| 编码识别、多层解码链、二维码、DTMF、SMS PDU、媒体/格式 | `references/encodings-media.md`；深度模板 `encodings.md`、`encodings-advanced.md`；CyberChef CLI 见 `references/rf-sdr-and-tooling.md` |
+| RF/SDR/IQ 信号(QAM、载波恢复) | `references/rf-sdr-and-tooling.md`；深度模板 `rf-sdr.md` |
+| DNS 利用(ECS 欺骗、NSEC 走链、IXFR) | `references/dns-linux-privesc.md`；深度模板 `dns.md`；**pcap 里的 DNS 隧道 → traffic-analysis** |
+| 游戏题/WASM/K8s/浮点/汇编沙箱/Docker 逃逸 | `references/games-vms-constraints.md`；深度模板 `games-and-vms*.md` |
+| Linux 提权(sudo/SUID/cron/docker 组、服务/配置) | `references/dns-linux-privesc.md`；深度模板 `linux-privesc.md` |
+| CTFd 平台 API(列题/下载/交 flag)、CyberChef | `references/rf-sdr-and-tooling.md`；深度模板 `ctfd-navigation.md`、`cyberchef-cheatsheet.md` |
 | Unicode 隐写/浮点藏字节/杂项一句话技巧 | `quick-reference.md` |
 
-`quick-reference.md` 用于专题不明时的速查；只读取当前相关资料。
+`quick-reference.md` 用于专题不明时的速查；只读取当前相关资料。经典专题已转为 `references/*.md` 可注入方法卡；root 文件保留为深度模板/来源索引，按需读取。
 
 ## 平台成本决策
 

@@ -1,27 +1,27 @@
 # Skill 重量清单（2026-12-22，Wave B 后）
 
-本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（Wave C 后）。统计基于 `method-index.json`（`catalog_hash = db64bb7afb6ca94b0a2e026d6ee9006f41c3a3ecf64c419aa45d392d0df13571`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
+本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（转化收尾后）。统计基于 `method-index.json`（`catalog_hash = 2034dc0743f43641e649f543d89ca8a3fa34064141c7a901aea97a695ab99a0c`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
 
 ## 1. 总量
 
 | 维度 | 数量 | 字节 | 约 |
 |---|---:|---:|---:|
 | Skill 目录 | 18 个 | — | — |
-| `skills/` 全部文件 | 484 | 5,340,040 | **5.09 MiB** |
-| `skills/` Markdown（技能/方法/案例） | 313 | 3,298,669 | **3.15 MiB** |
-| ├ 方法卡（methods） | 287 | 2,963,265 | 2.83 MiB |
-| │ ├ **可注入方法卡（injectable）** | **222** | **1,627,982** | **1.55 MiB** |
+| `skills/` 全部文件 | 496 | 5,392,068 | **5.14 MiB** |
+| `skills/` Markdown（技能/方法/案例） | 325 | 3,350,697 | **3.20 MiB** |
+| ├ 方法卡（methods） | 299 | 3,013,938 | 2.87 MiB |
+| │ ├ **可注入方法卡（injectable）** | **234** | **1,678,655** | **1.60 MiB** |
 | │ └ root 旧卡（non-injectable，仅案例/发现） | 65 | 1,335,283 | 1.27 MiB |
-| ├ 技能入口 SKILL.md（skill entries） | 18 | 129,837 | 126.8 KiB |
+| ├ 技能入口 SKILL.md（skill entries） | 18 | 131,192 | 128.1 KiB |
 | └ 案例库（case libraries，不进 method_lookup） | 8 | 205,567 | 200.8 KiB |
 | `skills/` 非 Markdown 文件（脚本/工具/资源） | 171 | 2,041,371 | 1.95 MiB |
-| `method-index.json`（含全文，供检索/回执） | 1 | 3,257,934 | 3.11 MiB |
+| `method-index.json`（含全文，供检索/回执） | 1 | 3,319,914 | 3.17 MiB |
 | `knowledge-catalog.json`（方法检索元数据） | 1 | 109,627 | 107.1 KiB |
-| `install-manifest.json` 文件条目 | 470 | — | — |
-| 仓库 tracked 文件合计（含文档/工具/测试/技能与 Wave B/C 新文件/本清单；统计时点约值） | 约 680 | 约 12.55 MB | **约 11.97 MiB** |
+| `install-manifest.json` 文件条目 | 482 | — | — |
+| 仓库 tracked 文件合计（含文档/工具/测试/技能与转化收尾新文件/本清单；统计时点约值） | 约 693 | 约 12.7 MB | **约 12.1 MiB** |
 
-- 方法卡中 **222/287（77.4%）可注入**；root 旧卡 65 张保持不可注入（22 张 `ctf-web`、19 张 `ctf-crypto`、14 张 `ctf-misc`、10 张 `ghidra-core` vendor 文档），不进入 `skill_plan`。
-- canonical sidecar 覆盖 **32 张**（B1–B4 16 张 + Wave A 6 张 + Wave B 6 张 + Wave C 4 张）；其余 255 张为 legacy 推断元数据。
+- 方法卡中 **234/299（78.3%）可注入**；root 旧卡 65 张保持不可注入（22 张 `ctf-web`、19 张 `ctf-crypto`、14 张 `ctf-misc`、10 张 `ghidra-core` vendor 文档），不进入 `skill_plan`；root 均为有意保留的深度模板/索引/vendor 文档（见 [CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md)）。
+- canonical sidecar 覆盖 **32 张**（B1–B4 16 张 + Wave A 6 张 + Wave B 6 张 + Wave C 4 张）；其余 **267 张**为 legacy 推断元数据（含本轮 12 张 crypto/misc 转化卡）。
 - `method-index.json` 与 Markdown 全文有重复（检索/回执需要），但**只有被选中的 SKILL + required refs + `skill_plan` 卡片会加载给 Solver**，不是整个 library 注入。
 
 ## 2. 按 skill 分布
@@ -30,8 +30,8 @@
 |---|---:|---:|---:|---:|---:|---:|
 | `pwn-exploit` | 66 | 716.2 | 0 | 0.0 | 716.2 | 1032.6 |
 | `ctf-web` | 47 | 336.5 | 22 | 440.3 | 776.8 | 831.5 |
-| `ctf-crypto` | 9 | 43.0 | 19 | 570.4 | 613.4 | 632.8 |
-| `ctf-misc` | 6 | 25.8 | 14 | 248.1 | 273.9 | 277.8 |
+| `ctf-crypto` | 16 | 72.9 | 19 | 570.4 | 643.3 | 663.6 |
+| `ctf-misc` | 11 | 45.3 | 14 | 248.1 | 293.4 | 297.8 |
 | `ghidra-static` | 20 | 104.9 | 0 | 0.0 | 104.9 | 157.1 |
 | `ghidra-core` | 8 | 42.0 | 10 | 45.2 | 87.2 | 1205.7 |
 | `re-dynamic` | 16 | 83.0 | 0 | 0.0 | 83.0 | 555.9 |
@@ -46,7 +46,7 @@
 | `re-unpack` | 2 | 4.7 | 0 | 0.0 | 4.7 | 27.3 |
 | `ctf-supervisor` | 0 | 0.0 | 0 | 0.0 | 0.0 | 17.4 |
 | `ctf-mode` | 0 | 0.0 | 0 | 0.0 | 0.0 | 6.3 |
-| **合计** | **222** | **1,589.8** | **65** | **1,335.3** | **2,893.8** | **5,214.9** |
+| **合计** | **234** | **1,639.3** | **65** | **1,335.3** | **2,943.3** | **5,265.7** |
 
 说明：`ghidra-core`、`re-dynamic`、`pwn-exploit` 的“全部文件”包含较大脚本/资源（非 Markdown），所以与 Markdown 重量差异大；`ctf-web` 的 root 旧卡 440.3 KB 均为不可注入案例/来源，不自动加载。逆向方向技术方法卡约 63 张/320.5 KB（全部 injectable），另有 10 张 ghidra-rpc vendor 文档在 root；详见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。`ctf-web/SKILL.md` 已含 Wave A/B 路由（约 13.0 KB）。
 
@@ -63,7 +63,8 @@
 | Wave C | 4 | 33,444 | 32.7 | WebSocket/SSE、云 SSRF/内网链、依赖混淆/CI 供应链、浏览器扩展逆向 |
 | **合计** | **32** | **262,131** | **256.0** | 全部 E1/source-derived，待本地/实战验证 |
 
-- `ctf-web` 现为 **47 injectable（336.5 KB）+ 22 root（440.3 KB）**；新增 32 张卡已超过原 15 张 injectable 的总量；root 尚未清理（仍 22 张、440 KB）。
+- `ctf-web` 现为 **47 injectable（336.5 KB）+ 22 root（440.3 KB）**；`ctf-crypto` 16 injectable（72.9 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（45.3 KB）+ 14 root（248.1 KB）。
+- 转化收尾新增 crypto/misc 共 **12 张 / 50,673 B（约 49.5 KB）**；加上 Web B1–C 的 32 张，本阶段共新增 **44 张 injectable 卡**（Web 32 + crypto/misc 12）。
 - 新增 32 张卡平均 **8.19 KB/张**（262,131 B / 32）；最大的新卡约 10.6 KB（SQLi/auth），最小约 6.0 KB（Node 原型链/Web3）。
 
 ## 4. 单题典型加载重量（与 128/256 KiB 上限对比）
@@ -78,7 +79,7 @@
 | Pwn 3 张最大卡 | 上述 + 第三大卡 33,258 | 123,106 | 120.2 KiB | 93.9% |
 | Pwn 4 张最大卡 | > 128 KiB | ~156 KB | — | 超 specialist 上限，需拆分/换小卡或走 total/多阶段 |
 | 全 `ctf-web` injectable | 47 卡 | 336.5 KB | 328.6 KiB | 超过 128/256 KiB（按任务选卡，不整域注入） |
-| 全库 injectable | 222 卡 | 1.55 MiB | 1590 KiB | 不整库注入；按 `skill_plan` 选 1–3 张 |
+| 全库 injectable | 234 卡 | 1.60 MiB | 1639 KiB | 不整库注入；按 `skill_plan` 选 1–3 张 |
 
 > 结论：**典型单题加载仍很轻（Web 约 22–36 KB；Pwn 两张大卡约 90 KB）**；主要重量来自**全库资料/索引**（5.06 MiB 文件），不是单次 Solver 上下文。真正需要注意的上限是 **Pwn 3 张 30KB+ 大卡会逼近 128 KiB**；Web 新卡目前单卡 ≤10.6 KB，2 张 + SKILL + core 仅约 36 KB，离上限很远。
 
@@ -107,11 +108,11 @@
 - 上述“重量”是**仓库文件字节**；`method-index.json` 保留全文（3.07 MiB）用于检索/哈希/回执，不直接发给 Solver；`knowledge-catalog.json` 只保留标题/信号/别名/边界元数据（99.5 KiB）。
 - 实际 Solver 注入 = `ctf-supervisor` 选择的技能 SKILL + `skill-materials.json` 自动 required refs + `skill_plan` 批准的最新 lookup injectable refs；**root 旧卡、case libraries、未选中的方法卡不会注入**。
 - 每个新卡带版本/适用性边界；统计不含私有 sidecar/source ledger（仓库外）与测试/文档。仓库 tracked 总量随文档/测试略增。
-- 复核：在 Wave C 验证、新卡合并/退役或容量上限调整后重新统计本表。
+- 复核：在验证、新卡合并/退役或容量上限调整后重新统计本表。
 
 ## 7. 与开源 skill/知识库规模对比（2026-12-22 抓取）
 
-统计口径：GitHub 仓库工作树 blob 字节（不含 `.git` 历史；仓库 `size` API 含历史/对象，可能更大）；课程/题库存放图片、实验二进制、challenge 文件，故“全部文件”和“Markdown 文本”差异很大。我们的对应值：仓库文件约 680 个/11.97 MiB（统计时点），`skills/` 5.09 MiB，Markdown 3.15 MiB。
+统计口径：GitHub 仓库工作树 blob 字节（不含 `.git` 历史；仓库 `size` API 含历史/对象，可能更大）；课程/题库存放图片、实验二进制、challenge 文件，故“全部文件”和“Markdown 文本”差异很大。我们的对应值：仓库文件约 693 个/12.1 MiB（统计时点），`skills/` 5.14 MiB，Markdown 3.20 MiB。
 
 | 项目 | 类型/许可 | 工作树 | Markdown | 说明 |
 |---|---|---:|---:|---|
@@ -121,7 +122,7 @@
 | [The Hacker Recipes](https://github.com/The-Hacker-Recipes/The-Hacker-Recipes) | 攻防指南；GPL-3.0 | 36.4 MB（474 files） | 1.24 MB（282 md） | 其他为文档站/资产 |
 | [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) | Payload 参考；MIT | 13.0 MB（454 files） | 1.11 MB（144 md） | payload 文件/字典为主 |
 | [Armour Infosec Web Course](https://github.com/armourinfosec/Offensive-Web-Application-Security) | Web 课程+实验；CC BY 4.0 | 9.51 MB（503 files） | 8.15 MB（492 md） | 491 笔记/36 实验，Web 专用深库 |
-| **本仓库（DSH-CTF-Mode-Exp）** | CTF skill 库；MIT | **约 11.97 MiB tracked / skills 5.09 MiB** | **3.15 MiB（313 md）** | 287 方法卡（222 injectable）+ 8 案例库 + 工具/测试/文档 |
+| **本仓库（DSH-CTF-Mode-Exp）** | CTF skill 库；MIT | **约 12.1 MiB tracked / skills 5.14 MiB** | **3.20 MiB（325 md）** | 299 方法卡（234 injectable）+ 8 案例库 + 工具/测试/文档 |
 | [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills) | Agent Skills；MIT | 5.34 MB（306 files） | 3.75 MB（202 md） | 我们 root Web 语料的上游；9 类 CTF skill |
 | [NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills) | Agent Skills；MIT | 2.67 MB（334 files） | 1.09 MB（293 md） | 206 skills/23 域；Web 64 文件/197 KB |
 
@@ -154,6 +155,6 @@ DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES=262144
 1. **默认保持 128/256 KiB**，普通 Web 题无需改；这是“方法密度/注意力”的甜点区。
 2. 对 Pwn/内核/浏览器/多阶段或确实需要 3–5 张深卡的题，用上述 env 或增加 **按 task 的深度预算**（后续可做成配置/profile 选项）；不要对所有题默认放大。
 3. 想达到“百 MB 级”的正确方式不是扩大 prompt 注入，而是**扩大按需知识库**：镜像/引用 Armour、PortSwigger、HackTricks（注意 CC BY-NC）、CTF Wiki（CC BY-NC-SA）、PAT（MIT）等原始资料 + 检索/按需 read；只把精选/验证过的方法卡注入 Solver。我们的 Solver 可按需读文件，注入上限不等于可读资料上限。
-4. 真正的规模提升应优先：**增加高难方法卡（Wave C+）→ 本地/实战验证 E1→E2 → 版本复核/淘汰旧 root → 扩充私有 WP/案例库**；目标可以是 20–50 MB 级按需语料 + 300–500 张 injectable 卡，而不是把 100 MB 塞进一次 prompt。
+4. 真正的规模提升应优先：**增加高难方法卡/转化收尾 → 本地/实战验证 E1→E2 → 版本复核/淘汰旧 root → 扩充私有 WP/案例库**；目标可以是 20–50 MB 级按需语料 + 300–500 张 injectable 卡，而不是把 100 MB 塞进一次 prompt。
 
 > 结论：**上限能提高（env 即可），但当前瓶颈不是 128 KiB 上限，而是“更多验证过的高难卡 + 按需大语料 + 检索质量”。** 如果你希望把默认值改成 256/512 KiB，我可以直接改默认、更新测试与文档并跑回归。
