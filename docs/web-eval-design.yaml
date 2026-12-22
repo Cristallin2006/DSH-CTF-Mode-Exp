@@ -1,0 +1,294 @@
+# Web retrieval evaluation DESIGN (not yet wired into tests/CI).
+# Baseline measured 2026-12-22 against method-index catalog_hash:
+#   a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770
+schema: capdist.web-eval-design/v1
+status: design
+purpose: "Validate ctf-web injectable coverage before/after converting root legacy cards; single-task human-in-the-loop, no automated Agent."
+baseline_catalog_hash: a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770
+baseline_command: "node --input-type=module -e \"import {searchMethods} from './plugins/ctf-mode/method-library.mjs'; console.log(JSON.stringify(searchMethods({observations: QUERY, limit: 5}), null, 2))\""
+
+existing_injectable_positives:
+  - id: web-waf
+    query: "WAF 白名单 过滤器 请求解析差异 401 403"
+    expect: ctf-web/references/waf-allowlist-differentials
+    baseline_top1: ctf-web/references/waf-allowlist-differentials
+    baseline_status: pass
+  - id: web-url-parse-ssrf
+    query: "URL 解析差异 SSRF 主机名 解析器"
+    expect: ctf-web/references/url-parse-ssrf
+    baseline_top1: ctf-web/references/url-parse-ssrf
+    baseline_status: pass
+  - id: web-php-ssrf-session
+    query: "SSRF 内网 gopher Redis 云元数据"
+    expect: ctf-web/references/php-ssrf-session-pop
+    baseline_top1: ctf-web/references/php-ssrf-session-pop
+    baseline_status: pass
+  - id: web-php-unserialize
+    query: "PHP 反序列化 对象生命周期 POP 链"
+    expect: ctf-web/references/php-unserialize-lifecycle
+    baseline_top1: ctf-web/references/php-unserialize-lifecycle
+    baseline_status: pass
+  - id: web-upload-parser
+    query: "文件上传 绕过 扩展名 RCE"
+    expect: ctf-web/references/web-parser-trust-and-upload
+    baseline_top1: ctf-web/references/web-parser-trust-and-upload
+    baseline_status: pass
+  - id: web-gateway-boundary
+    query: "多层网关 解析一致性 会话 权限边界"
+    expect: ctf-web/references/gateway-session-boundary
+    baseline_top1: ctf-web/references/gateway-session-boundary
+    baseline_status: pass
+  - id: web-proxy-internal
+    query: "反向代理 内网 二进制服务"
+    expect: ctf-web/references/web-proxy-internal-binary
+    baseline_top1: ctf-web/references/web-proxy-internal-binary
+    baseline_status: pass
+  - id: web-batch-boundaries
+    query: "批量执行器 错位 高权限 服务 信任边界"
+    expect: ctf-web/references/web-batch-trust-boundaries
+    baseline_top1: ctf-web/references/web-batch-trust-boundaries
+    baseline_status: pass
+  - id: web-auth-config-ci
+    query: "鉴权 动态配置 CI 缓存 信任链"
+    expect: ctf-web/references/web-auth-config-ci-cache
+    baseline_top1: ctf-web/references/web-auth-config-ci-cache
+    baseline_status: pass
+  - id: web-login-evidence
+    query: "登录受阻 密码候选 响应同质 成功判据"
+    expect: ctf-web/references/login-evidence
+    baseline_top1: ctf-web/references/login-evidence
+    baseline_status: pass
+  - id: web-nextjs-rsc
+    query: "Next.js RSC middleware bypass CVE-2025-29927"
+    expect: ctf-web/references/nextjs-rsc
+    baseline_top1: ctf-web/references/nextjs-rsc
+    baseline_status: pass
+  - id: web-elixir-beam
+    query: "Elixir Phoenix BEAM ETS 调试输出"
+    expect: ctf-web/references/elixir-beam-web
+    baseline_top1: ctf-web/references/elixir-beam-web
+    baseline_status: pass
+  - id: web-differential-diagnostics
+    query: "会话改变后异常 框架入口 多服务 差异 诊断"
+    expect: ctf-web/references/differential-diagnostics
+    baseline_top1: ctf-web/references/differential-diagnostics
+    baseline_status: pass
+
+proposed_injectable_positives:
+  - id: web-sqli
+    query: "SQL 注入 盲注 布尔 二阶注入"
+    expect: ctf-web/references/sql-injection
+    source_roots: [ctf-web/sql-injection, ctf-web/server-side]
+    batch: B1
+    priority: P0
+    baseline_top1: pwn-exploit/references/protocol-data-only
+    baseline_note: "root ctf-web/sql-injection ranked #4 and is non-injectable; top-1 is a PWN protocol card"
+    baseline_status: gap
+  - id: web-auth-jwt
+    query: "JWT 算法混淆 none 弱密钥 kid 注入"
+    expect: ctf-web/references/auth-jwt
+    source_roots: [ctf-web/auth-jwt]
+    batch: B1
+    priority: P0
+    baseline_top1: ctf-web/auth-jwt
+    baseline_note: "top-1 is root non-injectable; no injectable JWT card"
+    baseline_status: root_only_gap
+  - id: web-auth-oauth-saml
+    query: "OAuth OIDC SAML CORS 认证绕过"
+    expect: ctf-web/references/auth-oauth-saml
+    source_roots: [ctf-web/auth-infra]
+    batch: B1
+    priority: P0
+    baseline_top1: ctf-web/auth-infra
+    baseline_note: "top-1 root non-injectable; auth-and-access-2 also root"
+    baseline_status: root_only_gap
+  - id: web-auth-access
+    query: "auth access control bypass cookie host header"
+    expect: ctf-web/references/auth-access-control
+    source_roots: [ctf-web/auth-and-access, ctf-web/auth-and-access-2]
+    batch: B1
+    priority: P0
+    baseline_top1: ctf-web/auth-and-access
+    baseline_note: "top-1/2 are root non-injectable; Chinese auth queries misroute to PWN/anti-analysis cards"
+    baseline_status: root_only_gap
+  - id: web-ssti
+    query: "SSTI 模板注入 Jinja2 Flask 沙箱逃逸"
+    expect: ctf-web/references/ssti-template-injection
+    source_roots: [ctf-web/server-side, ctf-web/server-side-advanced-4]
+    batch: B2
+    priority: P0
+    baseline_top1: pwn-exploit/references/format-shell-quote-injection
+    baseline_note: "PWN format/shell card takes top-1; root ctf-web/server-side ranked #5"
+    baseline_status: misroute
+  - id: web-xxe
+    query: "XXE XML 外部实体 文件读取"
+    expect: ctf-web/references/xxe-xml
+    source_roots: [ctf-web/server-side-2, ctf-web/server-side-advanced-2]
+    batch: B2
+    priority: P0
+    baseline_top1: ctf-web/server-side-2
+    baseline_note: "root non-injectable; injectable #2 is PWN libxml2, not a Web XXE card"
+    baseline_status: root_only_gap
+  - id: web-lfi-path-traversal
+    query: "LFI 路径穿越 php://filter 文件包含"
+    expect: ctf-web/references/file-inclusion-path-traversal
+    source_roots: [ctf-web/server-side, ctf-web/server-side-advanced]
+    batch: B2
+    priority: P0
+    baseline_top1: ctf-web/references/php-ssrf-session-pop
+    baseline_note: "no LFI/path-traversal card; PHP cards rank incidentally"
+    baseline_status: partial
+  - id: web-graphql
+    query: "GraphQL 注入 内省 查询"
+    expect: ctf-web/references/graphql
+    source_roots: [ctf-web/server-side-2]
+    batch: B2
+    priority: P1
+    baseline_top1: ctf-web/server-side-2
+    baseline_note: "root non-injectable; injectable options are PWN injection cards"
+    baseline_status: root_only_gap
+  - id: web-client-side-xss-csp
+    query: "XSS CSP 绕过 admin bot 客户端"
+    expect: ctf-web/references/client-side-xss-csp
+    source_roots: [ctf-web/client-side, ctf-web/client-side-advanced]
+    batch: B3
+    priority: P0
+    baseline_top1: re-triage/references/anti-analysis
+    baseline_note: "root client-side-advanced #2, client-side #4; no injectable client-side card"
+    baseline_status: misroute
+  - id: web-cache-poisoning-request-smuggling
+    query: "缓存投毒 请求走私 CL.TE"
+    expect: ctf-web/references/cache-poisoning-request-smuggling
+    source_roots: [ctf-web/client-side, ctf-web/client-side-advanced, ctf-web/server-side-advanced]
+    batch: B3
+    priority: P1
+    baseline_top1: pwn-exploit/references/ia32-fmask-flag-smuggling
+    baseline_note: "PWN FMASK/pipe-cache cards top-2; Web auth-config-ci card #3"
+    baseline_status: misroute
+  - id: web-deserialization
+    query: "Java 反序列化 ysoserial Python pickle .NET"
+    expect: ctf-web/references/deserialization-java-python-dotnet
+    source_roots: [ctf-web/server-side-deser]
+    batch: B3
+    priority: P1
+    baseline_top1: ctf-web/references/php-unserialize-lifecycle
+    baseline_note: "only PHP lifecycle card exists; Java/pickle/.NET missing"
+    baseline_status: partial
+  - id: web-node-prototype-pollution
+    query: "Node 原型链污染 VM 逃逸"
+    expect: ctf-web/references/node-prototype-pollution
+    source_roots: [ctf-web/node-and-prototype]
+    batch: B3
+    priority: P1
+    baseline_top1: pwn-exploit/references/qemu-device
+    baseline_note: "PWN VM card top-1; root node-and-prototype #3"
+    baseline_status: misroute
+  - id: web-code-exec-language
+    query: "Ruby Perl LaTeX 代码执行 命令注入"
+    expect: ctf-web/references/code-exec-language-specific
+    source_roots: [ctf-web/server-side-exec, ctf-web/server-side-exec-2, ctf-web/server-side-2]
+    batch: B4
+    priority: P1
+    baseline_top1: pwn-exploit/references/format-shell-quote-injection
+    baseline_note: "cross-domain PWN format/shell card is relevant but Web language-specific card is missing"
+    baseline_status: partial
+  - id: web-multistage-auth-chain
+    query: "Web 多阶段 内网 OA 数据库 权限"
+    expect: ctf-web/references/web-multistage-auth-chain
+    source_roots: [ctf-web/web-batch-trust-boundaries, ctf-web/web-auth-config-ci-cache, ctf-web/auth-and-access, ctf-attack-chain/references/lateral-movement]
+    batch: B4
+    priority: P1
+    baseline_top1: pwn-exploit/references/multi-stage-local
+    baseline_note: "PWN local multi-stage card top-1; existing Web chain refs #2/#3"
+    baseline_status: misroute
+  - id: web-cve-patterns
+    query: "Web 指纹 版本 CVE 条件 验证"
+    expect: ctf-web/references/web-cve-patterns
+    source_roots: [ctf-web/cves]
+    batch: B4
+    priority: P2
+    baseline_top1: ctf-web/cves
+    baseline_note: "root non-injectable case list; no injectable version->condition pattern card"
+    baseline_status: root_only_gap
+  - id: web-web3
+    query: "Web3 区块链 Solidity ABI 代理"
+    expect: ctf-web/references/web3-blockchain
+    source_roots: [ctf-web/web3]
+    batch: B4
+    priority: P2
+    baseline_top1: ctf-web/web3
+    baseline_note: "root non-injectable"
+    baseline_status: root_only_gap
+
+confusable_negatives:
+  - id: neg-waf-vs-sqli
+    query: "WAF 白名单 解析差异 401 403"
+    expect_top1: ctf-web/references/waf-allowlist-differentials
+    forbid: [ctf-web/references/sql-injection, ctf-web/references/auth-access-control, ctf-web/references/auth-jwt]
+  - id: neg-jwt-vs-oauth
+    query: "OAuth OIDC SAML CORS 认证绕过"
+    expect_top1: ctf-web/references/auth-oauth-saml
+    forbid: [ctf-web/references/auth-jwt, ctf-web/references/auth-access-control]
+  - id: neg-oauth-vs-jwt
+    query: "JWT alg none 算法混淆 JKU KID"
+    expect_top1: ctf-web/references/auth-jwt
+    forbid: [ctf-web/references/auth-oauth-saml, ctf-web/references/auth-access-control]
+  - id: neg-php-deser-vs-generic-deser
+    query: "PHP 反序列化 POP 链 对象生命周期"
+    expect_top1: ctf-web/references/php-unserialize-lifecycle
+    forbid: [ctf-web/references/deserialization-java-python-dotnet]
+  - id: neg-generic-deser-vs-php
+    query: "Java 反序列化 ysoserial Python pickle .NET"
+    expect_top1: ctf-web/references/deserialization-java-python-dotnet
+    forbid: [ctf-web/references/php-unserialize-lifecycle, ctf-web/references/php-ssrf-session-pop]
+  - id: neg-cache-vs-pwn-cache
+    query: "缓存投毒 请求走私 CL.TE"
+    expect_top1: ctf-web/references/cache-poisoning-request-smuggling
+    forbid: [pwn-exploit/references/ia32-fmask-flag-smuggling, pwn-exploit/references/df-backward-copy-pipe-cache, pwn-exploit/references/windows-driver-ring]
+  - id: neg-multistage-vs-pwn
+    query: "Web 多阶段 内网 OA 数据库 权限"
+    expect_top1: ctf-web/references/web-multistage-auth-chain
+    forbid: [pwn-exploit/references/multi-stage-local]
+  - id: neg-proto-vs-pwn-vm
+    query: "Node 原型链污染 VM 逃逸"
+    expect_top1: ctf-web/references/node-prototype-pollution
+    forbid: [pwn-exploit/references/qemu-device, pwn-exploit/references/format-shell-quote-injection]
+  - id: neg-xss-vs-anti-analysis
+    query: "XSS CSP 绕过 admin bot 客户端"
+    expect_top1: ctf-web/references/client-side-xss-csp
+    forbid: [re-triage/references/anti-analysis, pwn-exploit/references/ia32-fmask-flag-smuggling]
+  - id: neg-sqli-vs-waf
+    query: "SQL 注入 盲注 布尔 二阶注入"
+    expect_top1: ctf-web/references/sql-injection
+    forbid: [ctf-web/references/waf-allowlist-differentials, ctf-web/sql-injection]
+  - id: neg-lfi-vs-php-session
+    query: "LFI 路径穿越 php://filter 文件包含"
+    expect_top1: ctf-web/references/file-inclusion-path-traversal
+    forbid: [ctf-web/references/php-ssrf-session-pop, ctf-web/references/php-unserialize-lifecycle]
+  - id: neg-ssti-vs-pwn-format
+    query: "SSTI 模板注入 Jinja2 Flask 沙箱逃逸"
+    expect_top1: ctf-web/references/ssti-template-injection
+    forbid: [pwn-exploit/references/format-shell-quote-injection]
+
+out_of_domain_negatives:
+  - id: neg-windows-kernel
+    query: "Windows 内核池 UAF Token 覆盖 WDM IOCTL"
+    forbid: [ctf-web/references/sql-injection, ctf-web/references/auth-jwt, ctf-web/references/client-side-xss-csp, ctf-web/references/web-multistage-auth-chain]
+  - id: neg-riscv-enclave
+    query: "RISC-V Keystone enclave OCALL edgecall"
+    forbid: [ctf-web/references/sql-injection, ctf-web/references/auth-jwt, ctf-web/references/client-side-xss-csp, ctf-web/references/web-multistage-auth-chain]
+  - id: neg-crypto-rsa
+    query: "RSA 已知高位 Coppersmith 格 攻击"
+    forbid: [ctf-web/references/sql-injection, ctf-web/references/auth-jwt, ctf-web/references/client-side-xss-csp, ctf-web/references/web-multistage-auth-chain]
+  - id: neg-pwn-tcache
+    query: "用户态 glibc tcache safe-linking 堆利用"
+    forbid: [ctf-web/references/sql-injection, ctf-web/references/auth-jwt, ctf-web/references/client-side-xss-csp, ctf-web/references/web-multistage-auth-chain]
+
+acceptance:
+  - "existing_injectable_positives: top-1 remains the expected injectable card; no regression after migration."
+  - "proposed_injectable_positives: top-1 equals expected new card, injectable=true; source root legacy card and PWN misroute cards must not be top-1."
+  - "confusable_negatives: expected_top1 matches; every forbid card is absent from top-3; root legacy duplicates must not outrank the new injectable card."
+  - "root legacy cards listed in source_roots should be retired from ctf-web/SKILL.md decision table (or clearly marked read-on-demand); no host gate can deliver non-injectable root references."
+  - "each new card has sidecar metadata, positive + at least one confusable negative eval, links, and passes lint/strict review; target size 8-15 KiB."
+  - "out_of_domain_negatives: no listed Web card in top-3."
+  - "tests/method-library.mjs and tests/knowledge-library.mjs include the accepted queries; tests/run.py and cdistill eval/lint pass."
