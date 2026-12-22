@@ -37,6 +37,7 @@
 - **Web 高阶与收尾（B4）**：[语言代码执行/命令注入](skills/ctf-web/references/code-exec-language-specific.md)、[Web 多阶段链](skills/ctf-web/references/web-multistage-auth-chain.md)、[Web CVE 模式](skills/ctf-web/references/web-cve-patterns.md)、[Web3/智能合约](skills/ctf-web/references/web3-blockchain.md)。
 - **Web 高难外部蒸馏（Wave A）**：[HTTP desync/HTTP2-3](skills/ctf-web/references/http-desync-http2-http3.md)、[XS-Leaks](skills/ctf-web/references/xs-leaks-browser-side-channels.md)、[Next.js 框架缓存链](skills/ctf-web/references/framework-cache-poisoning-chains.md)、[ORM Leaks](skills/ctf-web/references/orm-query-leaks.md)、[Error-based SSTI](skills/ctf-web/references/ssti-error-based-polyglot.md)、[解析器差分/Unicode](skills/ctf-web/references/parser-differentials-unicode.md)。
 - **Web 高难外部蒸馏（Wave B）**：[OAuth/SAML 高级链](skills/ctf-web/references/oauth-saml-advanced-chains.md)、[竞态/single-packet](skills/ctf-web/references/race-conditions-single-packet.md)、[账号接管/业务逻辑](skills/ctf-web/references/account-takeover-business-logic.md)、[.NET/SOAP](skills/ctf-web/references/dotnet-soap-deserialization.md)、[DB 协议/JDBC/Cypher](skills/ctf-web/references/database-protocol-injection.md)、[客户端签名/WebAuthn](skills/ctf-web/references/client-side-signing-webauthn.md)。
+- **Web 高难外部蒸馏（Wave C）**：[WebSocket/SSE](skills/ctf-web/references/websocket-realtime-protocols.md)、[云 SSRF/内网链](skills/ctf-web/references/cloud-ssrf-internal-chains.md)、[依赖混淆/CI 供应链](skills/ctf-web/references/dependency-confusion-ci-supply-chain.md)、[浏览器扩展逆向](skills/ctf-web/references/browser-extension-reverse.md)。
 - **Web 解析与框架**：[WAF 与白名单差异](skills/ctf-web/references/waf-allowlist-differentials.md)、[Elixir / BEAM 应用](skills/ctf-web/references/elixir-beam-web.md)。
 - **逆向与制品**：[BEAM 静态清点](skills/re-triage/references/beam-artifacts.md)、[已保存分块组装](skills/re-triage/references/evidence-chunks.md)。
 - **密码与协议**：[CRC 模型与 oracle 条件](skills/ctf-crypto/references/crc-oracle-contracts.md)、[分层协议与连接状态](skills/pwn-exploit/references/relay-session-contracts.md)。
@@ -191,6 +192,7 @@ python3 tests/run.py --native
 | 查看战绩或版本变化 | [评测记录](docs/BENCHMARKS.md) · [更新日志](CHANGELOG.md) |
 | Web 能力缺口、B1–B4 转化与评测规划 | [Web 能力缺口审计](docs/WEB-CAPABILITY-GAP.md) · [评测查询设计](docs/web-eval-design.yaml) |
 | 高难度 Web 外部来源与蒸馏计划 | [外部来源筛选清单](docs/WEB-EXTERNAL-SOURCES.md) · [版本与适用性管理](docs/WEB-VERSION-POLICY.md) · [Skill 重量清单](docs/SKILL-WEIGHT.md) |
+| 逆向能力盘点与强网杯难度评估 | [逆向能力缺口与强网杯评估](docs/REVERSE-CAPABILITY-GAP.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

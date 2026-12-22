@@ -464,5 +464,9 @@
   "skills/ctf-web/references/database-protocol-injection.md",
   "skills/ctf-web/references/dotnet-soap-deserialization.md",
   "skills/ctf-web/references/oauth-saml-advanced-chains.md",
-  "skills/ctf-web/references/race-conditions-single-packet.md"
+  "skills/ctf-web/references/race-conditions-single-packet.md",
+  "skills/ctf-web/references/browser-extension-reverse.md",
+  "skills/ctf-web/references/cloud-ssrf-internal-chains.md",
+  "skills/ctf-web/references/dependency-confusion-ci-supply-chain.md",
+  "skills/ctf-web/references/websocket-realtime-protocols.md"
 ]

@@ -48,6 +48,15 @@
 | `database-protocol-injection` | 2024 DB wire protocol 走私（DEF CON 32）；JDBC/Cypher 现代方法 | PG 驱动版本：Go pgx 4.18.2/5.5.4、Npgsql 4.0.14/4.1.13/5.0.18/6.0.11/7.0.7/8.0.3；Go pg/pgdriver/pq 发布时未修；MongoDB Rust 2.8.2；wire 走私需数 GB 负载/仅隔离靶场；JDBC 属性 allowlist/驱动版本；Cypher 需 Neo4j/APOC 配置 | E1；仅本地/隔离复现 | 2027-04-22 |
 | `client-side-signing-webauthn` | 2024–2025 方法；前端构建/混淆/WASM/JSVMP；WebAuthn/浏览器版本；扩展 MV2/MV3 | 签名需保护目标字段；WebAuthn 需 attestation none/无 attestation 校验+支持算法+origin/rpId/challenge 匹配；direct/enterprise attestation/UV/resident key 等可阻断；MV3 生命周期/权限差异 | E1；待本地浏览器/RP 复现 | 2027-04-22 |
 
+### 3.2 Wave C 版本窗口
+
+| 卡片 | 研究/版本窗口 | 受影响/修复/边界 | 验证状态 | review_after |
+|---|---|---|---|---|
+| `websocket-realtime-protocols` | RFC6455 / Socket.IO / STOMP / SSE；浏览器 SameSite/Origin 与代理 WebSocket 行为 | CSWSH 依赖 cookie 认证 + Origin 弱/缺失 + 浏览器上下文；代理 HTTP2/3 Upgrade/重连/Socket.IO/STOMP/SSE 实现不同；无单 CVE | E1；待本地 WS 靶场复现 | 2027-04-22 |
+| `cloud-ssrf-internal-chains` | 2024–2025 云/容器 SSRF 链 | AWS IMDSv1/v2、GCP/Azure metadata 头、网络策略；客户端 gopher/重定向/解析差异；Redis/Docker/K8s 认证/版本 | E1；待隔离云 mock/内网靶场复现 | 2027-04-22 |
+| `dependency-confusion-ci-supply-chain` | 2023–2025 依赖/CI 供应链 | npm/PyPI/Maven/NuGet 解析与 pinning/scope；CI 缓存/artifact/PR/权限；现代防护/平台差异；仅良性 marker/隔离 | E1；待隔离 registry/CI 复现 | 2027-04-22 |
+| `browser-extension-reverse` | 2023–2025 扩展逆向 | Chrome/Edge/Firefox MV2/MV3；CRX3/XPI；权限/CSP/nativeMessaging/externally_connectable；版本敏感 | E1；待隔离浏览器复现 | 2027-04-22 |
+
 ## 4. 多久复核、如何更新/退役
 
 - **到 `review_after` 或触发 `recheck_when` 时**：核对来源/公告/版本（advisory、CVE、浏览器发布、框架版本、CDN 配置），重跑本地验证与检索/负例；更新 `last_reviewed`、`review_after`、版本窗口与适用性；必要时把状态改 `needs_recheck`/`retired` 或降级结论。
@@ -57,6 +66,6 @@
 
 ## 5. 署名/许可记录
 
-- Wave A/B 改编来源：[Armour Infosec — Offensive Web Application Security](https://github.com/armourinfosec/Offensive-Web-Application-Security)（**CC BY 4.0**；已注明改编：原创中文方法综合、重组结构、增加版本/适用性边界与验证协议）；[NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills)（**MIT**）；参考/引用：[PortSwigger Research / Top 10 2025](https://portswigger.net/research/top-10-web-hacking-techniques-of-2025)、zhero（Next.js cache research 2025）、elttam（ORM Leaks 2025）、Orange Tsai（Apache Confusion 2024）、Vladislav Korchagin（Successful Errors，无许可，仅原创改写/引用）、SSTImap（GPL-3.0，仅验证工具，不复制代码）；Wave B 参考 watchtowr SOAPwn（2025）、DEF CON 32 数据库协议走私（Paul Gerste，2024）、PortSwigger *Smashing the state machine*（2023）、Armour Infosec（CC BY 4.0）、NoorQureshi/security-skills（MIT）。
+- Wave A/B 改编来源：[Armour Infosec — Offensive Web Application Security](https://github.com/armourinfosec/Offensive-Web-Application-Security)（**CC BY 4.0**；已注明改编：原创中文方法综合、重组结构、增加版本/适用性边界与验证协议）；[NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills)（**MIT**）；参考/引用：[PortSwigger Research / Top 10 2025](https://portswigger.net/research/top-10-web-hacking-techniques-of-2025)、zhero（Next.js cache research 2025）、elttam（ORM Leaks 2025）、Orange Tsai（Apache Confusion 2024）、Vladislav Korchagin（Successful Errors，无许可，仅原创改写/引用）、SSTImap（GPL-3.0，仅验证工具，不复制代码）；Wave C 参考 NoorQureshi/security-skills（MIT）、Armour Infosec（CC BY 4.0）、PortSwigger/OWASP 资料；Wave B 参考 watchtowr SOAPwn（2025）、DEF CON 32 数据库协议走私（Paul Gerste，2024）、PortSwigger *Smashing the state machine*（2023）、Armour Infosec（CC BY 4.0）、NoorQureshi/security-skills（MIT）。
 - 未将 GPL/CC BY-NC/无许可来源的原文/代码搬入仓库；Wave A/B 卡片不含题名/WP/flag/实例地址/凭据；来源 pin/URL/许可/日期保存在私有 `capability-sources/web/source-ledger.yaml` 与 `external-sources.yaml`。
 - 本内容为工程记录，不构成法律意见；正式再分发前请按各来源许可证复核并保留对应声明。

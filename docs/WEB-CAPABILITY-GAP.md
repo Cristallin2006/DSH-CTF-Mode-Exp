@@ -6,7 +6,7 @@
 
 - 审计基线（B1 前）：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`（255 methods / 281 md / 190 injectable / 65 root）。
 - B1–B4 后（2026-12-22）：271 methods / 297 md / **206 injectable** / 65 root；catalog 73；manifest 454；`catalog_hash = 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee`（method-index 哈希，含生成时间）。
-- Wave A/B 外部高难 12 张落地后（同日）：**283 methods / 309 md / 218 injectable / 65 root**；catalog 85；manifest 466；`catalog_hash = cf4aa106188d2792b124f7908b19fd64323f7fa5b7251db89db70d699aab743a`；`ctf-web` 43 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md) 与 [SKILL-WEIGHT.md](SKILL-WEIGHT.md)。
+- Wave A/B/C 外部高难 16 张落地后（同日）：**287 methods / 313 md / 222 injectable / 65 root**；catalog 89；manifest 470；`catalog_hash = db64bb7afb6ca94b0a2e026d6ee9006f41c3a3ecf64c419aa45d392d0df13571`；`ctf-web` 47 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md) 与 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要
@@ -244,4 +244,4 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 
 ---
 
-本轮状态：**B1–B4 已落地并完成 root 处置；Wave A/B 外部高难 12 张已落地**（共 28 张新 injectable；未改 host 运行架构、未引入多题调度）。所有新卡仍为 E1/source-derived 或待实战验证；高难外部来源/版本策略见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)；总重量见 [SKILL-WEIGHT.md](SKILL-WEIGHT.md)。下一步为 Wave C 本地/实战验证（E1→E2）。
+本轮状态：**B1–B4 已落地并完成 root 处置；Wave A/B/C 外部高难 16 张已落地**（共 32 张新 injectable；未改 host 运行架构、未引入多题调度）。所有新卡仍为 E1/source-derived 或待实战验证；高难外部来源/版本策略见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)；总重量见 [SKILL-WEIGHT.md](SKILL-WEIGHT.md)。下一步为本地/实战验证（E1→E2）与逆向能力盲测，见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。

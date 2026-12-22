@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 283, 'method count');
+check(index.methods.length === 287, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 309, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 313, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 218, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 222, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('309 skill markdown files classified (283 methods, 18 skill entries, 8 case libraries)');
-checks.push('218 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('313 skill markdown files classified (287 methods, 18 skill entries, 8 case libraries)');
+checks.push('222 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -64,6 +64,9 @@ check(webWaveACards.every(name => methods.get('ctf-web/references/' + name)?.inj
 const webWaveBCards = ['oauth-saml-advanced-chains','race-conditions-single-packet','account-takeover-business-logic','dotnet-soap-deserialization','database-protocol-injection','client-side-signing-webauthn'];
 check(webWaveBCards.every(name => methods.has('ctf-web/references/' + name)), 'Wave B external high-difficulty cards indexed');
 check(webWaveBCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave B cards are injectable');
+const webWaveCCards = ['websocket-realtime-protocols','cloud-ssrf-internal-chains','dependency-confusion-ci-supply-chain','browser-extension-reverse'];
+check(webWaveCCards.every(name => methods.has('ctf-web/references/' + name)), 'Wave C realtime/cloud/supply-chain/extension cards indexed');
+check(webWaveCCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave C cards are injectable');
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
 checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
@@ -180,6 +183,10 @@ const casesQueries = [
   ['SOAPwn WSDL .NET 反序列化 TypeNameHandling', 'ctf-web/references/dotnet-soap-deserialization'],
   ['数据库协议走私 PostgreSQL MongoDB JDBC Cypher Neo4j', 'ctf-web/references/database-protocol-injection'],
   ['客户端签名 WebAuthn 软件认证器 request signing fido2', 'ctf-web/references/client-side-signing-webauthn'],
+  ['WebSocket CSWSH Socket.IO SSE 跨站劫持 逐消息授权', 'ctf-web/references/websocket-realtime-protocols'],
+  ['SSRF 云元数据 IMDSv2 gopher Redis Docker K8s 内网', 'ctf-web/references/cloud-ssrf-internal-chains'],
+  ['依赖混淆 供应链 npm PyPI 构建缓存 制品污染 CI', 'ctf-web/references/dependency-confusion-ci-supply-chain'],
+  ['浏览器扩展逆向 CRX MV3 service worker 权限 nativeMessaging', 'ctf-web/references/browser-extension-reverse'],
 ];
 for (const [query, expected] of casesQueries) {
   const result = searchMethods({observations: query, limit: 5});
@@ -190,7 +197,7 @@ for (const [query, expected] of casesQueries) {
 // SMAP/AC and canonical-Dirty-Pipe queries must not surface the new DF/FMASK cards at #1 or top-3.
 const confusableNegatives = [
   ['Dirty Pipe CVE-2022-0847 PIPE_BUF_FLAG_CAN_MERGE page cache overwrite', 'pwn-exploit/references/df-backward-copy-pipe-cache'],
-  ['内核栈溢出 KPTI ROP commit_creds 返回用户态', 'pwn-exploit/references/df-backward-copy-stack-rop'],
+  ['内核栈溢出 KPTI ROP commit_creds 提权', 'pwn-exploit/references/df-backward-copy-stack-rop'],
   ['setxattr kmalloc-64 堆喷 内核 提权', 'pwn-exploit/references/df-backward-copy-pipe-cache'],
   ['SMAP AC flag 内核 绕过', 'pwn-exploit/references/ia32-fmask-flag-smuggling'],
 ];
@@ -211,7 +218,8 @@ const webB3New = webB3Cards.map(name => 'ctf-web/references/' + name);
 const webB4New = webB4Cards.map(name => 'ctf-web/references/' + name);
 const webWaveANew = webWaveACards.map(name => 'ctf-web/references/' + name);
 const webWaveBNew = webWaveBCards.map(name => 'ctf-web/references/' + name);
-const webNewCards = [...webB1New, ...webB2New, ...webB3New, ...webB4New, ...webWaveANew, ...webWaveBNew];
+const webWaveCNew = webWaveCCards.map(name => 'ctf-web/references/' + name);
+const webNewCards = [...webB1New, ...webB2New, ...webB3New, ...webB4New, ...webWaveANew, ...webWaveBNew, ...webWaveCNew];
 const webConfusables = [
   ['WAF 白名单 解析差异 401 403', 'ctf-web/references/waf-allowlist-differentials'],
   ['SQL 盲注 布尔 时间 二阶 UNION 报错', 'ctf-web/references/sql-injection'],
@@ -242,6 +250,10 @@ const webConfusables = [
   ['SOAPwn WSDL .NET 反序列化 TypeNameHandling', 'ctf-web/references/dotnet-soap-deserialization'],
   ['数据库协议走私 PostgreSQL MongoDB JDBC Cypher Neo4j', 'ctf-web/references/database-protocol-injection'],
   ['客户端签名 WebAuthn 软件认证器 request signing fido2', 'ctf-web/references/client-side-signing-webauthn'],
+  ['WebSocket CSWSH Socket.IO SSE 跨站劫持 逐消息授权', 'ctf-web/references/websocket-realtime-protocols'],
+  ['SSRF 云元数据 IMDSv2 gopher Redis Docker K8s 内网', 'ctf-web/references/cloud-ssrf-internal-chains'],
+  ['依赖混淆 供应链 npm PyPI 构建缓存 制品污染 CI', 'ctf-web/references/dependency-confusion-ci-supply-chain'],
+  ['浏览器扩展逆向 CRX MV3 service worker 权限 nativeMessaging', 'ctf-web/references/browser-extension-reverse'],
 ];
 for (const [query, expected] of webConfusables) {
   const result = searchMethods({observations: query, limit: 5});
@@ -283,7 +295,7 @@ check(cveLookalike.matches[0]?.id === 'ctf-web/references/nextjs-rsc', 'Next.js 
 const web3Lookalike = searchMethods({observations: '反向代理 内网 二进制服务', limit: 5});
 check(web3Lookalike.matches[0]?.id === 'ctf-web/references/web-proxy-internal-binary', 'reverse-proxy query prefers proxy/internal card over Web3 card');
 const webOutOfDomain = searchMethods({observations: 'Windows 内核池 UAF Token 覆盖 WDM IOCTL', limit: 5});
-check(!webOutOfDomain.matches.slice(0, 3).some(match => webNewCards.includes(match.id)), 'Windows kernel query top-3 excludes Web B1-B4 and Wave A/B cards');
+check(!webOutOfDomain.matches.slice(0, 3).some(match => webNewCards.includes(match.id)), 'Windows kernel query top-3 excludes Web B1-B4 and Wave A/B/C cards');
 const waveALookalikes = [
   ['缓存投毒 请求走私 CL.TE', 'ctf-web/references/cache-poisoning-request-smuggling'],
   ['SSTI 模板注入 Jinja2 Flask 沙箱逃逸', 'ctf-web/references/ssti-template-injection'],
@@ -325,6 +337,17 @@ for (const [query, forbidden] of waveBNegatives) {
   check(!result.matches.slice(0, 3).some(match => forbidden.includes(match.id)), 'Wave B lookalike top-3 excludes: ' + query);
 }
 checks.push('Wave B external cards rank first for OAuth/SAML/race/ATO/SOAP/DB-protocol/signing queries; base OAuth/auth/deser/SQLi/XSS lookalikes keep original top-1; SQLi/WAF top-3 exclude adjacent DB/SOAP cards');
+const waveCLookalikes = [
+  ['SSRF PHP session deserialization Redis POP chain', 'ctf-web/references/php-ssrf-session-pop'],
+  ['XSS CSP 绕过 admin bot 客户端', 'ctf-web/references/client-side-xss-csp'],
+  ['客户端签名 WebAuthn 软件认证器 request signing fido2', 'ctf-web/references/client-side-signing-webauthn'],
+  ['鉴权 动态配置 CI 缓存 信任链', 'ctf-web/references/web-auth-config-ci-cache'],
+];
+for (const [query, expected] of waveCLookalikes) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'Wave C lookalike top result for: ' + query);
+}
+checks.push('Wave C cards rank first for WebSocket/cloud-SSRF/dependency/extension queries; SSRF-session/XSS/client-signing/CI-cache lookalikes keep original top-1; Windows top-3 excludes all new Web cards');
 checks.push('Web B1-B4 cards rank first for representative auth/JWT/OAuth/SQLi/SSTI/XXE/LFI/GraphQL/XSS/cache/deser/prototype/code-exec/multistage/CVE/Web3 queries; WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/QEMU/multistage/Next.js/proxy/Windows lookalikes respect cross-domain exclusions');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');

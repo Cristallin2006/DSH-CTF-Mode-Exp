@@ -1,0 +1,67 @@
+# 逆向能力盘点与强网杯难度评估
+
+日期：2026-12-22。基于当前 `method-index.json`（283 methods 时点；Wave C 后 287/222 injectable 总体不变，Rev 部分不变）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录。结论先说：
+
+- **方法卡转化**：Rev 技术方法卡已基本全部为 injectable（63 张 / 约 320.5 KB）；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
+- **强网杯逆向“游刃有余”**：**目前不能承诺**。对 2026 强网杯 3 道 Reverse 的具体题型，卡片有直接覆盖（3/3 WP 已映射到专门卡片）；但缺少盲测验证（E2）、长周期/多届 QWB 难度的实战统计、以及重 VM/混淆/WASM/Android native/.NET/Go-Rust/约束爆炸等未验证分支。更准确说：**有较强的方法储备和针对性卡片，但离“稳、快、无人工、游刃有余”还缺一轮真实盲测与失败驱动补强。**
+
+## 1. 当前逆向卡片库存
+
+| Skill | injectable | injectable KB | root | root KB | 方法合计 KB | 说明 |
+|---|---:|---:|---:|---:|---:|---|
+| `re-triage` | 13 | 70.1 | 0 | 0 | 70.1 | triage、反分析、OLLVM、firmware/OTA、.NET IL、pyc、Unity、BEAM、NES 等 |
+| `ghidra-static` | 20 | 104.9 | 0 | 0 | 104.9 | ctf-patterns、decompiler pitfalls、ELF loader slack、VM state inversion、Go/Rust、C++、exception flow、transform pipelines 等 |
+| `re-dynamic` | 16 | 83.0 | 0 | 0 | 83.0 | Unicorn、trap-trace、verification decoy、state fingerprint、function oracle、symbolic checks、JS 补环境/反调试、Windows debug、re-owner/workbench |
+| `ghidra-core` | 8 | 42.0 | 10 | 45.2 | 87.2 | injectable：headless、RPC commands、scripting、PyGhidra、Windows PowerShell、evidence/ledger（含 2 张 125B 入口卡）；root：ghidra-rpc README/docs/flows/install/internals/quickstart/troubleshooting/VENDOR |
+| `re-unpack` | 2 | 4.7 | 0 | 0 | 4.7 | unpack playbook、工具入口 |
+| `android-re` | 4 | 15.8 | 0 | 0 | 15.8 | APK triage、DEX 索引、smali、tools |
+| **Rev 合计** | **63** | **320.5** | **10** | **45.2** | **365.7** | 另有 PWN 66 张、Web 等跨域卡可辅助（如 kernel/windows/JS） |
+
+- `ghidra-core` 的 10 张 root 是 **ghidra-rpc 引擎文档**（VENDOR、README、install、internals、quickstart、troubleshooting、android-apk/patch-analysis/binary-audit/vulnerability-research flows），用于工具执行/运维，刻意保留为按需读，不属于“遗漏的逆向方法卡”。其中 patch-analysis/Android/binary-audit flow 可在对应任务按需读取；若需要完全注入化，可将其提炼为短工具卡，但不是当前主要瓶颈。
+- 63 张 Rev 方法卡平均约 5.1 KB；最大的 `ghidra-static/ctf-patterns` 约 26.8 KB，其次 `re-dynamic/trap-trace-instruction-decrypt` 约 13.6 KB、`ghidra-core/rpc-commands` 约 13.1 KB、`re-triage/firmware-keymat-ota` 约 11.4 KB；整体单题加载不会接近 128 KiB 上限（Rev 两三大卡通常 20–40 KB）。
+
+## 2. 2026 强网杯 Reverse 覆盖对照
+
+`qwb2026-wp-repo` 的 Reverse 为 **3 题，3/3 已解出**，并已有专门 injectable 卡片映射（属于此前 WP 蒸馏 pass）：
+
+| 2026 强网杯 Reverse | 核心难点 | 对应卡片/方法 |
+|---|---|---|
+| `Reverse1_ELFStudy` | 程序伪装成 ELF 查看器；真正的校验函数加密藏在 **LOAD 段尾页 slack**；用 `Elf64_Rela` + COPY + `STT_GNU_IFUNC` 在 `ld.so` 加载期执行自解密 stub；静态恢复校验 / 输入语义 | `ghidra-static/references/elf-loader-slack-iframe`；辅助 `re-dynamic`/`ghidra-static` 常规静态、`x86-edge-semantics`、`pcode-width-contracts`、`decompiler-pitfalls` 等 |
+| `Reverse2_firmware` | x86-64 主程序 + RISC-V 固件 + OTA 包的双固件信任链；keymat 提取、OTA 分段、SM4-CTR/SM3 派生与 flag 解密 | `re-triage/references/firmware-keymat-ota`；辅助 `re-triage/firmware`、`ghidra-static/classic-crypto`、`crypto-ident` |
+| `Reverse3_license` | SIGTRAP/单步异常逐条解密隐藏指令；环境/系统调用/输入混入解密状态；Unicorn 轨迹；Feistel/线性混合 + 约束枚举/查表 | `re-dynamic/references/trap-trace-instruction-decrypt`；辅助 `unicorn-harness`、`vm-state-inversion`、`transform-pipelines`、`state-fingerprint-oracle`、`symbolic-model-checks` |
+
+结论：**2026 强网杯已出现的 3 类高难逆向（加载期壳/IFUNC、跨架构固件+OTA+国密、异常驱动自修改+约束恢复）在方法卡层面都有明确对应的专门卡片**，不是只有泛泛的“ELF 逆向/固件逆向”。这说明 Rev 卡片并非停留在入门/训练数据级，而是已经针对 QWB 难题做过 WP 蒸馏。
+
+## 3. 为什么还不能说“游刃有余”
+
+1. **缺少盲测/实战证据（E1，不是 E2）**：这 3 张/相关卡片来自赛后 WP 梳理（source-reported/案例映射），没有“只看题面、无 WP、限时、低人工”的独立盲测成绩；最近的 P002–P006 盲测全是 PWN，不是 Rev。没有 solve rate / 用时 / 提示次数 / 失败类型统计，“能覆盖”≠“临场能稳解”。
+2. **样本量小**：只有最近一届 3 道 Reverse；强网杯/同类高难赛事历年题型变化大，单届 3 题不能代表“高难度逆向全谱”。
+3. **部分高难分支未系统验证**：
+   - 重度 VM/字节码/虚拟化保护（VMProtect/Themida/自研 VM）、控制流平坦化/混淆器新变种（OLLVM 卡片有，但现代魔改/多层混淆缺实测）；
+   - 大规模 Go/Rust/C++/Swift 二进制与符号恢复；WASM；.NET 8/AOT/trimmed；Android native/JNI/加固；macOS/Mach-O；Windows 内核/驱动 RE（PWN 侧有较强 Windows 卡，但 Rev 视角未盲测）；
+   - 约束求解/符号执行规模爆炸、多阶段解密/反调试/反仿真对抗；硬件/FPGA/协议固件（非 OTA）等；
+   - 只读/无网络/工具受限的 Solver 沙箱中，Ghidra RPC、z3/angr、Unicorn、Frida、QEMU、反编译器是否就绪、版本是否匹配尚未做系统 preflight。
+4. **工具/版本与卡片的版本管理未统一**：Ghidra/PyGhidra（当前卡有 Ghidra 12.1.3/PyGhidra 2026-09 实测经验）、Android/Unity/.NET/固件工具版本差异大；Rev 卡片尚未像 Wave A/B/C 那样建立 `version_window/applicability/review_after` 与统一复核流程。
+5. **root vendor 文档非注入**：`ghidra-core` 的 patch-analysis/Android/apk/binary-audit flows 只在 root；正常任务可由 Solver 按需读，但若要求所有相关材料严格注入，仍需提炼（不是大问题，但会影响流程一致性）。
+6. **卡片检索评估偏弱**：Rev 有部分检索用例，但没有像 Web B1–C 那样的正例/confusable-negative 专项集与 Wave 级 eval；卡片覆盖存在交叉/重复（如 ghidra-core 入口卡与 ghidra-static/re-dynamic 的 crypto/unicorn 入口）。
+
+## 4. 建议的逆向补齐路线（在你继续 Web 的同时/之后）
+
+1. **盲测基准（最高优先）**：
+   - 用当前 `qwb2026-wp-repo` 的 3 道 Reverse 做严格盲测：隔离 WP/答案，只给题面+附件，单题 supervised 会话、低人工、计时；记录是否首解、卡点（判型/静态/动态/仿真/约束/flag 提取）、工具故障、人工介入次数。
+   - 扩充到 QWB 2023–2025/往届强网杯、0CTF、Google CTF、DiceCTF、HITCON 的高难 Rev（合法公开题源），按题型分层；优先补与 2026 不同风格的题（VM/混淆/WASM/.NET/Android/Windows/Go-Rust/硬件）。
+2. **Rev 缺口矩阵与卡片补齐**：
+   - 建立 `ELF/PE/Mach-O/WASM/Android/固件/Windows/.NET/Go/Rust/VM/混淆/反调试/异常/自修改/加载器/符号约束/密码/补丁 diff/多阶段/硬件` 覆盖矩阵；
+   - 先补薄弱项：WASM 逆向、Mach-O/macOS、Android native/JNI/加固、现代 OLLVM/VM 保护、Windows 驱动 RE、.NET 8/AOT、Go/Rust 大型二进制、符号/约束工程化、patch-analysis 注入卡；
+   - 从真实失败/WP 蒸馏，而不是继续堆“可能有用”的卡；root ghidra-rpc 文档按需精简成工具卡（patch/Android/binary-audit）。
+3. **工具/环境 preflight**：
+   - Ghidra RPC/headless/PyGhidra、z3/angr、Unicorn/Qiling、Frida、GDB、QEMU、dnSpyEx/de4dot/ILSpy、jadx、WASM 工具、固件解包工具；记录版本、离线可用性、Solver 沙箱权限与已知限制（如 KVM/TCG、网络）；像 Web 一样做工具预检清单。
+4. **版本与证据管理**：
+   - Rev 卡加 `版本与适用性`（Ghidra/PyGhidra/Android/Unity/.NET/工具链版本）、`recheck_when/review_after`；为 QWB 类卡建立 E2 证据（盲测/WP 对照/本地复现）；保留失败边界与反例。
+5. **Rev/Pwn 联动**：
+   - 你的主攻是 Rev/Pwn：Pwn 已有 66 卡 + P006 深度；Rev 以 63 卡为底，下一步应做“Rev 盲测 + 失败蒸馏”，与 Pwn/内核/Windows/Android/固件共享工具链与证据；这比再扩 Web 卡片更贴合你的个人比赛目标。
+
+## 5. 直接回答
+
+- **逆向能力卡片是否完全转化？** 技术方法卡基本是（63/63 injectable，root 10 是 ghidra-rpc vendor/工具文档，非技术卡）；但“完全转化”若包含 vendor 文档/工具 flow 全部注入，则尚未，需要时可提炼；更重要的是**验证转化**（E2 盲测）尚未完成。
+- **对强网杯逆向难度能否游刃有余？** **现在不能说游刃有余**：2026 强网杯 3 道 Reverse 在卡面有专门覆盖、方法层面对口；但缺盲测/多届样本/部分高难分支/工具 preflight。若做一轮真实盲测并补掉暴露的缺口，有机会达到“强网杯高难题稳定可解”；当前准确评估是 **“有针对性储备，待实战验证与补强”**。

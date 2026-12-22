@@ -1,6 +1,6 @@
 # 高难度 Web 外部来源筛选与蒸馏清单
 
-日期：2026-12-22（Wave A/B 已落地）。目的：在 B1–B4 完成 Web 经典 root 可注入化之后，为**高难度、高复杂度 Web 题**收集可蒸馏的开源 skill/文章/研究，并记录许可、覆盖缺口、验证方式与建议批次。**Wave A、Wave B 共 12 张高难原创卡已按本文筛选落地**（见 §6/§7）；其余为后续验证/扩展计划。
+日期：2026-12-22（Wave A/B/C 已落地）。目的：在 B1–B4 完成 Web 经典 root 可注入化之后，为**高难度、高复杂度 Web 题**收集可蒸馏的开源 skill/文章/研究，并记录许可、覆盖缺口、验证方式与建议批次。**Wave A/B/C 共 16 张高难原创卡已按本文筛选落地**（见 §6/§7/§8）；其余为后续验证/扩展计划。
 
 > 许可提示：以下为工程筛查记录，不构成法律意见；真正改写前应按仓库许可证复核。原则是 **MIT / Apache-2.0 / CC BY 4.0** 可带署名改编；**GPL / CC BY-NC / CC BY-NC-SA / 无许可证** 只作参考或独立验证，不把原文/代码搬进 MIT 仓库；公开研究/博客（PortSwigger、Orange Tsai 等）只做**原创改写 + 引用**，不整段复制。
 
@@ -121,4 +121,20 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 - 版本管理：[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md) 已含 Wave B 版本窗口与复核触发。
 - 许可/署名：Wave B 继续以 Armour（CC BY 4.0）/NoorQureshi（MIT）为主；SOAPwn/Smashing the state machine/DEF CON 32 DB wire 等公开研究仅原创改写+引用；未复制 GPL/CC BY-NC/无许可原文/代码。
 
-后续：Wave C（B1–B4/Wave A/B 的本地/真实单题验证，E1→E2；收口版本/退役；重点验证高难卡的实际流程与误配）；不再重复经典训练数据内容。
+## 8. Wave C 落地结果（2026-12-22）
+
+4 张实时/云/供应链/扩展方向高难卡已落地：
+
+| 新卡（`ctf-web/references/`） | 主要内容 | 版本/适用性要点 | 证据 |
+|---|---|---|---|
+| `websocket-realtime-protocols` | WebSocket 握手/CSWSH、逐消息授权、Socket.IO/STOMP/SSE、注入、代理/HTTP2-3 边界、实时状态 | 浏览器 SameSite/Origin、Socket.IO/STOMP/SSE 库、代理 Upgrade/HTTP2-3；版本/部署敏感 | E1/version-bound |
+| `cloud-ssrf-internal-chains` | SSRF→AWS IMDSv1/v2、GCP/Azure 元数据、DNS rebinding/重定向/过滤绕过、Redis/Docker/K8s/etcd | IMDSv2/token/头、网络策略、客户端 scheme/重定向、内网服务认证/版本 | E1/version-bound |
+| `dependency-confusion-ci-supply-chain` | 依赖混淆/typosquatting/namespace、CI 缓存/artifact/PR、构建环境/权限链；良性 marker/OOB | npm/PyPI/Maven/NuGet/RubyGems resolver、registry pinning/scoped、CI 平台配置/权限 | E1/version-bound |
+| `browser-extension-reverse` | CRX3/XPI、MV2/MV3、权限面、service worker/content script、消息/nativeMessaging/externally_connectable、供应链 | 浏览器/扩展版本、MV2/MV3 API/CSP/权限、商店/签名/策略 | E1/version-bound |
+
+- 全库规模（Wave C 后）：**287 methods / 313 md / 222 injectable / 65 root**；`ctf-web` **47 injectable + 22 root**；catalog 89，manifest 470。
+- 私有 eval：**36 positive / 34 negative，0 误报**；目标检索新卡 top-1、SSRF-session/XSS/client-signing/CI-cache lookalike 与跨域负例通过。
+- 版本/许可：NoorQureshi MIT、Armour CC BY 4.0、PortSwigger/OWASP 资料参考；未复制 GPL/CC BY-NC/无许可原文/代码。
+- 证据状态：仍为 E1/source-derived、`untested/version-bound`。
+
+后续：**Wave D / 验证**（B1–C 的本地/真实单题验证，E1→E2；收口版本/退役；高难卡实际流程与误配验证）；不再重复经典训练数据内容。逆向侧盘点见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
