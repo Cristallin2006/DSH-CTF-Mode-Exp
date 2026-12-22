@@ -191,6 +191,33 @@ decompile <bin> <原始行过滤器>                                  # 子串/�
 
 ---
 
+## 11. SYSCALL 入口标志掩码（IA32_FMASK/MSR）篡改与反向复制
+
+**识别信号**：
+
+- 内核模块/驱动包含 `wrmsr` 写 `0xc0000084`（`IA32_FMASK` / `MSR_SYSCALL_MASK`），或允许按位索引/掩码修改它；常见是一次性翻转一位后返回 `-EALREADY`。
+- 翻转后用户可置位的 DF/AC/TF/IF 不再在 `SYSCALL` 入口被清除；入口 `entry_SYSCALL_64` 在 copy 路径前没有额外 `cld`，copy_to_user/copy_from_user 的 `rep movsb` 方向随 DF 变化。
+- 目标没有常规堆/栈内存破坏接口，只有该 MSR 写；或该原语与 `setxattr` 临时缓冲、IPC copy、pipe ring 等组合出现反向写/栈泄漏迹象。
+
+**怎么查**：
+
+```
+# 模块/内核反汇编：wrmsr 0xc0000084、位索引校验、一次性标志、初始掩码
+objdump -d -M intel <module>.ko | grep -B8 -A8 -E 'wrmsr|0xc0000084|c0000084'
+# 内核入口与 copy 分派：entry_SYSCALL_64 是否有 cld；_copy_from_user 是否内联/out-of-line
+objdump -d -M intel vmlinux | grep -n -A20 '<entry_SYSCALL_64>'
+# QEMU/GDB：syscall 指令前用户 RFLAGS vs 入口 RFLAGS；root 调试可读 /dev/cpu/0/msr
+# 反向复制验证：canary/相邻对象/页缓存回读；带/不带 FSRM 的 copy 分派对照
+```
+
+**判定标准**：确认翻转后目标位确实保留进内核（不是 TCG 丢标志/入口清理），且反向 copy 产生可控的栈泄漏/返回地址覆盖或同 cache 堆下溢，并接到明确终点（页缓存/root helper 或 commit_creds+KPTI 返回）；有负对照与多次 fresh boot 证据。若 msr 写不能影响入口、copy 方向不变或目标 panic 在 #DB/早期中断，则未成立。需区分硬件/KVM 与 TCG 仿真器修正，不把本地占位 flag 当真实 flag。
+
+**常见误报**：把一次性原语第二次 `EALREADY` 当不可用；用 glibc 包装触发 DF（包装清 DF）；把 AC=1 当全局关闭 SMAP（CLAC/入口清理）；把 TF/IF 在 `panic_on_warn` 下的 panic 当原语无效；把 TCG 的 DF 丢失当题目不可解，或把修正 TCG 成功说成原平台复现；只命中返回地址标记/KASLR 泄漏就宣称全链成功。
+
+**方法卡**：[IA32_FMASK 位篡改与 SYSCALL 入口标志走私](../../pwn-exploit/references/ia32-fmask-flag-smuggling.md)、[DF 反向复制堆下溢：页缓存写与 root 执行终点](../../pwn-exploit/references/df-backward-copy-pipe-cache.md)、[DF 反向复制栈攻击](../../pwn-exploit/references/df-backward-copy-stack-rop.md)、[内核保护绕过](../../pwn-exploit/references/kernel-bypass.md)。
+
+---
+
 ## 通用判定纪律
 
 1. **模式命中 ≠ 漏洞**：每项必须过"用户输入可达性"这关——用 `xrefs-to` 反查调用链，追到 main/recv/read/argv/环境变量才算实。

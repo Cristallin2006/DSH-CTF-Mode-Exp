@@ -432,5 +432,8 @@
   "skills/vuln-audit/references/fuzzing-harness-evidence.md",
   "skills/vuln-audit/references/patch-diff.md",
   "skills/vuln-audit/references/vuln-patterns.md",
-  "tools/ctf.py"
+  "tools/ctf.py",
+  "skills/pwn-exploit/references/df-backward-copy-pipe-cache.md",
+  "skills/pwn-exploit/references/df-backward-copy-stack-rop.md",
+  "skills/pwn-exploit/references/ia32-fmask-flag-smuggling.md"
 ]

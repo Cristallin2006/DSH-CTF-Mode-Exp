@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 252, 'method count');
+check(index.methods.length === 255, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 278, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 281, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 187, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 190, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('278 skill markdown files classified (252 methods, 18 skill entries, 8 case libraries)');
-checks.push('187 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('281 skill markdown files classified (255 methods, 18 skill entries, 8 case libraries)');
+checks.push('190 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -45,6 +45,7 @@ check(['format-shell-quote-injection','stream-transform-oracle'].every(name => m
 check(['riscv-keystone-enclave-ocall','fixed-address-static-pwn'].every(name => methods.has('pwn-exploit/references/' + name)), 'RISC-V enclave and fixed-address cards indexed');
 check(['two-pass-parser-validator-desync','bigint-serializer-rop'].every(name => methods.has('pwn-exploit/references/' + name)), 'parser-desync and bigint-serializer cards indexed');
 check(['object-array-negative-index'].every(name => methods.has('pwn-exploit/references/' + name)), 'object-array negative-index card indexed');
+check(['ia32-fmask-flag-smuggling','df-backward-copy-pipe-cache','df-backward-copy-stack-rop'].every(name => methods.has('pwn-exploit/references/' + name)), 'fmask and DF backward-copy cards indexed');
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
 checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
@@ -111,6 +112,12 @@ const casesQueries = [
   ['大整数 十进制载荷 尾随零 序列化 栈溢出 两阶段 GOT 泄漏 重入', 'pwn-exploit/references/bigint-serializer-rop'],
   ['object array overflow embedded struct signed count negative index type directed write', 'pwn-exploit/references/object-array-negative-index'],
   ['对象数组 越界 内嵌结构 有符号计数 负索引 类型驱动写 回调帧', 'pwn-exploit/references/object-array-negative-index'],
+  ['ia32 fmask syscall entry flags direction flag one bit flip MSR', 'pwn-exploit/references/ia32-fmask-flag-smuggling'],
+  ['IA32_FMASK 入口标志掩码 翻转一位 DF AC TF IF', 'pwn-exploit/references/ia32-fmask-flag-smuggling'],
+  ['DF backwards copy_from_user heap underflow pipe_buffer CAN_MERGE page cache fsetxattr', 'pwn-exploit/references/df-backward-copy-pipe-cache'],
+  ['反向复制 堆下溢 pipe_buffer 可合并 页缓存覆盖', 'pwn-exploit/references/df-backward-copy-pipe-cache'],
+  ['DF backwards copy_to_user stack leak frameless helper FSRM KPTI trampoline', 'pwn-exploit/references/df-backward-copy-stack-rop'],
+  ['反向复制 栈泄漏 无帧辅助函数 返回地址覆盖 FSRM', 'pwn-exploit/references/df-backward-copy-stack-rop'],
   ['KVM guest ledger receipt ioctl MAC oracle', 'pwn-exploit/references/kvm-guest-receipts'],
   ['Rubik cube verifier machine code dual semantics', 'pwn-exploit/references/constrained-polyglot'],
   ['魔方 校验器 机器码 双语义', 'pwn-exploit/references/constrained-polyglot'],
@@ -131,6 +138,25 @@ for (const [query, expected] of casesQueries) {
   assert.equal(result.matches[0]?.id, expected, 'top result for: ' + query);
   check(!result.matches.some(match => match.id.includes('advanced-exploits')), 'case library not searchable');
 }
+// Confusable negatives: generic pipe/page-cache, generic kernel stack ROP, setxattr spray,
+// SMAP/AC and canonical-Dirty-Pipe queries must not surface the new DF/FMASK cards at #1 or top-3.
+const confusableNegatives = [
+  ['Dirty Pipe CVE-2022-0847 PIPE_BUF_FLAG_CAN_MERGE page cache overwrite', 'pwn-exploit/references/df-backward-copy-pipe-cache'],
+  ['内核栈溢出 KPTI ROP commit_creds 返回用户态', 'pwn-exploit/references/df-backward-copy-stack-rop'],
+  ['setxattr kmalloc-64 堆喷 内核 提权', 'pwn-exploit/references/df-backward-copy-pipe-cache'],
+  ['SMAP AC flag 内核 绕过', 'pwn-exploit/references/ia32-fmask-flag-smuggling'],
+];
+const newKernelCards = ['pwn-exploit/references/df-backward-copy-pipe-cache', 'pwn-exploit/references/df-backward-copy-stack-rop', 'pwn-exploit/references/ia32-fmask-flag-smuggling'];
+for (const [query, forbidden] of confusableNegatives) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.notEqual(result.matches[0]?.id, forbidden, 'confusable query top-1 must not be new card: ' + query);
+  check(!result.matches.slice(0, 3).some(match => newKernelCards.includes(match.id)), 'confusable query top-3 excludes new DF/FMASK cards: ' + query);
+}
+const modprobeLookalike = searchMethods({observations: 'modprobe_path 覆盖 提权 未知 binfmt', limit: 5});
+check(!modprobeLookalike.matches.slice(0, 3).some(match => match.id === 'pwn-exploit/references/df-backward-copy-pipe-cache'), 'modprobe_path lookalike does not rank the DF pipe/page-cache card top-3');
+const canaryLookalike = searchMethods({observations: 'kernel stack overflow if canary present ret2libc ROP', limit: 5});
+check(!canaryLookalike.matches.some(match => newKernelCards.includes(match.id)), 'generic canary stack-ROP lookalike excludes new DF/FMASK cards');
+checks.push('Confusable queries (generic Dirty Pipe/page-cache, generic kernel stack ROP, setxattr spray, modprobe_path, SMAP/AC, generic canary ROP) exclude the new DF/FMASK cards from top-3/best matches');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');
 check(!restricted.matches.some(match => match.id.includes('/advanced-exploits')), 'case libraries excluded from restricted search');
@@ -140,6 +166,7 @@ checks.push('Local-service format-quote/shell-injection and stream-transform-ora
 checks.push('RISC-V/Keystone enclave-OCALL and fixed-address static tcache/ROP cards are indexed and rank first for representative queries');
 checks.push('Two-pass parser/validator desync and bigint-serializer two-stage ROP cards are indexed and rank first for representative queries');
 checks.push('Object-array fixed-array overflow, signed count/negative index and type-directed write card is indexed and ranks first for representative queries');
+checks.push('IA32_FMASK syscall-entry flag smuggling and DF backward-copy pipe-cache/stack-ROP cards are indexed and rank first for representative queries');
 const slashTokens = tokenize('SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP');
 for (const term of ['ssrf', 'redis', 'dom', 'jit', 'uaf', 'tcache', 'ioctl', 'irp']) check(slashTokens.includes(term), 'compound token split: ' + term);
 const slashResult = searchMethods({observations: 'SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP', limit: 8});
