@@ -43,3 +43,9 @@
 - [ ] 已在小实例/已知向量验证基、缩放与候选提取；选 LLL/BKZ/Babai/embedding/Coppersmith 等路径。
 - [ ] 已独立验证原方程/密钥/目标接受；记录多解、参数、代价。
 - [ ] 已做边界/负对照；未把 estimator/LLL 短向量/旧后量子攻击当结论。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **格应用**：Merkle-Hellman/背包/子集和、HSSP/AHSSP 正交格、近似 GCD、Coppersmith close keys/结构化素数、clock group DLP、四元数 RSA、GF(2)[x] 多项式 CRT/Hensel 提升；按 [ecc-and-isogeny.md](ecc-and-isogeny.md)、[rsa-attacks.md](rsa-attacks.md) 交接。
+- **LWE/后量子**：Ring/Module-LWE flatten、Kannan embedding/Babai、hybrid/primal/dual/Arora-Ge 估算；NTRU/ML-KEM/ML-DSA/Falcon 识别；阈值签名（FROST 类）与后量子签名故障（如 MAYO 类）属实现/泄漏条件，先核对参数与故障模型。
+- **工程**：小实例验证基/缩放/提取；LLL→BKZ 升级；记录界/维数/时间；不要把 estimator 输出当可解证明。

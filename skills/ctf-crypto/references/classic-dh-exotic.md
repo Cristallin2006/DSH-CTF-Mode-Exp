@@ -40,3 +40,10 @@
   - [ ] DH 已检查 `g`/阶/平滑/子群/oracle；异域已找不变量/同态/退化参数。
   - [ ] 已用独立关系/目标接受验证；记录参数、请求、多解与负对照。
   - [ ] 未把工具候选/未知结构当结论；边界/授权已核对。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **古典/XOR**：book/homophonic 替换、grid 置换、图像 Caesar、3D Vigenère 回文对称、Nihilist double-crib、旗语照片、两字节 nibble 重组、文件头已知明文 XOR、级联/旋转 XOR、确定性 OTP/负载均衡后端、弱 XOR 校验。
+- **DH**：静态/临时密钥与 Logjam 降级、小/退化生成元、`p-1` 平滑、Lim-Lee CRT、非法公钥/未校验、共享密钥 oracle；通用 DLP/BSGS/P-H 与 [ecc-and-isogeny.md](ecc-and-isogeny.md) 交接。
+- **异域结构**：ElGamal over matrices/Jordan、OSS Pollard 伪造、Cayley-Purser、BIP39 校验和枚举、Asmuth-Bloom CRT、Rabin 四根、Vandermonde 多项式系数、Hamming/螺旋交织、universal re-encryption、FPE Feistel、icosahedral 对称群、Goldwasser-Micali 复制 oracle、ForkAES 反射差分、ChaCha 故障 ARX、Paillier size bypass/同态 oracle、热带半环 residuation。
+- **方法**：先找可计算不变量/同态/线性化/退化参数；小例穷举验证模型；不把陌生结构当不可解。

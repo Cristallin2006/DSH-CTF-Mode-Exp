@@ -41,3 +41,10 @@
 - [ ] 已按条件选择小阶/无效曲线/异常/ECDSA nonce/ECDH/同源/DLP 路径。
 - [ ] 已用 Sage/自实现独立验证（点、密钥、签名、共享值）；处理多解/编码。
 - [ ] 已做负对照与边界记录；未把工具输出/旧研究套到不匹配参数。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **曲线/群异常**：奇异曲线退化、Smart/SSSA 异常曲线、MOV/配对（小 embedding degree）、twist/cofactor、无效曲线小阶、共享素数 GCD、`x-only`/压缩点符号、Ed25519 torsion side-channel。
+- **nonce/签名**：ECDSA/DSA/Ed25519 nonce 复用、已知部分位/偏置（HNP/格）、DSA 有限 `k` 暴力、`k` 生成碰撞（如弱哈希）、签名可延展/公钥恢复边界；注意 `z` 截断/哈希/群阶。
+- **同源/高级**：SIDH/SIKE torsion 图、Castryck-Decru 类攻击、随机游走高度/LCA、Kani/Richelot 链、GLV/CM 自同态泄漏、ECC 故障注入；先确认曲线族/参数/公开像，不把普通 ECC 当可同源攻破。
+- **工具**：Sage（`discrete_log`/点阶/同源）、`py_ecc`/`ecdsa`/`tinyec`、fpylll/HNP 建模；大面积 DLP/格先估算。

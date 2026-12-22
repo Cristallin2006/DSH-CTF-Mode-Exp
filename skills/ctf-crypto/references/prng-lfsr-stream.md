@@ -32,3 +32,9 @@
 - [ ] 已选状态恢复/参数求解/BM/相关/格/重用/XOR 路径并在小例验证。
 - [ ] 已用未拟合输出/目标接受验证预测或密钥；记录样本、参数、边界。
 - [ ] 未把短周期/弱假设当已恢复状态；工具/实现边界已核对。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **PRNG 家族**：MT19937（种子子集和/约束传播/浮点 GF(2) 矩阵/时间种子）、LCG（参数恢复、截断、Java `nextInt` 部分模 MITM、向后步进）、GF(2) 矩阵 PRNG、middle-square、PCG、xoroshiro/xoshiro、V8 xorshift128+、BBS、logistic/混沌映射、CA（如 Rule 86）。
+- **LFSR/流密码**：Berlekamp-Massey、相关/过滤函数/线性零化子、Galois/Fibonacci 抽头恢复与自相关、bit-fold/ASCII parity；RC4（第二字节偏差、RC4A/VMPC/Spritz）、Trivium/Grain/Mickey 的 reduced-round Z3/cube、Fibonacci 位置 oracle、run-length 碰撞、hostname XOR。
+- **工程/关联**：时间种子/时区/NTP/格式串偏移、UUID XOR 状态泄漏、`randcrack` 预测 DSA/ECDSA nonce、Z3 求解时间 oracle；先证明状态/种子/输出映射，再预测未拟合样本。

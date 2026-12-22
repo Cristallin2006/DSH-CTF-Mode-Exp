@@ -1,6 +1,6 @@
 # ZKP、约束求解与高级组合
 
-用于 ZKP/证明协议、Shamir/秘密共享、混淆电路、Z3/SMT 约束、替换/序列约束等题：先明确协议/验证器/可观测，再建模求解。密码通用条件见 [core-contracts.md](core-contracts.md)、[crypto-attack-contracts.md](crypto-attack-contracts.md)；格/小根见 [lattice-lwe-pq.md](lattice-lwe-pq.md)；游戏/VM 约束见 [ctf-misc games-vms-constraints](../ctf-misc/references/games-vms-constraints.md)。
+用于 ZKP/证明协议、Shamir/秘密共享、混淆电路、Z3/SMT 约束、替换/序列约束等题：先明确协议/验证器/可观测，再建模求解。密码通用条件见 [core-contracts.md](core-contracts.md)、[crypto-attack-contracts.md](crypto-attack-contracts.md)；格/小根见 [lattice-lwe-pq.md](lattice-lwe-pq.md)；游戏/VM 约束见 [ctf-misc games-vms-constraints](../../ctf-misc/references/games-vms-constraints.md)。
 
 > 说明：由仓库 legacy `ctf-crypto/zkp-and-advanced.md`、`advanced-math.md` 等**原创浓缩**；未在单题会话中逐项复现；不含题名/WP/flag/地址。
 
@@ -27,6 +27,12 @@
 - **常见模式**：bit-level 约束/BPF/seccomp dump 重建；符号执行/路径约束；密码/算术关系；图着色/调度/组合；字符串/替换约束。
 - **工程**：分块/增量、solve/优化、超时/随机种子、多解枚举；Z3 不可用/超时时换领域求解（CP-SAT/回溯/DFS/代数）；记录模型/约束/时间/结果；不把 unsat/timeout 当结论。
 - **验证**：model 代回原约束/程序/目标；独立校验；flag/密钥/证明按题目接口验证；负对照/边界。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **SNARK/证明系统**：Groth16 可信设置缺陷（如 `delta==gamma`）、证明重放/无约束 nullifier、DV-SNARG verifier oracle、KZG pairing oracle/置换恢复、Fiat-Shamir 域分离/挑战预测、验证器缺项；按验证方程与实例验证。
+- **Shamir/混淆电路**：确定性/复用多项式系数、阈值/低熵/越权份额；free-XOR delta、标签/输出映射、metadata 泄漏（如 AES 混淆电路）、重放/并行会话。
+- **其他**：FROST 类阈值签名的格攻击、后量子签名故障（如 MAYO 类）、密码保护端点的竞态（与 [race-conditions-single-packet](../../ctf-web/references/race-conditions-single-packet.md) 衔接）；Z3 模型漏约束/unsat/timeout 边界。
 
 ## 4. 失败边界与检查
 

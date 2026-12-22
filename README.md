@@ -194,7 +194,7 @@ python3 tests/run.py --native
 | Web 能力缺口、B1–B4 转化与评测规划 | [Web 能力缺口审计](docs/WEB-CAPABILITY-GAP.md) · [评测查询设计](docs/web-eval-design.yaml) |
 | 高难度 Web 外部来源与蒸馏计划 | [外部来源筛选清单](docs/WEB-EXTERNAL-SOURCES.md) · [版本与适用性管理](docs/WEB-VERSION-POLICY.md) · [Skill 重量清单](docs/SKILL-WEIGHT.md) |
 | 逆向能力盘点与强网杯难度评估 | [逆向能力缺口与强网杯评估](docs/REVERSE-CAPABILITY-GAP.md) |
-| 转化收尾与全 skill 状态 | [转化收尾报告](docs/CONVERSION-CLOSURE.md) |
+| 转化收尾与全 skill 状态 | [转化收尾报告](docs/CONVERSION-CLOSURE.md) · [转化知识复核](docs/CONVERSION-REVIEW.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

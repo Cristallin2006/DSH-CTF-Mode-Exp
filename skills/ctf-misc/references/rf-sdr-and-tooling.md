@@ -30,6 +30,13 @@
 - **操作**：列 challenges/详情/附件/提示；下载文件；按题目生成/启动实例（若 API 支持）；提交 flag 并读取结果；注意分页/权限/得分/未解出状态。
 - **验证**：按 API 返回/平台状态确认（列表/下载/提交结果）；仅用户明确要求平台操作时；不刷题/不干扰平台/不访问他人数据；遵守平台规则；完成/清理会话。
 
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **RF/SDR**：IQ 格式（cf32/cu8/cs16/wav）、谱峰/带宽/符号率（cyclostationary `fft_x2`）、频移/LPF/降采样、载波/定时 PLL、QAM 星座/旋转/相位模糊、同步字/差分/CRC/解扰/成帧；GNU Radio/inspectrum/URH 按环境。
+- **CyberChef**：常用 recipe（Base/Hex/XOR/ROT/URL/压缩/解析）、XOR `toggleString`/key 编码坑、批量/脚本化；复杂链用 Python 复核。
+- **CTFd**：检测/API token 或 session+CSRF、挑战/详情/附件下载/实例/提示/提交/计分板/通知/用户团队/完整工作流/Python 客户端/故障排查；仅用户明确要求平台操作；不泄露 token/cookie。
+- **验证**：逐级参数/格式/平台返回验证；仅题面/授权范围。
+
 ## 4. 边界与检查
 
 - 常见失败：IQ 格式/采样率/中心频率/字节序/交错错；调制/符号率/载波/定时错；位序/差分/扰码/CRC/帧同步错；QAM 相位模糊/旋转；CyberChef key 编码/recipe 顺序；CTFd token/CSRF/分页/权限/实例状态。

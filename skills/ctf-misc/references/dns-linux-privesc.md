@@ -36,3 +36,9 @@
   - [ ] DNS 已核对 ECS/NSEC/IXFR/rebinding/隧道条件并按需转 traffic-analysis。
   - [ ] Linux 已枚举 sudo/服务/配置/SUID/定时/可写面，并选通配/参数/服务/配置路径。
   - [ ] 已证明读取/根执行/flag 与目标接受；做补丁/权限/策略负对照；清理/未持久化。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **DNS**：TCP Fast Open SYN-payload 命令注入；EC S/NSEC/IXFR/rebinding/tunnel/round-robin/maze 与 pcap 交接；注意 resolver/缓存/多 IP/TTL。
+- **Linux 服务/配置提权**：PostgreSQL `COPY TO PROGRAM`/备份凭据、NFS 共享、SSH Unix socket/agent、Squid 代理、Zabbix MySQL 重置、PaperCut、WinSSHTerm 凭据、sudo `file -m` magic 目录穿越、polkit UID 溢出（CVE-2018-19788 类）、sudo glob+symlink confused deputy、文件检查 TOCTOU、cron/SUID/备份任务；按版本/补丁/配置核对，不盲打内核 exploit。
+- **验证**：服务触发/权限差/flag/目标接受；记录版本/配置/时间线；做补丁/权限/服务负对照；仅在授权环境。

@@ -46,3 +46,10 @@
 - [ ] 已按条件选攻击家族（小根/共模/Wiener/Boneh-Durfee/部分信息/非互素/参数/签名/oracle）。
 - [ ] 已用 Sage/fpylll/sympy/工具实现并独立数学验证；有目标接受判据。
 - [ ] 已做负对照/边界记录；未把工具输出/候选乱码当结果；root 细节按需读。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **padding/实现类**：Bleichenbacher PKCS#1 v1.5 与 Manger OAEP 的 padding/timing oracle；RSA-CRT 故障/位翻转与 `dp/dq/qinv` 部分密钥；Montgomery/实现计时；`p=q`/非互素参数校验绕过；低指数签名伪造与消息分解/乘法同态伪造；解密 oracle 同态绕过。
+- **因子/结构类**：Pollard `p-1`、Fermat/相邻素数、多素数、受限数字素数/结构化素数、基表示弱密钥生成、共享素数批量 GCD、`φ(n)` 倍数分解、`gcd(e,φ)>1` 的整数根/CRT 小根、`p=q` 校验绕过。
+- **小根/关系类**：Håstad 广播（含线性 padding）、Franklin-Reiter 相关消息、线性相关素数、Coppersmith close keys/部分位；与 [lattice-lwe-pq.md](lattice-lwe-pq.md) 配合。
+- **工程**：先低成本试除/gcd/小次方/多密文；`RsaCtfTool` 仅枚举候选；Sage/fpylll/sympy 求解后独立验证；保留多解与 padding/编码假设。

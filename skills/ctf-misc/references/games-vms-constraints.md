@@ -26,6 +26,13 @@
 - **Oracle/交互**：布尔/时间/错误 oracle 二分/线性；比较 DSL/超时错误；控制请求预算，先证明 oracle 提供信息。
 - **验证**：解满足约束/程序/目标接受；多解枚举；记录模型/搜索/时间/请求；负对照。
 
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **游戏/文件**：Roblox place/凭据、PyInstaller 解包、marshal/opcode 重映射、字节码检查、Python 环境 RCE；Benford 分布、nonogram→QR、100 prisoners/cycle-following、15-puzzle 可解性编码、Levenshtein oracle、BFS 迷宫、Selenium+Tesseract 动态字体 CAPTCHA、bytebeat/Piet。
+- **沙箱/系统**：K8s RBAC/提权清单、Docker privileged/socket/CAP_SYS_ADMIN 逃逸、BuildKit daemon secrets、memfd_create 打包二进制、seccomp 高位 fd 绕过、自定义汇编/Lua/Ruby/vim/C emoji 标识符逃逸/ROP；仅授权隔离环境。
+- **约束/逻辑**：Z3/YARA/类型系统/SAT 布尔门网络、多阶段 HMAC 游戏、ROM 切换状态保持、XSLT/JS MAX_SAFE_INTEGER/比较 DSL 二分、盲 SQLi 超时 oracle、矩阵快速幂/Tribonacci、OEIS 查询自动化。
+- **验证**：状态/请求/补丁/模型可复现；服务端权威/随机/校验与状态爆炸为边界。
+
 ## 4. 失败边界与检查
 
 - 常见失败：规则/状态理解错；服务端校验/时间/重连/熵/幂等阻断；WASM 内存/导出/签名/编码错；字节码/VM 版本/opcode 误判；约束漏项/溢出/数组模型错；De Bruijn 阶数/旋转/边界；状态空间爆炸/记忆化/超时；递推模数/初值/矩阵维数错；oracle 响应混杂随机/限流。

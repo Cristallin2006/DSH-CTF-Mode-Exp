@@ -28,3 +28,9 @@
   - [ ] 已系统探测绕过/对象链/字符串构造/受限 shell 展开，并记录可用面。
   - [ ] 已用最小 PoC 证明读文件/执行/flag 与目标接受；做过滤/版本负对照。
   - [ ] 未超出授权沙箱/题面；未保留无关凭据/数据。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **pyjail**：quine/上下文探测、name mangling、decorator-based escape（无调用/引号/等号）、`__loader__` 链、walrus 重赋值、octal/magic comment、`dir()` 绕过 `__class__` 黑名单、Mastermind 式字符/位置 oracle、服务端通信、magic file ReDoS、环境变量 RCE、多阶段类属性持久化；与 [games-vms-constraints.md](games-vms-constraints.md) 的 vim/Lua/Ruby/C 沙箱互补。
+- **bash jail**：`$'\...'` 八进制、允许变量集的 `LD_PRELOAD`、`/dev/tcp` 外传、echo-only 逐层逃逸、关闭 stdout 的 `` 截断、受限 vim/rvim；先确认 bash/sh/dash 与可用展开。
+- **边界**：版本/audit hook/容器/seccomp/只读文件系统可阻断；仅授权沙箱；不保留无关凭据。

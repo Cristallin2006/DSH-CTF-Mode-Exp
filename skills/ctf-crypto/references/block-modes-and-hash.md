@@ -34,3 +34,10 @@
 - [ ] 已选 ECB/CBC/CTR/GCM/ChaCha/长度扩展/碰撞/CRC/自研路径，并在小例验证。
 - [ ] 已用独立加密/目标接受证明明文/密钥/伪造 tag/flag；记录请求预算与成功率。
 - [ ] 已做安全使用/随机 nonce/认证等负对照与边界；未盲刷 oracle/DoS。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **RSA/分组 oracle**：Bleichenbacher PKCS#1 v1.5、Manger OAEP/timing、Rabin LSB、AES-CBC/CFB/OFB 错误 oracle、Unicode/解码错误侧信道、padding oracle→CBC bitflip 命令注入；与 [rsa-attacks.md](rsa-attacks.md) 配合。
+- **模式/MAC**：ECB byte-at-a-time/cut-and-paste/图像图案、CBC IV 伪造/块截断/已知明文/CBC-MAC vs OFB-MAC、CTR 常量计数器/位翻转、AES-CFB 静态 IV/时间种子 IV、自定义 MAC/XOR 块抵消、HMAC-CRC 线性、SHA-256 XOR 聚合哈希、PBKDF2 预哈希绕过。
+- **哈希/自研**：Blum-Goldwasser 位扩展、哈希时间反转/周期检测、OFB 可逆 RNG 反向、弱 KDF 公钥哈希 XOR、SHA-1 chosen-prefix/PDF、MD5 多碰撞、GHASH 素模恢复、SPN 部分密钥/S 盒/square/零化 oracle、AES-CBC 时间/矩阵泄漏、ChaCha 故障 ARX、partitioning oracle/key-committing AEAD、Trivium/Grain cube。
+- **完整性**：CRC 线性/碰撞、自定义哈希中间态、sponge MITM、长度扩展与 UTF-8 高位绕过；证据需目标接受。

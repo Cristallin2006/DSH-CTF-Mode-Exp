@@ -1,6 +1,6 @@
 # 转化收尾报告（2026-12-22）
 
-目标：把 root 旧卡中仍有独立技术主题、但尚未有 injectable 方法卡的领域收尾——本轮补齐 **ctf-crypto** 与 **ctf-misc**；同时核查 **traffic-analysis**、ctf-attack-chain、android-re、re-*、analysis-* 等其它 skill 的转化状态。
+目标：把 root 旧卡中仍有独立技术主题、但尚未有 injectable 方法卡的领域收尾——本轮补齐 **ctf-crypto** 与 **ctf-misc**；同时核查 **traffic-analysis**、ctf-attack-chain、android-re、re-*、analysis-* 等其它 skill 的转化状态。**转化后知识复核与补遗见 [CONVERSION-REVIEW.md](CONVERSION-REVIEW.md)**。
 
 ## 1. 全 skill 转化状态
 
@@ -30,7 +30,7 @@
 
 ## 2. 本轮新增卡片与 root 映射
 
-### ctf-crypto（7 张，约 30.6 KB）
+### ctf-crypto（7 张，约 36.9 KB）
 
 | 新 injectable 卡 | 覆盖 root 主题 | 关键方法 |
 |---|---|---|
@@ -42,7 +42,7 @@
 | `references/classic-dh-exotic.md` | `classic-ciphers.md`、`dh-attacks.md`、`exotic-crypto*.md` | 古典/OTP/XOR、DH 小群/p-1 平滑/Lim-Lee、辫子群/BB84/Paillier/热带半环等 |
 | `references/zkp-and-solvers.md` | `zkp-and-advanced.md`、`advanced-math.md` Z3 部分 | ZKP/Shamir/混淆电路/3-coloring、Z3/SMT 约束工程 |
 
-### ctf-misc（5 张，约 20.1 KB）
+### ctf-misc（5 张，约 23.3 KB）
 
 | 新 injectable 卡 | 覆盖 root 主题 | 关键方法 |
 |---|---|---|
@@ -77,8 +77,8 @@
 
 ## 5. 验证与计数
 
-- 全库：**299 methods / 325 md / 234 injectable / 65 root**；canonical 32 / legacy 267；catalog 89；manifest 482；`method-index` hash `2034dc0743f43641e649f543d89ca8a3fa34064141c7a901aea97a695ab99a0c`。
-- 新卡：12 张、50,673 B（约 49.5 KB）；`ctf-crypto` 16 injectable（72.9 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（45.3 KB）+ 14 root（248.1 KB）。
+- 全库：**299 methods / 325 md / 234 injectable / 65 root**；canonical 32 / legacy 267；catalog 89；manifest 482；`method-index` hash `16fd165f0783a589645462ebcc8413ccb58ce82ebbfa0a19779a147d7745f5ac`。
+- 新卡：12 张、61,569 B（约 60.1 KB）；`ctf-crypto` 16 injectable（79.4 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+ 14 root（248.1 KB）。
 - 私有 eval：36 positive / 34 negative，0 误报（Web 评测集未被 crypto/misc 新卡干扰）。
 - `tests/method-library.mjs`、`tests/knowledge-library.mjs`、`tests/run.py`（24 组）、`tests/ctf-preset.py`（5 项）通过；`cdistill lint` 0 errors；build plan 为空（manifest 已补 12 路径）。
 - 证据等级：新卡为 legacy 材料浓缩（E1）；未进行本地/实战验证；E2 仍是后续主线。

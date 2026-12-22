@@ -32,3 +32,10 @@
 - [ ] 已对每层用小样本/已知片段验证并记录中间产物；媒体/专用格式按规范解析。
 - [ ] 已处理端序/位宽/校验/分段/旋转/压缩/纠错等边界并枚举多解。
 - [ ] 最终输出按格式/目标验证；未把自动识别/单层解码当最终结果。
+
+### 专项索引（补遗；完整模板保留在 root，按需展开）
+
+- **文本/网络编码**：URL/ROT/Caesar 暴力、多阶段 URL 编码链、ROT/Base/Hex 组合；UTF-9/TOPKEK/base65536（CJK 二进制）等非标准编码。
+- **QR/条码/音频**：QR 结构/finder/纠错/损坏修复/分块重组/索引目录、hex sudoku+QR、非ogram→QR、DTMF 多击键、音符间隔隐写、像素颜色/二进制网格、MaxiCode、音频/图片尾随/通道。
+- **格式/语言**：Verilog/HDL 逻辑、Gray code 循环、二进制树 key、RTF 自定义 tag、SMS PDU（UDH/分段/7-bit/16-bit）、Whitespace/自定义 Brainfuck/多语言 esolang、Ruby unpack 下读类旧 CVE；先小样本验证再批量。
+- **媒体/工具**：QR/条码解码、PIL/音频/`zbar`/`qrcode`、CyberChef CLI；有损/加密/强纠错需结构/密钥。
