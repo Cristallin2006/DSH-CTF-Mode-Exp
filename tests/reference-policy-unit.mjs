@@ -21,9 +21,13 @@ try{
  await write(['references/core.md']);await assert.rejects(referencePolicy(skill,Array.from({length:8},(_,i)=>'references/'+i+'.md')),/exceed eight/);
  checks.push('Malformed/oversized/out-of-directory/dangling policies and union overflow fail explicitly; a present but broken policy never degrades to body-only delivery');
  await fs.writeFile(root+'/references/invalid.md',Buffer.from([0xff]));await assert.rejects(readMaterial(root,'references/invalid.md'));
- await fs.writeFile(root+'/references/huge.md','x'.repeat(65537));await assert.rejects(readMaterial(root,'references/huge.md'),/supported small/);
+ await fs.writeFile(root+'/references/huge.md','x'.repeat(131073));await assert.rejects(readMaterial(root,'references/huge.md'),/supported small/);
+ await fs.writeFile(root+'/references/large.md','x'.repeat(100000));assert.equal((await readMaterial(root,'references/large.md')).bytes,100000,'default per-file material cap is raised to 128 KiB');
+ const savedFileLimit=process.env.DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES;
+ try{process.env.DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES='65536';await assert.rejects(readMaterial(root,'references/large.md'),/supported small/,'per-file material cap must be tunable via DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES');}
+ finally{if(savedFileLimit===undefined)delete process.env.DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES;else process.env.DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES=savedFileLimit;}
  const fifo=root+'/references/pipe.md';assert.equal(spawnSync('mkfifo',[fifo]).status,0);await assert.rejects(readMaterial(root,'references/pipe.md'),/supported small/);
  const noLocal=await referencePolicy({name:'fixture'});assert.equal(noLocal.policy.state,'unavailable');await assert.rejects(referencePolicy({name:'fixture'},['references/core.md']),/local directory/);
- checks.push('Reference contents require bounded regular UTF-8 files; a FIFO does not hang the loader; nonlocal providers do not acquire filesystem-reading authority');
+ checks.push('Reference contents require bounded regular UTF-8 files (default 128 KiB, tunable via DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES); a FIFO does not hang the loader; nonlocal providers do not acquire filesystem-reading authority');
  const value={ok:true,checks,externalModelCalls:0,externalTargetRequests:0};await fs.mkdir(base+'/.test-results',{recursive:true});await fs.writeFile(base+'/.test-results/reference-policy-unit.json',JSON.stringify(value,null,2));console.log(JSON.stringify(value,null,2));
 }finally{ /* Synthetic fixture retained for audit; no production files touched. */ }

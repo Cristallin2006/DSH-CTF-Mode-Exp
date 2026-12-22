@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {skillPlan} from '../analysis-orchestration/materials.mjs';
 import {referencePolicy,readMaterial,referencePath} from '../analysis-orchestration/reference-policy.mjs';
+import {skillBundleLimitBytes,ctfTotalLimitBytes,formatKib} from '../analysis-orchestration/limits.mjs';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const text=m=>(m?.content??[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
@@ -86,6 +87,7 @@ export class CtfMode {
     }
     const lookup={cwd:agent.session.header.cwd,scope:agent,signal};
     const catalog=await this.ctx.skills.list(lookup),blocks=[],materials=[];let specialistBytes=0;
+    const specialistLimit=skillBundleLimitBytes(),totalLimit=ctfTotalLimitBytes();
     for(const request of required){
       signal?.throwIfAborted();
       if(!catalog.find(v=>v.name===request.name)?.invocation?.modelInvocable)throw Error('Required CTF skill unavailable: '+request.name);
@@ -102,12 +104,12 @@ export class CtfMode {
         metadata.references.push({path:reference,sha256:data.sha256});
       }
       materials.push(metadata);
-      if(specialistBytes>65536)throw Error('CTF material bundle exceeds 64 KiB ('+specialistBytes+' B > 65536 B); narrow specialist selection (in supervised mode use skill_plan={required:[],none_reason:"..."} or 1-2 triage skills in dsh_ctf select, and assign specialist skills to the Solver in dsh_orchestration add)');
+      if(specialistBytes>specialistLimit)throw Error('CTF material bundle exceeds '+formatKib(specialistLimit)+' ('+specialistBytes+' B > '+specialistLimit+' B; DSH_SKILL_BUNDLE_LIMIT_BYTES); narrow specialist selection (in supervised mode use skill_plan={required:[],none_reason:"..."} or 1-2 triage skills in dsh_ctf select, and assign specialist skills to the Solver in dsh_orchestration add)');
     }
     const routing={preference:s.preference,locked_mode:this.mode==='auto'?null:this.mode,mode:s.mode??'selection_required',reason:s.reason,revision,none_reason:s.plan?.none_reason??null};
     const bundle='[DSH CTF preset '+hash(JSON.stringify({routing,materials}))+']\n'+
       'Host-loaded complete skill bodies and required references; current user constraints and native tool permissions remain authoritative. Delivery does not prove understanding. Select a route with dsh_ctf before execution.\n'+JSON.stringify(routing)+'\n\n'+blocks.join('\n\n');
-    if(Buffer.byteLength(bundle)>131072)throw Error('CTF material bundle exceeds 64 KiB specialist / 128 KiB total cap; narrow specialist selection');
+    if(Buffer.byteLength(bundle)>totalLimit)throw Error('CTF material bundle exceeds '+formatKib(specialistLimit)+' specialist / '+formatKib(totalLimit)+' total cap (DSH_CTF_TOTAL_LIMIT_BYTES); narrow specialist selection');
     return {text:bundle,materials,revision};
   }
   async prepare(agent,signal){

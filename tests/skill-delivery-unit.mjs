@@ -39,6 +39,26 @@ try{
   while(lookups===count)await new Promise(resolve=>setTimeout(resolve,1));await call('cancel',{work:second.w.id,reason:'Cancel while provider is loading'});release();await loading;gate=null;
   assert.equal(e.store.work('task',second.w.id).state,'cancelled');assert(!e.materials.prepared.has(second.w.child));
   checks.push('Cancellation during asynchronous provider loading cannot restore running work, publish material, or bypass lifecycle cleanup');
+  definition.content='z'.repeat(131073);
+  const oversized=await child('oversized-default');
+  await e.materials.assemble({contexts:[]},{agent:oversized.agent,signal:new AbortController().signal});
+  assert.equal(e.store.work('task',oversized.w.id).skill_delivery.state,'blocked');
+  assert.match(e.store.work('task',oversized.w.id).skill_delivery.error,/exceeds 128 KiB/);
+  await call('cancel',{work:oversized.w.id,reason:'Close oversized material fixture'});
+  const savedMaterialLimit=process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES;
+  try{
+    process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES='65536';
+    definition.content='q'.repeat(70000);
+    const envLimited=await child('oversized-env');
+    await e.materials.assemble({contexts:[]},{agent:envLimited.agent,signal:new AbortController().signal});
+    assert.equal(e.store.work('task',envLimited.w.id).skill_delivery.state,'blocked');
+    assert.match(e.store.work('task',envLimited.w.id).skill_delivery.error,/exceeds 64 KiB/);
+    await call('cancel',{work:envLimited.w.id,reason:'Close env-limited material fixture'});
+  }finally{
+    if(savedMaterialLimit===undefined)delete process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES;else process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES=savedMaterialLimit;
+    definition.content='LOCAL_BODY_731';
+  }
+  checks.push('Required-skill bundle limit defaults to 128 KiB, blocks oversized material before delivery, and is tunable via DSH_SKILL_BUNDLE_LIMIT_BYTES');
   const third=await child('close-race');gate=new Promise(resolve=>release=resolve);const prior=lookups;const pending=e.materials.assemble({contexts:[]},{agent:third.agent,signal:new AbortController().signal});
   while(lookups===prior)await new Promise(resolve=>setTimeout(resolve,1));await e.close();release();await pending;assert(e.closed);assert.equal(e.materials.prepared.size,0);
   checks.push('A provider returning after engine shutdown does not access the closed database or retain its material cache');

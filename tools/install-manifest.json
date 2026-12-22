@@ -20,6 +20,7 @@
   "plugins/analysis-orchestration/engine.mjs",
   "plugins/analysis-orchestration/index.mjs",
   "plugins/analysis-orchestration/issues.mjs",
+  "plugins/analysis-orchestration/limits.mjs",
   "plugins/analysis-orchestration/materials.mjs",
   "plugins/analysis-orchestration/packets.mjs",
   "plugins/analysis-orchestration/planning.mjs",

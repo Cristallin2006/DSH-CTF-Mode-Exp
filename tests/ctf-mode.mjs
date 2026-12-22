@@ -59,7 +59,10 @@ hook.record({session_id:'a',hook_event_name:'PostToolUse'},true);await enter();a
 
 // Missing and oversized specialist material blocks the step without manufacturing delivery.
 invisible='ctf-misc';await select();await assert.rejects(enter(),/Required CTF skill unavailable: ctf-misc/);assert.equal(mode.status(a).verified,false);
-invisible=null;bodies.set('ctf-misc','x'.repeat(70000));await select();await assert.rejects(enter(),/exceeds 64 KiB/);
+invisible=null;bodies.set('ctf-misc','x'.repeat(140000));await select();await assert.rejects(enter(),/exceeds 128 KiB/);
+const savedBundleLimit=process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES;
+try{process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES='65536';bodies.set('ctf-misc','y'.repeat(70000));await select();await assert.rejects(enter(),/exceeds 64 KiB/,'bundle cap must be tunable via DSH_SKILL_BUNDLE_LIMIT_BYTES');}
+finally{if(savedBundleLimit===undefined)delete process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES;else process.env.DSH_SKILL_BUNDLE_LIMIT_BYTES=savedBundleLimit;}
 bodies.set('ctf-misc','Restored specialist');await select();await enter();assert(mode.state(a).prepared.text.includes('Restored specialist'));
 
 // Coordinator route and its tool boundary; it must not switch away from an active run.
@@ -71,4 +74,4 @@ await assert.rejects(mode.select(a,{mode:'solo',reason:'No plan'}),/skill_plan/)
 const pinned=new CtfMode(ctx,{...dependencies,mode:'solo'});await assert.rejects(pinned.select(a,{mode:'orchestrated',reason:'Fixture',skill_plan:{required:[],none_reason:'Fixture planning'}}),/pins/);
 mode.forget(a);assert.equal(mode.status(a).mode,'selection_required');hook.forget('a');assert.equal(hook.get('a').ready,false);
 assert(warnings.length>0);
-console.log(JSON.stringify({ok:true,checks:['full bootstrap without model skill calls','per-session hook and route receipts','selection and next-step delivery admission','required specialist references','missing/oversized material blocks without delivery','solo/orchestrated tool boundaries','safe mode switch without implicit cancellation','native child exclusion; main fork identity is covered by the CTF UI unit','profile pinning and reload reset'],externalModelCalls:0,externalTargetRequests:0}));
+console.log(JSON.stringify({ok:true,checks:['full bootstrap without model skill calls','per-session hook and route receipts','selection and next-step delivery admission','required specialist references','missing/oversized material blocks without delivery; 128 KiB default is tunable via DSH_SKILL_BUNDLE_LIMIT_BYTES','solo/orchestrated tool boundaries','safe mode switch without implicit cancellation','native child exclusion; main fork identity is covered by the CTF UI unit','profile pinning and reload reset'],externalModelCalls:0,externalTargetRequests:0}));

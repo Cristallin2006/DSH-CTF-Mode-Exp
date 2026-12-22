@@ -39,7 +39,7 @@ try{
  for(let i=0;i<groups.length;i++){
   const w=await orch('add',{key:'web-'+i,question:String(i),success:'Verify delivery only',tools:i===1?['bash']:[],execution_plan:i===1?{kind:'execution',requirements:[{purpose:'Read authored local index',any_of:['bash']}]}:{kind:'materials',requirements:[]},skill_plan:{required:groups[i].map(s=>({...s,reason:'Synthetic selected material check'}))}});await orch('dispatch',{work:[w.id]});let r;
   for(let j=0;j<300;j++){r=await orch('result',{work:w.id,view:'detail'});if(['returned','failed'].includes(r.state))break;await new Promise(done=>setTimeout(done,20));}
-  if(localError)throw localError;assert.equal(r.state,'returned',JSON.stringify(r));assert.equal(r.skill_delivery.state,'delivered');assert(r.skill_delivery.bytes<=65536);receipts.push({group:i,bytes:r.skill_delivery.bytes,coverage:r.skill_delivery.coverage});await orch('review',{work:w.id,decision:'adopted',reason:'Visibility and boundaries only'});
+  if(localError)throw localError;assert.equal(r.state,'returned',JSON.stringify(r));assert.equal(r.skill_delivery.state,'delivered');assert(r.skill_delivery.bytes<=131072);receipts.push({group:i,bytes:r.skill_delivery.bytes,coverage:r.skill_delivery.coverage});await orch('review',{work:w.id,decision:'adopted',reason:'Visibility and boundaries only'});
  }
  await orch('disable',{reason:'Synthetic material acceptance complete'});assert.equal(childCalls,4);
 }finally{if(handle)await handle.dispose();if(ctx)await ctx.fiber.dispose();}

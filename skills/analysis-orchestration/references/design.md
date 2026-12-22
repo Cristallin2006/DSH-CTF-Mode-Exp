@@ -1,6 +1,6 @@
 # 持续型解题编排 0.6.1
 
-0.6.1 增加 skill 自身维护的必需参考卡声明、完整原文交付与覆盖数量回执。brief 摘要不能关闭声明；读取失败在模型入口阻塞。其他 skill 可见性、64KiB 上限与执行权限保持，见 [skill-delivery.md](skill-delivery.md)。
+0.6.1 增加 skill 自身维护的必需参考卡声明、完整原文交付与覆盖数量回执。brief 摘要不能关闭声明；读取失败在模型入口阻塞。其他 skill 可见性、默认 128 KiB 材料上限（`DSH_SKILL_BUNDLE_LIMIT_BYTES` 可调）与执行权限保持，见 [skill-delivery.md](skill-delivery.md)。
 
 0.6.0 增加显式目标续做映射、执行能力预检及默认轻量查询，详见 [reliable-work.md](reliable-work.md)。旧工作需在 pending/空闲时补 execution_plan。新表 orch_objectives 使用同一状态库，按 task/epoch/目标代次限定；不自动接管或运行。资源清理仍需真实适配器，硬额度执行缺兼容路径时明确阻塞。
 

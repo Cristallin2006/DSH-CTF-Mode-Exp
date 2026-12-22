@@ -96,7 +96,7 @@ if(!process.argv.includes('--native')){
       const spec=groups[i],question='bundle-'+i;specs.set(question,spec);
       const w=await orch('add',{key:question,question,success:'Verify visible materials; no solving claim',execution_plan:{kind:'materials',requirements:[]},skill_plan:{required:spec.map(s=>({...s,reason:'Synthetic professional package check'}))}});
       await orch('dispatch',{work:[w.id]});const result=await wait(w.id);assert.equal(result.skill_delivery.state,'delivered');
-      assert(result.skill_delivery.bytes<=65536);assert.equal(result.skill_delivery.coverage.policy_references,spec.length);
+      assert(result.skill_delivery.bytes<=131072);assert.equal(result.skill_delivery.coverage.policy_references,spec.length);
       measurements.push({question,skills:spec.map(s=>s.name),bytes:result.skill_delivery.bytes,coverage:result.skill_delivery.coverage});
       await orch('review',{work:w.id,decision:'adopted',reason:'Material visibility only'});if(i===0)first=result;
     }

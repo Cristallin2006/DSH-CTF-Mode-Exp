@@ -1,4 +1,5 @@
 import {referencePolicy,readMaterial,referencePath} from './reference-policy.mjs?revision=0.9.0';
+import {skillBundleLimitBytes,formatKib} from './limits.mjs';
 import {createHash} from 'node:crypto';
 
 const digest=value=>createHash('sha256').update(value).digest('hex');
@@ -45,6 +46,8 @@ export class Materials {
       if(typeof this.render!=='function'||!e.ctx.skills||!e.ctx.tools.get('skill',agent))throw Error('Native scoped skill loader unavailable');
       const lookup={cwd:agent.session.header.cwd,scope:agent,signal:context.signal};
       const catalog=await e.ctx.skills.list(lookup),blocks=[],materials=[];let bytes=0;
+      const limit=skillBundleLimitBytes();
+      const tooLarge=(total,stage)=>Error(`Required skill bundle exceeds ${formatKib(limit)} ${stage} (${total} B > ${limit} B; DSH_SKILL_BUNDLE_LIMIT_BYTES); narrow the selection or split the work`);
       for(const request of plan.required){
         context.signal?.throwIfAborted();
         const summary=catalog.find(skill=>skill.name===request.name);
@@ -52,7 +55,7 @@ export class Materials {
         const skill=await e.ctx.skills.get(request.name,lookup);
         if(!skill?.invocation?.modelInvocable||skill.name!==request.name)throw Error('Required skill unavailable for model invocation: '+request.name);
         if(typeof skill.content!=='string')throw Error('Invalid native skill body');
-        const body=this.render(skill);blocks.push(body);bytes+=Buffer.byteLength(body);if(bytes>65536)throw Error('Required skill bundle exceeds 64 KiB; narrow the selection or split the work');
+        const body=this.render(skill);blocks.push(body);bytes+=Buffer.byteLength(body);if(bytes>limit)throw tooLarge(bytes,'after skill body');
         const resolved=await referencePolicy(skill,request.references);
         const metadata={reference_policy:resolved.policy,declared_references:request.references,name:skill.name,provider:skill.provider,source:skill.source,resource_base:skill.resourceBase??null,body_sha256:digest(skill.content),rendered_sha256:digest(body),references:[]};
         for(const ref of resolved.references){
@@ -60,7 +63,7 @@ export class Materials {
           blocks.push('[Required reference '+skill.name+'/'+ref+']\n'+data.content);
           metadata.references.push({path:ref,sha256:data.sha256,required_by:[...resolved.required.includes(ref)?['skill']:[],...request.references.includes(ref)?['assignment']:[]]});
         }
-        materials.push(metadata);if(bytes>65536)throw Error('Required skill bundle exceeds 64 KiB; narrow the selection or split the work');
+        materials.push(metadata);if(bytes>limit)throw tooLarge(bytes,'after references');
       }
       context.signal?.throwIfAborted();
       if(e.closed||e.closing||item.controller.signal.aborted)return assembly;
@@ -68,7 +71,7 @@ export class Materials {
       if(current?.host!==e.host||current.state!=='enabled'||fresh.child!==item.child||!['launching','running'].includes(fresh.state)||digest(JSON.stringify(skillPlan(fresh.skill_plan)))!==plan_digest)return assembly;
       const hash=digest(JSON.stringify({plan,materials}));
       const text='[DSH required skill material '+w.id+' '+hash+']\nThese are host-loaded methods for this assignment; follow applicable instructions within existing user constraints and tool permissions. This bundle supersedes earlier versions. This receipt covers complete skill bodies and the listed references, including the skill-owned required-reference policy. A coordinator brief is routing/assignment context, not replacement source material. Further unlisted references remain on demand. No duplicate skill call is needed for already delivered full material. Delivery does not prove understanding or correct application.\n\n'+blocks.join('\n\n');
-      bytes=Buffer.byteLength(text);if(bytes>65536)throw Error('Required skill bundle exceeds 64 KiB; narrow the selection or split the work');
+      bytes=Buffer.byteLength(text);if(bytes>limit)throw tooLarge(bytes,'including wrapper');
       const coverage={skills:materials.length,references:materials.reduce((n,m)=>n+m.references.length,0),policy_references:materials.reduce((n,m)=>n+(m.reference_policy.required_references?.length??0),0)};
       this.prepared.set(item.child,{agent,text,digest:hash,materials,plan_digest});
       if(w.skill_delivery?.digest!==hash||w.skill_delivery?.state!=='delivered')this.save(r,w,{state:'prepared',digest:hash,materials,coverage,bytes,authority:'assembled for native runtime context; visibility checked before model step'});

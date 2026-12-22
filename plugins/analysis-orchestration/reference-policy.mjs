@@ -2,10 +2,11 @@ import fs from 'node:fs/promises';
 import {constants} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {materialFileLimitBytes} from './limits.mjs';
 
 const hash=data=>createHash('sha256').update(data).digest('hex');
 export const referencePath=value=>typeof value==='string'&&value.length<=500&&value.startsWith('references/')&&value.endsWith('.md')&&!value.includes('\\')&&!value.split('/').some(part=>['','..','.'].includes(part));
-export async function readMaterial(root,relative,max=65536){
+export async function readMaterial(root,relative,max=materialFileLimitBytes()){
   const resolvedRoot=await fs.realpath(root),file=await fs.realpath(path.join(resolvedRoot,relative));
   const rel=path.relative(resolvedRoot,file);if(rel.startsWith('..')||path.isAbsolute(rel))throw Error('Required material escapes its skill directory');
   const handle=await fs.open(file,constants.O_RDONLY|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0));let data;

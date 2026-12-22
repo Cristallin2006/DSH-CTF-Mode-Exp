@@ -1,6 +1,7 @@
 import {dshImport} from '../native-deps.mjs';
 import {CtfMode,isMain} from './core.mjs';
 import {searchMethods} from './method-library.mjs';
+import {skillBundleLimitBytes,formatKib} from '../analysis-orchestration/limits.mjs';
 export const name='ctf-mode';
 export const inject=['tools','skills','systemPrompt'];
 export async function apply(ctx,config={}){
@@ -19,7 +20,7 @@ export async function apply(ctx,config={}){
   ctx.on('agent/disposed',({agent})=>mode.forget(agent));
   ctx.effect(()=>()=>mode.close(),'ctf-mode: release session-local routes');
   const string={type:'string'},strings={type:'array',items:string};
-  const tool={name:'dsh_ctf',description:'CTF preset status and explicit route selection. select mode=solo|orchestrated|supervised, task-specific reason, skill_plan={required:[{name,reason,references?:[]}]} or {required:[],none_reason}. dsh_ctf select loads skill_plan into the main session (64 KiB specialist cap). In supervised mode the host already auto-loads ctf-mode, analysis-session, analysis-orchestration and ctf-supervisor into the main supervisor: pass skill_plan={required:[],none_reason:"Supervisor coordinates; specialist skills load on Solver"} (or 1-2 narrow triage skills) when challenges/domains are untriaged, and pass the non-empty Solver skill_plan with references/*.md later to dsh_orchestration add after method_lookup. Host loads complete selected bodies before the next model step. Does not start workers, change permissions or cancel existing work.',
+  const tool={name:'dsh_ctf',description:'CTF preset status and explicit route selection. select mode=solo|orchestrated|supervised, task-specific reason, skill_plan={required:[{name,reason,references?:[]}]} or {required:[],none_reason}. dsh_ctf select loads skill_plan into the main session ('+formatKib(skillBundleLimitBytes())+' specialist cap; DSH_SKILL_BUNDLE_LIMIT_BYTES). In supervised mode the host already auto-loads ctf-mode, analysis-session, analysis-orchestration and ctf-supervisor into the main supervisor: pass skill_plan={required:[],none_reason:"Supervisor coordinates; specialist skills load on Solver"} (or 1-2 narrow triage skills) when challenges/domains are untriaged, and pass the non-empty Solver skill_plan with references/*.md later to dsh_orchestration add after method_lookup. Host loads complete selected bodies before the next model step. Does not start workers, change permissions or cancel existing work.',
     parameters:{type:'object',properties:{action:{enum:['status','select']},mode:{enum:['solo','orchestrated','supervised']},reason:string,
       skill_plan:{type:'object',properties:{required:{type:'array',maxItems:8,items:{type:'object',properties:{name:string,reason:string,references:strings},required:['name','reason'],additionalProperties:false}},none_reason:string},required:['required'],additionalProperties:false}},required:['action'],additionalProperties:false},
     output:{schema:{type:'string'},render(_args,value){return [{type:'text',text:value}];}},
