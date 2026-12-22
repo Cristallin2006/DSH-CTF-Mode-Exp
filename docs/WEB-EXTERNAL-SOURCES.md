@@ -1,6 +1,6 @@
 # 高难度 Web 外部来源筛选与蒸馏清单
 
-日期：2026-12-22。目的：在 B1–B4 完成 Web 经典 root 可注入化之后，为**高难度、高复杂度 Web 题**收集可蒸馏的开源 skill/文章/研究，并记录许可、覆盖缺口、验证方式与建议批次。本文只做来源筛选与方案，**尚未把任何外部文本/代码写入卡片**。
+日期：2026-12-22（Wave A 已落地）。目的：在 B1–B4 完成 Web 经典 root 可注入化之后，为**高难度、高复杂度 Web 题**收集可蒸馏的开源 skill/文章/研究，并记录许可、覆盖缺口、验证方式与建议批次。**Wave A 的 6 张高难原创卡已按本文筛选落地**（见 §6）；其余为后续批次计划。
 
 > 许可提示：以下为工程筛查记录，不构成法律意见；真正改写前应按仓库许可证复核。原则是 **MIT / Apache-2.0 / CC BY 4.0** 可带署名改编；**GPL / CC BY-NC / CC BY-NC-SA / 无许可证** 只作参考或独立验证，不把原文/代码搬进 MIT 仓库；公开研究/博客（PortSwigger、Orange Tsai 等）只做**原创改写 + 引用**，不整段复制。
 
@@ -84,4 +84,23 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 - **Wave C（验证与收口）**：对 B1–B4 做真实单题验证，补充 E2 证据；同步 root/SKILL/评测；评估是否引入 `ljagiello/ctf-skills` 的 `tools-mcp`（Playwright/Burp MCP）作为工具参考；更新上游 diff。
 - 不建议：把 `ctf-skills` 经典 Web 语料再蒸馏一遍；把 HackTricks/ctf-wiki/GPL/无许可内容批量搬入；在未验证前把外部来源直接标 E2。
 
-本轮状态：**来源筛选与许可核对完成，尚未采纳外部内容**。下一步建议从 Wave A 中选 2–3 张（推荐先 `http-desync-http2-http3`、`xs-leaks-browser-side-channels`、`orm-query-leaks`）做“来源→本地实验→卡片→eval”的完整试点，确认流程后再批量推进。
+## 6. Wave A 落地结果（2026-12-22）
+
+6 张 Wave A 高难卡已按“原创方法综合 + 版本/适用性边界 + 检索/负例 + 许可记录”落地：
+
+| 新卡（`ctf-web/references/`） | 主要来源 | 版本/适用性要点 | 证据 |
+|---|---|---|---|
+| `http-desync-http2-http3` | PortSwigger 2025、Armour、NoorQureshi | HTTP/1.1 上游/降级；V-H/H-V、CL.0/0.CL/Expect、H2 降级/H2 CONNECT；修复/缓解依厂商/配置 | E1/version-bound |
+| `xs-leaks-browser-side-channels` | PortSwigger Top 10 2025、Armour | Chromium 连接池排序；ETag/431/history 链限 Node/Express/jshttp-etag 1.8.1 + Chromium；缓解/分区 | E1/version-bound |
+| `framework-cache-poisoning-chains` | Next.js 2025 研究、PortSwigger、Armour | CVE-2024-46982：Next.js 13.5.1–14.2.9、Pages Router、非动态 SSR；App Router-only/Vercel 不受影响；修复 13.5.7/14.2.10+；CVE-2025-32421 修复 14.2.24/15.1.6 | E1/version-bound |
+| `orm-query-leaks` | elttam 2025、Armour、NoorQureshi | Django/Prisma/Beego/EF-OData/Ransack/Sequelize；Harbor CVE-2025-30086 修复 2.14.0；Express 4/5 parser、cookie/JSON body、DB collation | E1/version-bound |
+| `ssti-error-based-polyglot` | Successful Errors v1.1、SSTImap 1.3.1+（验证）、PortSwigger、Armour | Python/PHP/Java/Ruby/NodeJS/Elixir 与模板引擎；错误处理/debug/WAF/沙箱/版本；无单 CVE | E1/version-bound |
+| `parser-differentials-unicode` | Armour、PortSwigger、Orange Tsai、NoorQureshi | Apache 9 CVE 修复于 httpd 2.4.60；Unicode 规范化（2025）；parser differentials（2025）；JSON interop 2021 仅背景 | E1/version-bound |
+
+- 全库规模：**277 methods / 303 md / 212 injectable / 65 root**；`ctf-web` 37 injectable + 22 root；catalog 79，manifest 460。
+- 私有 eval：**26 positive / 25 negative，0 误报**；检索正例/负例与版本边界（旧卡 top-1 不被新卡抢、SQLi/WAF/Next.js RSC/cache/SSTI/XSS 等 lookalike）通过。
+- 版本管理：[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)（每张卡的版本窗口、受影响/修复/不适用条件、`review_after`、更新/退役流程）。
+- 证据状态：6 张均为 E1/source-derived、`scope: [untested, version-bound]`；尚未本地同版本/真实单题复现，后续按 Wave A 验证清单升级 E2。
+- 许可/署名：Armour Infosec（CC BY 4.0，已注明改编）、NoorQureshi/security-skills（MIT）；PortSwigger/zhero/elttam/Orange Tsai/Successful Errors 仅原创改写+引用；SSTImap（GPL-3.0）仅作验证工具、未复制代码；未引入 GPL/CC BY-NC/无许可原文。
+
+后续：Wave B（OAuth/SAML 高级链、race/业务逻辑、.NET/SOAP、DB 协议/JDBC/Cypher、客户端签名/WebAuthn）与 B1–B4/Wave A 的本地验证（E1→E2）；不再重复经典训练数据内容。

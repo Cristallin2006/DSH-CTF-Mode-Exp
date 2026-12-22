@@ -6,6 +6,7 @@
 
 - 审计基线（B1 前）：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`（255 methods / 281 md / 190 injectable / 65 root）。
 - B1–B4 后（2026-12-22）：271 methods / 297 md / **206 injectable** / 65 root；catalog 73；manifest 454；`catalog_hash = 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee`（method-index 哈希，含生成时间）。
+- Wave A 外部高难 6 张落地后（同日）：**277 methods / 303 md / 212 injectable / 65 root**；catalog 79；manifest 460；`catalog_hash = 8f3719098ea5bd60756f3c318f03718d04f4c7a2b217c0770471573aa4c0c4f7`；`ctf-web` 37 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md) 与 [WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要
@@ -243,4 +244,4 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 
 ---
 
-本轮状态：**B1–B4 已落地并完成 root 处置**（16 张 injectable + sidecar/eval/catalog/manifest/SKILL/README/测试；未改 host 运行架构、未引入多题调度）。十六张卡待单题实战验证/补充 E2 证据；下一阶段外部开源 Web 高难方法/文章的筛选已完成，见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)。
+本轮状态：**B1–B4 已落地并完成 root 处置；Wave A 外部高难 6 张已落地**（共 22 张新 injectable；未改 host 运行架构、未引入多题调度）。所有新卡仍为 E1/source-derived 或待实战验证；高难外部来源/版本策略见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)。下一步为 Wave B 与本地/实战验证（E1→E2）。

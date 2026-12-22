@@ -452,5 +452,11 @@
   "skills/ctf-web/references/node-prototype-pollution.md",
   "skills/ctf-web/references/web-cve-patterns.md",
   "skills/ctf-web/references/web-multistage-auth-chain.md",
-  "skills/ctf-web/references/web3-blockchain.md"
+  "skills/ctf-web/references/web3-blockchain.md",
+  "skills/ctf-web/references/framework-cache-poisoning-chains.md",
+  "skills/ctf-web/references/http-desync-http2-http3.md",
+  "skills/ctf-web/references/orm-query-leaks.md",
+  "skills/ctf-web/references/parser-differentials-unicode.md",
+  "skills/ctf-web/references/ssti-error-based-polyglot.md",
+  "skills/ctf-web/references/xs-leaks-browser-side-channels.md"
 ]
