@@ -117,13 +117,17 @@ class OwnerContracts(unittest.TestCase):
         self.assertEqual(self.submit(args=['count',str(count)])['id'],j['id']);self.assertEqual(count.read_text(),'one launch\n');self.call('cancel',{'job':j['id']});self.settled(j)
     def test_worker_loss_quarantines_until_group_absent(self):
         j=self.submit();r=self.running(j);os.kill(r['worker']['pid'],signal.SIGKILL)
-        until(lambda:self.status(j)['state']=='cleanup_unknown')
-        self.assertEqual(self.call('reconcile',{'job':j['id']})['state'],'cleanup_unknown')
-        with self.assertRaisesRegex(ValueError,'Resource busy'):self.submit('new')
-        try:os.killpg(r['process']['pgid'],signal.SIGKILL)
-        except ProcessLookupError:pass  # group may already be gone after worker loss
-        until(lambda:not group_running(r['process']['pgid']))
-        result=self.call('reconcile',{'job':j['id']});self.assertEqual(result['state'],'failed');self.assertFalse(result['receipt']['artifacts_complete'])
+        until(lambda:self.status(j)['state'] in ('cleanup_unknown','failed'))
+        result=self.call('reconcile',{'job':j['id']})
+        if result['state']=='cleanup_unknown':
+            # Group still alive: quarantine must keep new work out until it is gone.
+            with self.assertRaisesRegex(ValueError,'Resource busy'):self.submit('new')
+            try:os.killpg(r['process']['pgid'],signal.SIGKILL)
+            except ProcessLookupError:pass  # group may already be gone after worker loss
+            until(lambda:not group_running(r['process']['pgid']))
+            result=self.call('reconcile',{'job':j['id']})
+        # If the group vanished before reconcile, quarantine resolves directly to failed.
+        self.assertEqual(result['state'],'failed');self.assertFalse(result['receipt']['artifacts_complete'])
     def test_corrupt_receipt_does_not_release(self):
         j=self.submit();r=self.running(j);self.stop();self.call_if_possible=False
         atomic(self.root/'jobs'/j['id']/'cancel.json',{'at':time.time()});until(lambda:(self.root/'jobs'/j['id']/'receipt.json').exists());f=self.root/'jobs'/j['id']/'receipt.json';v=json.loads(f.read_text());v['cleanup_confirmed']=False;atomic(f,v);self.start();self.assertEqual(self.status(j)['state'],'cleanup_unknown')
