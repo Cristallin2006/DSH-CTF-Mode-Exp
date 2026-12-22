@@ -1,0 +1,87 @@
+# 高难度 Web 外部来源筛选与蒸馏清单
+
+日期：2026-12-22。目的：在 B1–B4 完成 Web 经典 root 可注入化之后，为**高难度、高复杂度 Web 题**收集可蒸馏的开源 skill/文章/研究，并记录许可、覆盖缺口、验证方式与建议批次。本文只做来源筛选与方案，**尚未把任何外部文本/代码写入卡片**。
+
+> 许可提示：以下为工程筛查记录，不构成法律意见；真正改写前应按仓库许可证复核。原则是 **MIT / Apache-2.0 / CC BY 4.0** 可带署名改编；**GPL / CC BY-NC / CC BY-NC-SA / 无许可证** 只作参考或独立验证，不把原文/代码搬进 MIT 仓库；公开研究/博客（PortSwigger、Orange Tsai 等）只做**原创改写 + 引用**，不整段复制。
+
+## 1. 已有能力与外部来源的定位
+
+B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见 [WEB-CAPABILITY-GAP.md](WEB-CAPABILITY-GAP.md)）。这些经典内容与我们发现的 `ljagiello/ctf-skills` 上游 Web 语料高度同源，**不应把同一批资料再蒸馏一遍**；下一阶段的外部来源应针对 **B1–B4 之上的高难度/高复杂度 Web 题型**：
+
+- HTTP desync / HTTP2/3 降级 / 浏览器驱动 desync / response queue poisoning；
+- XS-Leaks / 浏览器侧信道 / 连接池与缓存时序；
+- 框架内部缓存链 / Next.js cache / CDN 缓存投毒与缓存欺骗；
+- ORM/search/filter 语义泄漏（无 SQLi）；
+- Error-based / boolean error-based blind SSTI 与 polyglot 检测；
+- Parser differentials / Unicode normalization / HTTP/JSON/URL 栈歧义；
+- 竞态条件 / single-packet / 业务逻辑 / 账号接管 / MFA bypass；
+- OAuth/SAML 高级链（cookie tossing、token leakage、SAML XSW）；
+- .NET/SOAP/WSDL 与 .NET 反序列化 binder；
+- 数据库协议走私 / JDBC URL / Cypher；
+- 客户端请求签名逆向 / 浏览器扩展 / WebAuthn 软件认证器。
+
+## 2. 来源筛选结果
+
+| 来源 | 类型 | 许可 | 难度/规模 | 可蒸馏方式 | 主要用途与约束 |
+|---|---|---|---|---|---|
+| [Armour Infosec — Offensive Web Application Security](https://github.com/armourinfosec/Offensive-Web-Application-Security) | 课程笔记 + 实验 | **CC BY 4.0**（仓库 LICENSE；GitHub API 显示 NOASSERTION） | 高；491 篇笔记、36 个可复现实验，映射 OWASP WSTG 与 PortSwigger Top 10 2021–2025 | **直接改编 + 署名** | 高难 Web 的首选开源来源；需署名 Armour Infosec、标明修改；清除实验实例/答案/flag；不要整段搬运 |
+| [NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills) | Agent Skills | **MIT** | 中高；206 skills / 23 域，其中 Web 46 个 skill 目录，618 条 CI 验证路由 | **直接改编 + MIT 声明** | 适合补业务逻辑、竞态、WebSocket、WebAuthn、客户端签名、JDBC/Cypher、HPP、账号接管等；部分 skill 较简短，需复核技术细节与版本 |
+| [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills) | Agent Skills | **MIT** | 经典 CTF Web 语料；`ctf-web` 16 个方法文件 + `tools-mcp.md` + 脚本 | 上游同步/工具参考；**不重复蒸馏** | 与当前仓库 root 旧卡同源；B1–B4 已转换其经典内容。适合做上游 diff、`tools-mcp`（Playwright/Burp MCP）与脚本；MIT 声明 |
+| [PortSwigger Research / Top 10 Web Hacking Techniques](https://portswigger.net/research/top-10-web-hacking-techniques) · [2025 榜单](https://portswigger.net/research/top-10-web-hacking-techniques-of-2025) · [Web Security Academy](https://portswigger.net/web-security) | 公开研究/文章/实验 | 公开但受版权保护，无开源许可证 | 极高；业界前沿 | **原创改写 + 引用；实验用于验证** | 高难度主题的权威来源（HTTP desync、cache、XS-Leaks、ORM leak、SSTI 错误 oracle、parser、OAuth/SAML 等）；不复制原文/PoC；引用作者与链接；遵守站点条款 |
+| [google/google-ctf](https://github.com/google/google-ctf) | 赛题源码 | **Apache-2.0** | 高；历年 Web 赛题 | 验证 + 带声明改编 | 可做本地复现/高难题验证；保留 Apache 声明；不复制 flag/实例；不要直接部署有漏洞赛题 |
+| [swisskyrepo/PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) | Payload 参考 | **MIT** | 中；payload 广度大 | Payload/机制参考 | 补充编码、WAF 绕过、边界 payload 细节；不是方法卡替代品；已有 root `pat-reference` |
+| [vladko312/Research_Successful_Errors](https://github.com/vladko312/Research_Successful_Errors) + [SSTImap](https://github.com/vladko312/SSTImap) | 研究白皮书 + 工具 | 研究**无许可证**；SSTImap **GPL-3.0** | 高；2025 Top 10 #1（error-based/boolean error-based blind SSTI） | **参考 + 独立验证**；不搬原文/代码 | 只做原创改写与独立实验/验证；不复制白皮书/payload 文本；SSTImap 仅作为验证工具，不复制 GPL 代码 |
+| [Orange Tsai blog](https://blog.orange.tw/) · [My-CTF-Web-Challenges](https://github.com/orangetw/My-CTF-Web-Challenges) | 高难研究/赛题 | 博客受版权保护；赛题仓库**无许可证** | 极高；Apache confusion、cache hash table、URL parsing、proxy/SSO 等 | **参考/灵感，独立综合** | 不复制博客/WP/代码；作为高难思路来源并独立验证；引用作者/链接 |
+| [HackTricks](https://hacktricks.wiki/) | 知识库 | 站点 **CC BY-NC 4.0**（GitHub API 显示 none） | 广 | **仅参考** | 非商业/署名；不搬入 MIT 仓库；用于交叉核对 |
+| [CTF Wiki](https://github.com/ctf-wiki/ctf-wiki) | 知识库 | **CC BY-NC-SA 4.0** | 中 | **仅参考** | 非商业/相同方式共享；不搬入 MIT 仓库；部分内容较旧 |
+| [The Hacker Recipes](https://github.com/The-Hacker-Recipes/The-Hacker-Recipes) | 知识库 | **GPL-3.0** | 中 | **仅参考** | Copyleft；不把文本/代码迁入 MIT 仓库 |
+| [DiceCTF/HITCON/0CTF/corCTF 等赛题仓库](https://github.com/topics/ctf-writeups) | 赛题/WP | 各自不同；很多无许可证 | 高 | **仅在许可明确时验证/参考** | 优先使用 Google CTF（Apache）与 PortSwigger 实验；不复制 flag/实例/WP 全文 |
+
+> `ljagiello/ctf-skills` 的 Web 文件与当前仓库 root 旧卡同源（如 `auth-and-access`、`server-side*`、`client-side*`、`cves` 等）；B1–B4 已把它们转为 injectable 卡，因此它被列为 **上游/工具来源**，而不是“新方法来源”。`Snyk` 等文章里的 Claude 安全 skills 多为防守/OWASP 编码规范，与高难 CTF Web 距离较远，未列入主清单。
+
+## 3. 高难 Web 缺口与候选卡
+
+| 优先级 | 缺口/高难主题 | 现有 B1–B4 覆盖 | 建议动作 | 主要来源 |
+|---|---|---|---|---|
+| P0 | HTTP desync 终局、HTTP/2/3 降级、浏览器驱动 desync、TE.0、response queue poisoning | B3 `cache-poisoning-request-smuggling` 仅基础 | 新卡 `http-desync-http2-http3` + 扩展 B3 | PortSwigger HTTP/1.1 Must Die、H2 CONNECT、browser-powered desync；Armour HTTP Desync；NoorQureshi |
+| P0/P1 | XS-Leaks / 浏览器侧信道（redirect、ETag length、连接池、时序、cache probing） | B3 `client-side-xss-csp` 只点到 XS-Leak | 新卡 `xs-leaks-browser-side-channels` | PortSwigger Top 10 2025；Armour XS-Leaks；Orange Tsai/cache 研究 |
+| P1 | 框架内部缓存链 / Next.js cache / CDN 缓存投毒与缓存欺骗 | B3 `cache-poisoning-request-smuggling`；root Next.js RSC 卡 | 新卡 `framework-cache-poisoning-chains` 或大幅扩展 B3 | Next.js stale elixir；Armour cache poisoning/deception；PortSwigger cache 研究 |
+| P1 | ORM leaks / search & filter 语义泄漏 | B1 SQLi、B2 GraphQL | 新卡 `orm-query-leaks` | elttam ORM leak；Armour ORM notes |
+| P1 | Error-based / boolean error-based blind SSTI、polyglot 检测 | B2 `ssti-template-injection` | 扩展 B2 或新卡 `ssti-error-based-polyglot` | Successful Errors/SSTImap（参考/验证）；Top 10 2025；Armour SSTI |
+| P1 | Parser differentials / Unicode normalization / HTTP/JSON/URL 栈歧义 | 现有 WAF/parser 卡 + B3 cache/smuggling | 新卡 `parser-differentials-unicode` | Parser Differentials talk；Lost in Translation；Armour parser/Unicode/Apache confusion |
+| P1/P2 | 竞态条件 / single-packet / 业务逻辑 / 账号接管 / MFA bypass | B4 多阶段卡、B1 auth 卡（部分） | 新卡 `race-business-logic`（或拆分） | Smashing the state machine；Armour；NoorQureshi |
+| P1/P2 | OAuth/SAML 高级链（cookie tossing、token leakage、XSW、non-happy path） | B1 `auth-oauth-saml` | 扩展或新卡 `oauth-saml-advanced-chains` | Armour；NoorQureshi；PortSwigger research |
+| P2 | .NET/SOAP/WSDL/HTTP client proxy；.NET deserialization binders | B3 反序列化卡 | 新卡 `dotnet-soap-deserialization` | SOAPwn whitepaper；Armour；.NET binder 研究 |
+| P2 | 数据库 wire protocol 走私、JDBC URL、Cypher | B1 SQLi、B2 GraphQL | 新卡 `database-protocol-injection` | DEFCON 32 DB wire smuggling；Armour；NoorQureshi |
+| P2 | 客户端请求签名逆向、浏览器扩展、WebAuthn 软件认证器 | B3 客户端卡（部分） | 新卡 `client-signing-webauthn` | NoorQureshi；Armour |
+
+高难专题的原始研究/文章（PortSwigger Top 10 2025 等）包括：
+
+- [HTTP/1.1 Must Die: the desync endgame](https://portswigger.net/research/http1-must-die)
+- [HTTP Request Smuggling research](https://portswigger.net/research/request-smuggling)
+- [Browser-Powered Desync Attacks](https://portswigger.net/research/browser-powered-desync-attacks)
+- [Making HTTP header injection critical via response queue poisoning](https://portswigger.net/research/making-http-header-injection-critical-via-response-queue-poisoning)
+- [Smashing the state machine: web race conditions](https://portswigger.net/research/smashing-the-state-machine)
+- [Top 10 web hacking techniques of 2025](https://portswigger.net/research/top-10-web-hacking-techniques-of-2025)（含 XSS-Leak、Next.js cache、ETag length、SOAPwn、Unicode normalization、SSRF redirect loops、ORM leak、Successful Errors SSTI、parser differentials、HTTP/2 CONNECT）
+- [Armour Infosec Web Attack Research Index](https://github.com/armourinfosec/Offensive-Web-Application-Security/blob/main/Methodology/Web-Attack-Research-Index.md)（2021–2025 Top 10 映射与覆盖缺口）
+- [NoorQureshi Web skills README](https://github.com/NoorQureshi/security-skills/blob/main/skills/web/README.md)
+
+## 4. 蒸馏工作流
+
+1. **来源登记**：记录 URL、commit pin、作者、许可/署名、获取日期；每个主题至少 2 个来源（1 个高权威 + 1 个交叉验证）；优先 Armour/PortSwigger/NoorQureshi 组合。
+2. **只抽方法**：机制 → 前提/信号 → 决策与实验 → 验证判据 → 失败边界/反例/anti-signals；**不复制**原文、实验答案、赛题名/flag/实例地址/凭据；中文原创重写。
+3. **本地验证**：至少一个正例 + 一个负对照（本地 proxy/框架 lab、PortSwigger WSA 实验或 Google CTF 本地回放）；能复现的标 E2，仅来源整理的标 E1/source-derived；记录环境/版本/命令。
+4. **检索与负例**：为每张新卡写 1 条正例 + 至少 1 条 confusable negative，确保 top-1 命中新卡、旧卡/跨域卡不抢；目标测试与私有 eval 双跑。
+5. **集成**：sidecar/source_refs（私有 ledger 使用 `src-ext-*`）、alias/tag、catalog/manifest、`ctf-web/SKILL.md` 决策表、README/CHANGELOG/评测文档；单卡 6–15 KB；不重复建卡（优先扩展已有卡）。
+6. **复核**：证据/许可/隐私/去重/检索/链接；CC BY/MIT/Apache 来源保留 attribution；GPL/NC/no-license 不复制；独立 review 后再 active。
+
+验收：新卡 top-1 + 负例 0 误报；无明显重复 card；无原文/实验实例泄漏；许可/署名记录完整；测试与 lint 通过；能在真实单题或本地 lab 复现至少一项。
+
+## 5. 建议执行顺序
+
+- **Wave A（下一批，6 张高难卡）**：`http-desync-http2-http3`、`xs-leaks-browser-side-channels`、`framework-cache-poisoning-chains`、`orm-query-leaks`、`ssti-error-based-polyglot`、`parser-differentials-unicode`。以 Armour + PortSwigger + NoorQureshi 为主，先用本地 proxy/框架实验与 WSA 实验验证。
+- **Wave B（进阶/细分）**：`oauth-saml-advanced-chains`、`race-business-logic`、`dotnet-soap-deserialization`、`database-protocol-injection`、`client-signing-webauthn`。
+- **Wave C（验证与收口）**：对 B1–B4 做真实单题验证，补充 E2 证据；同步 root/SKILL/评测；评估是否引入 `ljagiello/ctf-skills` 的 `tools-mcp`（Playwright/Burp MCP）作为工具参考；更新上游 diff。
+- 不建议：把 `ctf-skills` 经典 Web 语料再蒸馏一遍；把 HackTricks/ctf-wiki/GPL/无许可内容批量搬入；在未验证前把外部来源直接标 E2。
+
+本轮状态：**来源筛选与许可核对完成，尚未采纳外部内容**。下一步建议从 Wave A 中选 2–3 张（推荐先 `http-desync-http2-http3`、`xs-leaks-browser-side-channels`、`orm-query-leaks`）做“来源→本地实验→卡片→eval”的完整试点，确认流程后再批量推进。

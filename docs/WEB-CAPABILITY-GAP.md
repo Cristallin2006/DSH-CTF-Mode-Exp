@@ -243,4 +243,4 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 
 ---
 
-本轮状态：**B1–B4 已落地并完成 root 处置**（16 张 injectable + sidecar/eval/catalog/manifest/SKILL/README/测试；未改 host 运行架构、未引入多题调度）。十六张卡待单题实战验证/补充 E2 证据；下一阶段做外部开源 Web 高难方法/文章的筛选与蒸馏。
+本轮状态：**B1–B4 已落地并完成 root 处置**（16 张 injectable + sidecar/eval/catalog/manifest/SKILL/README/测试；未改 host 运行架构、未引入多题调度）。十六张卡待单题实战验证/补充 E2 证据；下一阶段外部开源 Web 高难方法/文章的筛选已完成，见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)。
