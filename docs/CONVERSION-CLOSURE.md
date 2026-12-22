@@ -77,7 +77,7 @@
 
 ## 5. 验证与计数
 
-- 全库：**299 methods / 325 md / 234 injectable / 65 root**；canonical 32 / legacy 267；catalog 89；manifest 482；`method-index` hash `16fd165f0783a589645462ebcc8413ccb58ce82ebbfa0a19779a147d7745f5ac`。
+- 全库：**299 methods / 325 md / 234 injectable / 65 root**；canonical 32 / legacy 267；catalog 89；manifest 482；`method-index` hash `6f965da18109219554b3f5b5133e8e77a42e508fb62ca69bf611958ae343b115`。
 - 新卡：12 张、61,569 B（约 60.1 KB）；`ctf-crypto` 16 injectable（79.4 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+ 14 root（248.1 KB）。
 - 私有 eval：36 positive / 34 negative，0 误报（Web 评测集未被 crypto/misc 新卡干扰）。
 - `tests/method-library.mjs`、`tests/knowledge-library.mjs`、`tests/run.py`（24 组）、`tests/ctf-preset.py`（5 项）通过；`cdistill lint` 0 errors；build plan 为空（manifest 已补 12 路径）。

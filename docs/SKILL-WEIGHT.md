@@ -1,24 +1,24 @@
 # Skill 重量清单（2026-12-22，Wave B 后）
 
-本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（转化收尾后）。统计基于 `method-index.json`（`catalog_hash = 16fd165f0783a589645462ebcc8413ccb58ce82ebbfa0a19779a147d7745f5ac`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
+本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（转化收尾后）。统计基于 `method-index.json`（`catalog_hash = 6f965da18109219554b3f5b5133e8e77a42e508fb62ca69bf611958ae343b115`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
 
 ## 1. 总量
 
 | 维度 | 数量 | 字节 | 约 |
 |---|---:|---:|---:|
 | Skill 目录 | 18 个 | — | — |
-| `skills/` 全部文件 | 496 | 5,402,964 | **5.15 MiB** |
-| `skills/` Markdown（技能/方法/案例） | 325 | 3,361,593 | **3.21 MiB** |
+| `skills/` 全部文件（tracked/可安装，清理生成缓存后） | 480 | 5,024,850 | **4.79 MiB** |
+| `skills/` Markdown（技能/方法/案例） | 325 | 3,362,355 | **3.21 MiB** |
 | ├ 方法卡（methods） | 299 | 3,024,834 | 2.88 MiB |
 | │ ├ **可注入方法卡（injectable）** | **234** | **1,689,551** | **1.61 MiB** |
 | │ └ root 旧卡（non-injectable，仅案例/发现） | 65 | 1,335,283 | 1.27 MiB |
-| ├ 技能入口 SKILL.md（skill entries） | 18 | 131,192 | 128.1 KiB |
+| ├ 技能入口 SKILL.md（skill entries） | 18 | 131,954 | 128.9 KiB |
 | └ 案例库（case libraries，不进 method_lookup） | 8 | 205,567 | 200.8 KiB |
-| `skills/` 非 Markdown 文件（脚本/工具/资源） | 171 | 2,041,371 | 1.95 MiB |
+| `skills/` 非 Markdown 文件（脚本/工具/资源） | 155 | 1,662,495 | 1.59 MiB |
 | `method-index.json`（含全文，供检索/回执） | 1 | 3,330,894 | 3.18 MiB |
 | `knowledge-catalog.json`（方法检索元数据） | 1 | 109,627 | 107.1 KiB |
 | `install-manifest.json` 文件条目 | 482 | — | — |
-| 仓库 tracked 文件合计（含文档/工具/测试/技能与转化收尾新文件/本清单；统计时点约值） | 约 695 | 约 12.8 MB | **约 12.2 MiB** |
+| 仓库 tracked 文件合计（含文档/工具/测试/技能；统计时点约值） | 约 694 | 约 12.7 MB | **约 12.1 MiB** |
 
 - 方法卡中 **234/299（78.3%）可注入**；root 旧卡 65 张保持不可注入（22 张 `ctf-web`、19 张 `ctf-crypto`、14 张 `ctf-misc`、10 张 `ghidra-core` vendor 文档），不进入 `skill_plan`；root 均为有意保留的深度模板/索引/vendor 文档（见 [CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md)）。
 - canonical sidecar 覆盖 **32 张**（B1–B4 16 张 + Wave A 6 张 + Wave B 6 张 + Wave C 4 张）；其余 **267 张**为 legacy 推断元数据（含本轮 12 张 crypto/misc 转化卡）。
@@ -28,13 +28,13 @@
 
 | Skill | injectable | injectable KB | root | root KB | 方法合计 KB | skill 全部文件 KB |
 |---|---:|---:|---:|---:|---:|---:|
-| `pwn-exploit` | 66 | 716.2 | 0 | 0.0 | 716.2 | 1032.6 |
-| `ctf-web` | 47 | 336.5 | 22 | 440.3 | 776.8 | 831.5 |
+| `pwn-exploit` | 66 | 716.2 | 0 | 0.0 | 716.2 | 1015.7 |
+| `ctf-web` | 47 | 336.5 | 22 | 440.3 | 776.8 | 832.4 |
 | `ctf-crypto` | 16 | 79.4 | 19 | 570.4 | 649.8 | 670.0 |
 | `ctf-misc` | 11 | 49.5 | 14 | 248.1 | 297.6 | 302.0 |
 | `ghidra-static` | 20 | 104.9 | 0 | 0.0 | 104.9 | 157.1 |
-| `ghidra-core` | 8 | 42.0 | 10 | 45.2 | 87.2 | 1205.7 |
-| `re-dynamic` | 16 | 83.0 | 0 | 0.0 | 83.0 | 555.9 |
+| `ghidra-core` | 8 | 42.0 | 10 | 45.2 | 87.2 | 1072.2 |
+| `re-dynamic` | 16 | 83.0 | 0 | 0.0 | 83.0 | 336.7 |
 | `re-triage` | 13 | 70.1 | 0 | 0.0 | 70.1 | 93.0 |
 | `analysis-orchestration` | 8 | 52.1 | 0 | 0.0 | 52.1 | 63.5 |
 | `vuln-audit` | 3 | 26.7 | 0 | 0.0 | 26.7 | 29.5 |
@@ -46,9 +46,9 @@
 | `re-unpack` | 2 | 4.7 | 0 | 0.0 | 4.7 | 27.3 |
 | `ctf-supervisor` | 0 | 0.0 | 0 | 0.0 | 0.0 | 17.4 |
 | `ctf-mode` | 0 | 0.0 | 0 | 0.0 | 0.0 | 6.3 |
-| **合计** | **234** | **1,650.0** | **65** | **1,335.3** | **2,953.9** | **5,276.3** |
+| **合计** | **234** | **1,650.0** | **65** | **1,335.3** | **2,953.9** | **4,907.1** |
 
-说明：`ghidra-core`、`re-dynamic`、`pwn-exploit` 的“全部文件”包含较大脚本/资源（非 Markdown），所以与 Markdown 重量差异大；`ctf-web` 的 root 旧卡 440.3 KB 均为不可注入案例/来源，不自动加载。逆向方向技术方法卡约 63 张/320.5 KB（全部 injectable），另有 10 张 ghidra-rpc vendor 文档在 root；详见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。`ctf-web/SKILL.md` 已含 Wave A/B 路由（约 13.0 KB）。
+说明：统计口径为 **tracked/可安装文件**；本次复核发现此前 `skills/` 全文件统计把忽略的 `__pycache__`（约 0.36 MiB）也计入，已清理生成缓存并修正为当前值（此前写的 5.15/5.09 MiB 应作废）。`ghidra-core`、`re-dynamic`、`pwn-exploit` 的“全部文件”包含较大脚本/资源（非 Markdown），所以与 Markdown 重量差异大；`ctf-web` 的 root 旧卡 440.3 KB 均为不可注入案例/来源，不自动加载。逆向方向技术方法卡约 63 张/320.5 KB（全部 injectable），另有 10 张 ghidra-rpc vendor 文档在 root；详见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。`ctf-web/SKILL.md` 已含 Wave A/B 路由（约 13.0 KB）。
 
 ## 3. Web 能力增长（B1–B4 + Wave A/B）
 
@@ -112,7 +112,7 @@
 
 ## 7. 与开源 skill/知识库规模对比（2026-12-22 抓取）
 
-统计口径：GitHub 仓库工作树 blob 字节（不含 `.git` 历史；仓库 `size` API 含历史/对象，可能更大）；课程/题库存放图片、实验二进制、challenge 文件，故“全部文件”和“Markdown 文本”差异很大。我们的对应值：仓库文件约 695 个/12.2 MiB（统计时点），`skills/` 5.15 MiB，Markdown 3.21 MiB。
+统计口径：GitHub 仓库工作树 blob 字节（不含 `.git` 历史；仓库 `size` API 含历史/对象，可能更大）；课程/题库存放图片、实验二进制、challenge 文件，故“全部文件”和“Markdown 文本”差异很大。我们的对应值：仓库文件约 694 个/12.1 MiB（统计时点），`skills/` 约 4.79 MiB（tracked/可安装，已清缓存），Markdown 3.21 MiB。
 
 | 项目 | 类型/许可 | 工作树 | Markdown | 说明 |
 |---|---|---:|---:|---|
@@ -122,7 +122,7 @@
 | [The Hacker Recipes](https://github.com/The-Hacker-Recipes/The-Hacker-Recipes) | 攻防指南；GPL-3.0 | 36.4 MB（474 files） | 1.24 MB（282 md） | 其他为文档站/资产 |
 | [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) | Payload 参考；MIT | 13.0 MB（454 files） | 1.11 MB（144 md） | payload 文件/字典为主 |
 | [Armour Infosec Web Course](https://github.com/armourinfosec/Offensive-Web-Application-Security) | Web 课程+实验；CC BY 4.0 | 9.51 MB（503 files） | 8.15 MB（492 md） | 491 笔记/36 实验，Web 专用深库 |
-| **本仓库（DSH-CTF-Mode-Exp）** | CTF skill 库；MIT | **约 12.2 MiB tracked / skills 5.15 MiB** | **3.21 MiB（325 md）** | 299 方法卡（234 injectable）+ 8 案例库 + 工具/测试/文档 |
+| **本仓库（DSH-CTF-Mode-Exp）** | CTF skill 库；MIT | **约 12.1 MiB tracked / skills 4.79 MiB** | **3.21 MiB（325 md）** | 299 方法卡（234 injectable）+ 8 案例库 + 工具/测试/文档 |
 | [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills) | Agent Skills；MIT | 5.34 MB（306 files） | 3.75 MB（202 md） | 我们 root Web 语料的上游；9 类 CTF skill |
 | [NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills) | Agent Skills；MIT | 2.67 MB（334 files） | 1.09 MB（293 md） | 206 skills/23 域；Web 64 文件/197 KB |
 
