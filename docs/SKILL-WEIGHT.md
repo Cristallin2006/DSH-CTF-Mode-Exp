@@ -18,7 +18,7 @@
 | `method-index.json`（含全文，供检索/回执） | 1 | 3,219,504 | 3.07 MiB |
 | `knowledge-catalog.json`（方法检索元数据） | 1 | 101,909 | 99.5 KiB |
 | `install-manifest.json` 文件条目 | 466 | — | — |
-| 仓库 tracked 文件合计（含文档/工具/测试/技能与 Wave B 新文件/本清单） | 674 | 12,431,730 | **11.86 MiB** |
+| 仓库 tracked 文件合计（含文档/工具/测试/技能与 Wave B 新文件/本清单；统计时点） | 674 | 12,437,865 | **11.86 MiB** |
 
 - 方法卡中 **218/283（77.0%）可注入**；root 旧卡 65 张保持不可注入（22 张 `ctf-web`、19 张 `ctf-crypto`、14 张 `ctf-misc`、10 张 `ghidra-core`），不进入 `skill_plan`。
 - canonical sidecar 覆盖 **28 张**（B1–B4 16 张 + Wave A 6 张 + Wave B 6 张）；其余 255 张为 legacy 推断元数据。
@@ -107,3 +107,52 @@
 - 实际 Solver 注入 = `ctf-supervisor` 选择的技能 SKILL + `skill-materials.json` 自动 required refs + `skill_plan` 批准的最新 lookup injectable refs；**root 旧卡、case libraries、未选中的方法卡不会注入**。
 - 每个新卡带版本/适用性边界；统计不含私有 sidecar/source ledger（仓库外）与测试/文档。仓库 tracked 总量随文档/测试略增。
 - 复核：在 Wave C 验证、新卡合并/退役或容量上限调整后重新统计本表。
+
+## 7. 与开源 skill/知识库规模对比（2026-12-22 抓取）
+
+统计口径：GitHub 仓库工作树 blob 字节（不含 `.git` 历史；仓库 `size` API 含历史/对象，可能更大）；课程/题库存放图片、实验二进制、challenge 文件，故“全部文件”和“Markdown 文本”差异很大。我们的对应值：仓库文件约 674 个/11.86 MiB（统计时点），`skills/` 5.06 MiB，Markdown 3.11 MiB。
+
+| 项目 | 类型/许可 | 工作树 | Markdown | 说明 |
+|---|---|---:|---:|---|
+| [HackTricks](https://github.com/HackTricks-wiki/hacktricks) | 通用知识库；站点 CC BY-NC 4.0 | 173.6 MB（2,200 files） | 18.2 MB（1,158 md） | 大量图片/资产；非 skill 注入包，按页按需读 |
+| [google/google-ctf](https://github.com/google/google-ctf) | 赛题源码；Apache-2.0 | 3.28 GB（46,906 files） | 54.3 MB（750 md） | challenge/附件/构建资产；不是方法论库 |
+| [CTF Wiki](https://github.com/ctf-wiki/ctf-wiki) | CTF 知识库；CC BY-NC-SA 4.0 | 152.1 MB（1,962 files） | 6.28 MB（776 md） | 图片/构建资产为主 |
+| [The Hacker Recipes](https://github.com/The-Hacker-Recipes/The-Hacker-Recipes) | 攻防指南；GPL-3.0 | 36.4 MB（474 files） | 1.24 MB（282 md） | 其他为文档站/资产 |
+| [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) | Payload 参考；MIT | 13.0 MB（454 files） | 1.11 MB（144 md） | payload 文件/字典为主 |
+| [Armour Infosec Web Course](https://github.com/armourinfosec/Offensive-Web-Application-Security) | Web 课程+实验；CC BY 4.0 | 9.51 MB（503 files） | 8.15 MB（492 md） | 491 笔记/36 实验，Web 专用深库 |
+| **本仓库（DSH-CTF-Mode-Exp）** | CTF skill 库；MIT | **11.86 MiB tracked / skills 5.06 MiB** | **3.11 MiB（309 md）** | 283 方法卡（218 injectable）+ 8 案例库 + 工具/测试/文档 |
+| [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills) | Agent Skills；MIT | 5.34 MB（306 files） | 3.75 MB（202 md） | 我们 root Web 语料的上游；9 类 CTF skill |
+| [NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills) | Agent Skills；MIT | 2.67 MB（334 files） | 1.09 MB（293 md） | 206 skills/23 域；Web 64 文件/197 KB |
+
+**Web 方向对比**：本仓库 `ctf-web` 全部文件 **798.8 KB**（43 injectable 303.8 KB + 22 root 440.3 KB + SKILL/工具）；`ljagiello/ctf-skills` 的 `ctf-web` **577.6 KB**（25 files，含同源 root 语料）；`NoorQureshi` 的 `skills/web/` **197.1 KB**（64 文件/46 skills）；Armour Web 课程 **9.51 MB**（8.15 MB md）——是课程/实验体量，不是 skill 注入包。
+
+**结论**：
+- 在 **agent skill 格式** 项目里，我们不是“太轻”：方法卡数量/字节已大于 `ctf-skills`、`NoorQureshi/security-skills`（Web 方向约 1.4× / 4×），并加入了 `Armour`/`PortSwigger` 等外部蒸馏与版本管理；但远小于 HackTricks/PAT/ctf-wiki 这类**原始知识库/资产库**（它们也不是整库注入 prompt）。
+- “上百 MB 的 super skill”通常是**整个仓库/知识库/工具/资产/题库**（含图片、二进制、字典、challenges）或**按需文件读取/RAG**；100 MB 纯文本约数千万 token，无法单次注入任何常规模型上下文。规模应看**可检索覆盖 + 可注入方法质量 + 实战验证**，不是单次 prompt 字节数。
+
+## 8. 注入上限还能不能再提高
+
+可以，且当前已经是**环境变量可调**（见 `plugins/analysis-orchestration/limits.mjs`）：
+
+| 限制 | 默认 | 环境变量 | 说明 |
+|---|---:|---|---|
+| Solver required-skill / CTF specialist bundle | 128 KiB（131,072 B） | `DSH_SKILL_BUNDLE_LIMIT_BYTES` | 主/特化选卡与 required refs 总量 |
+| CTF total material bundle | 256 KiB（默认 = 2× specialist） | `DSH_CTF_TOTAL_LIMIT_BYTES` | 整个 CTF 材料包上限 |
+| 单文件材料/参考 | 128 KiB | `DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES` | 单张卡/单文件中止阈值 |
+| 其余固定上限（不改） | — | — | HTTP body 64 KiB、memory/observer 等独立预算；与 Solver skill 注入无关 |
+
+**如果只调 env，无需改代码**，例如“深题模式”：
+```bash
+DSH_SKILL_BUNDLE_LIMIT_BYTES=262144      # 256 KiB specialist
+DSH_CTF_TOTAL_LIMIT_BYTES=524288         # 512 KiB total
+DSH_SKILL_MATERIAL_FILE_LIMIT_BYTES=262144
+```
+当前典型值：Web 约 35 KiB（占 128 KiB 的 27.5%）；Pwn 两张大卡约 88 KiB（68.5%）；Pwn 三张大卡约 120 KiB（93.9%）。提高到 256 KiB specialist 可容纳约 6–7 张 30KB+ Pwn 大卡，但总量 512 KiB 文本可达 10 万 token 级（中英混排粗估，可能 10–20 万），会明显挤压工具输出/推理上下文，并增加成本/注意力负担。
+
+**建议**：
+1. **默认保持 128/256 KiB**，普通 Web 题无需改；这是“方法密度/注意力”的甜点区。
+2. 对 Pwn/内核/浏览器/多阶段或确实需要 3–5 张深卡的题，用上述 env 或增加 **按 task 的深度预算**（后续可做成配置/profile 选项）；不要对所有题默认放大。
+3. 想达到“百 MB 级”的正确方式不是扩大 prompt 注入，而是**扩大按需知识库**：镜像/引用 Armour、PortSwigger、HackTricks（注意 CC BY-NC）、CTF Wiki（CC BY-NC-SA）、PAT（MIT）等原始资料 + 检索/按需 read；只把精选/验证过的方法卡注入 Solver。我们的 Solver 可按需读文件，注入上限不等于可读资料上限。
+4. 真正的规模提升应优先：**增加高难方法卡（Wave C+）→ 本地/实战验证 E1→E2 → 版本复核/淘汰旧 root → 扩充私有 WP/案例库**；目标可以是 20–50 MB 级按需语料 + 300–500 张 injectable 卡，而不是把 100 MB 塞进一次 prompt。
+
+> 结论：**上限能提高（env 即可），但当前瓶颈不是 128 KiB 上限，而是“更多验证过的高难卡 + 按需大语料 + 检索质量”。** 如果你希望把默认值改成 256/512 KiB，我可以直接改默认、更新测试与文档并跑回归。
