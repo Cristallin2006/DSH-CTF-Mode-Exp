@@ -30,8 +30,12 @@ try{
  const zh=await run(a,'search',{query:'位宽 符号扩展',kind:'reference'});assert.equal(zh.items[0].id,'reverse-width');assert.equal((await run(a,'search',{query:'unlistedzzzzzz'})).total,0);
  for(const query of ['WAF allowlist 403','白名单 过滤器'])assert((await run(a,'search',{query,kind:'reference'})).items.some(v=>v.id==='web-waf-allowlist'));
  for(const [id,query,skill,ref] of [
-  ['web-elixir-beam','Phoenix Plug Ecto','ctf-web','elixir-beam-web'],
-  ['beam-artifacts','BEAM IFF LitT ETF','re-triage','beam-artifacts'],
+ ['web-elixir-beam','Phoenix Plug Ecto','ctf-web','elixir-beam-web'],
+ ['web-auth-access-control','认证绕过 IDOR Host header Cookie','ctf-web','auth-access-control'],
+ ['web-auth-jwt','JWT JWE 算法混淆 弱密钥 kid','ctf-web','auth-jwt'],
+ ['web-auth-oauth-saml','OAuth OIDC SAML CORS SSO','ctf-web','auth-oauth-saml'],
+ ['web-sql-injection','SQL 注入 盲注 二阶 NoSQL','ctf-web','sql-injection'],
+ ['beam-artifacts','BEAM IFF LitT ETF','re-triage','beam-artifacts'],
   ['crc-oracle','CRC 等长差分','ctf-crypto','crc-oracle-contracts'],
   ['evidence-chunks','分块文件 缺口 重叠','re-triage','evidence-chunks'],
   ['re-workbench','passive reverse workbench','re-dynamic','re-workbench']]){

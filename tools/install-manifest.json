@@ -436,5 +436,9 @@
   "tools/ctf.py",
   "skills/pwn-exploit/references/df-backward-copy-pipe-cache.md",
   "skills/pwn-exploit/references/df-backward-copy-stack-rop.md",
-  "skills/pwn-exploit/references/ia32-fmask-flag-smuggling.md"
+  "skills/pwn-exploit/references/ia32-fmask-flag-smuggling.md",
+  "skills/ctf-web/references/auth-access-control.md",
+  "skills/ctf-web/references/auth-jwt.md",
+  "skills/ctf-web/references/auth-oauth-saml.md",
+  "skills/ctf-web/references/sql-injection.md"
 ]

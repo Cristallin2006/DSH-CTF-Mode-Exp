@@ -1,15 +1,16 @@
 # Web 能力缺口与可注入化审计
 
-审计日期：2026-12-22。对象：`ctf-web` 的方法卡可注入覆盖与检索召回；目标场景是**单题人机协同**，不涉及自动化 Agent/benchmark runner。
+审计日期：2026-12-22（B1 转化同日落地）。对象：`ctf-web` 的方法卡可注入覆盖与检索召回；目标场景是**单题低人工/比赛 Agent 的单题求解**（一题一个 supervised 会话），不涉及多题自动化调度/benchmark runner。
 
-本审计只做两件事：**盘点 Web 不可注入缺口**、**设计 Web 评测查询集**。本轮不修改任何 card、catalog 或检索测试；后续按批次迁移时再落卡。
+本审计做两件事：**盘点 Web 不可注入缺口**、**设计 Web 评测查询集**；并按 B1 批次落地了认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL 四张 injectable 卡（见 §2.1、§6）。B2–B4 尚未迁移。
 
-- 审计基线：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`。
+- 审计基线（B1 前）：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`（255 methods / 281 md / 190 injectable / 65 root）。
+- B1 后（2026-12-22）：259 methods / 285 md / 194 injectable / 65 root；catalog 61；manifest 442；`catalog_hash = ac2519f5c0d6cd38af825d359aa87e650fb90cc6ca662e6717db1500e809983e`（method-index 哈希，含生成时间）。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要
 
-1. **Web 的问题不是“没有资料”，而是“经典资料大多不可注入”。** `ctf-web` 的 Web 能力分布在 15 张 `references/*.md`（injectable）和 **22 张 root 级旧卡**（non-injectable）里；`pwn-exploit` 则是 66 张 injectable、0 张 root。`supervised` 的 `skill_plan` 只允许 `references/*.md`，所以 SQLi、SSTI、XXE、JWT、OAuth、XSS、反序列化、原型链等经典内容目前无法通过宿主正式交付给 Solver。
+1. **Web 的问题不是“没有资料”，而是“经典资料大多不可注入”。** 审计时 `ctf-web` 只有 15 张 `references/*.md`（injectable）+ 22 张 root 级旧卡（non-injectable）；**B1 已将认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL 四张转为 injectable**，现为 19 张 injectable + 22 张 root。`pwn-exploit` 为 66 张 injectable、0 张 root。`supervised` 的 `skill_plan` 只允许 `references/*.md`；SSTI、XXE、LFI、GraphQL、客户端 XSS、反序列化、原型链、多阶段链等仍只在 root，无法正式交付 Solver。
 2. **现有 injectable 的强项集中在“新式/结构性”Web 题**：WAF/白名单解析差异、URL 解析 SSRF、PHP session/POP、多信任边界、反向代理内网、网关会话边界、鉴权配置/CI 缓存、Next.js RSC、Elixir/BEAM、登录受阻与差异诊断。
 3. **缺口按优先级**：
    - **P0**：认证/会话/访问控制（含 JWT、OAuth/OIDC/SAML/CORS）、SQL 注入、SSTI、XXE/XML、客户端 XSS/CSP/缓存投毒/请求走私、LFI/路径穿越。
@@ -20,10 +21,14 @@
 
 ## 2. 当前库存
 
-### 2.1 可注入（`references/*.md`，15 张）
+### 2.1 可注入（`references/*.md`，19 张，含 B1 新增 4 张）
 
 | 参考卡 | 大小 | 主要覆盖 |
 |---|---:|---|
+| `auth-access-control.md`（B1） | 10.5 KB | 认证/会话/Cookie/IDOR、Host/中间件/路径绕过、NoSQL/OTP/客户端门禁 |
+| `auth-jwt.md`（B1） | 9.1 KB | JWT/JWE、alg none/混淆、弱密钥、JWK/JKU/KID、claims 重放 |
+| `auth-oauth-saml.md`（B1） | 10.2 KB | OAuth/OIDC/SAML/CORS、redirect_uri/state、断言签名、长度扩展/参数覆盖 |
+| `sql-injection.md`（B1） | 10.6 KB | SQL/NoSQL 注入、盲注/二阶、DB 方言、WAF/解析差异、oracle 验证 |
 | `core-observations.md` | 2.1 KB | HTTP 观察、身份与因果边界 |
 | `differential-diagnostics.md` | 3.9 KB | 会话/框架入口/多服务差异诊断、500/异常观察 |
 | `login-evidence.md` | 4.1 KB | 登录受阻、有限候选、成功判据 |
@@ -44,11 +49,11 @@
 
 | root 文件 | 大小 | 内容线索 | 处置建议 | 目标（批次） |
 |---|---:|---|---|---|
-| `auth-and-access.md` | 35.5 KB | 认证/访问控制、NoSQL、Cookie、Host header、客户端门禁 | 精选重写为 injectable；`-2` 的稀有技巧（bucket collision、nodeprep、SRP、AQL）按需并入或保留 root | `references/auth-access-control`（B1/P0） |
-| `auth-and-access-2.md` | 5.2 KB | 哈希桶碰撞、同形用户名、SRP、AQL | 并入 auth 卡或保留 root 案例 | 并入上述（B1） |
-| `auth-jwt.md` | 9.0 KB | alg none/confusion、弱密钥、JWK/JKU/KID | 精选为 injectable，不照搬案例 | `references/auth-jwt`（B1/P0） |
-| `auth-infra.md` | 14.4 KB | OAuth/OIDC、CORS、SAML、IdP、CI 凭证 | 精选为 injectable，区分 JWT 与 OAuth/SAML 决策边界 | `references/auth-oauth-saml`（B1/P0） |
-| `sql-injection.md` | 38.7 KB | 盲注、二阶、编码绕过、DB 特性、SQLi→SSTI | 精选重写；WAF 差异链到现有 `waf-allowlist-differentials`，不复制 38 KB | `references/sql-injection`（B1/P0） |
+| `auth-and-access.md` | 35.5 KB | 认证/访问控制、NoSQL、Cookie、Host header、客户端门禁 | B1 已迁移为 injectable；root 保留历史案例/待清理 | 已落地 `references/auth-access-control`（B1） |
+| `auth-and-access-2.md` | 5.2 KB | 哈希桶碰撞、同形用户名、SRP、AQL | 稀有技巧留 root 案例（待评估并入） | 部分并入（B1） |
+| `auth-jwt.md` | 9.0 KB | alg none/confusion、弱密钥、JWK/JKU/KID | B1 已迁移为 injectable；root 保留案例/待清理 | 已落地 `references/auth-jwt`（B1） |
+| `auth-infra.md` | 14.4 KB | OAuth/OIDC、CORS、SAML、IdP、CI 凭证 | B1 已迁移为 injectable；root 保留案例/待清理 | 已落地 `references/auth-oauth-saml`（B1） |
+| `sql-injection.md` | 38.7 KB | 盲注、二阶、编码绕过、DB 特性、SQLi→SSTI | B1 已迁移为 injectable；root 保留案例/待清理 | 已落地 `references/sql-injection`（B1） |
 | `server-side.md` | 30.4 KB | PHP 类型 juggling、LFI/php://filter、SSTI、SSRF、SQLi | 拆出 SSTI 与 LFI/路径穿越；SSRF 链到现有卡；SQLi 归 SQLi 卡 | `references/ssti-template-injection`、`references/file-inclusion-path-traversal`（B2/P0） |
 | `server-side-2.md` | 15.9 KB | XXE/XML、PHP 特性、命令注入、GraphQL | 拆出 XXE、GraphQL、命令注入线索；PHP 特性按主题并入 | `references/xxe-xml`、`references/graphql`（B2）+ code-exec |
 | `client-side.md` | 22.1 KB | XSS、CSP/净化绕过、CSPT、缓存投毒、DOM | 精选 XSS/CSP；缓存/走私另立卡 | `references/client-side-xss-csp`、`references/cache-poisoning-request-smuggling`（B3/P0-P1） |
@@ -92,11 +97,13 @@
 | `web-cve-patterns` | 指纹→CVE→条件→验证模式 | cves | P2 / B4 | 只保留可迁移模式；具体 CVE 案例/版本清单留 root 或私有；不把“版本号”当结论 |
 | `web3-blockchain` | Web3/链上利用 | web3 | P2 / B4 | 可选；按实际需求决定是否注入 |
 
+**B1 已落地（2026-12-22）**：`ctf-web/references/auth-access-control`、`ctf-web/references/auth-jwt`、`ctf-web/references/auth-oauth-saml`、`ctf-web/references/sql-injection`。target id 仍为 `ctf-web/references/...`；知识目录短 id 分别为 `web-auth-access-control`、`web-auth-jwt`、`web-auth-oauth-saml`、`web-sql-injection`（避免与 root 旧卡同名冲突）。四张卡证据等级仍为 E1/source-derived、scope `[untested, version-bound]`，尚未逐项做单题实战复现。
+
 不新增/不迁移：`python-requests`（root 工具）、`quick-reference`（root 索引）、`pat-reference`（外部索引）、`field-notes`（case library），以及 `server-side-advanced*`/`server-side-exec-2` 中大量重复或高度个案化的内容。
 
 ## 4. 当前检索基线（节选）
 
-查询方法：`searchMethods({observations, limit: 5})`，当前 `method-index`，只看 top-1（以及关键的 root 卡排名）。完整 18 组结果见私有基线记录。
+查询方法：`searchMethods({observations, limit: 5})`，只看 top-1（以及关键的 root 卡排名）。下表为**审计时（B1 前）**基线；完整 18 组结果见私有基线记录。B1 后复测见 §4.1。
 
 | 主题 | 当前 top-1 | injectable | 判断 |
 |---|---|---|---|
@@ -119,12 +126,28 @@
 | SSRF 内网/URL/会话链 | `php-ssrf-session-pop` / `url-parse-ssrf` / `web-proxy-internal-binary` | true | 通过（现有强项） |
 | 命令/模板注入 | `pwn-exploit/references/format-shell-quote-injection` | true | 部分（跨域卡可用，但缺 Web 语言/模板卡；易与 SSTI 混淆） |
 
+### 4.1 B1 落地后复测
+
+在 B1 四张卡 + sidecar/eval/catalog/manifest/测试落地后，用目标 `searchMethods` 复测：
+
+| 查询方向 | B1 后 top-1 | 结果 |
+|---|---|---|
+| SQL/NoSQL 注入（盲注、二阶、方言） | `ctf-web/references/sql-injection` | 命中新 injectable 卡；WAF 查询仍归 WAF 卡 |
+| JWT/JWE 算法/头部/claims | `ctf-web/references/auth-jwt` | 命中新卡；OAuth 查询不抢 top-1 |
+| OAuth/OIDC/SAML/CORS/SSO | `ctf-web/references/auth-oauth-saml` | 命中新卡；JWT/auth-access 不抢 top-1 |
+| 认证绕过/会话/IDOR/Host header | `ctf-web/references/auth-access-control` | 命中新卡；SQLi/JWT/OAuth 不抢 top-1 |
+| Windows 内核等跨域查询 | PWN 内核卡 | top-3 不含 Web B1 卡 |
+
+验证：私有 `evals.yaml` 8 positive 全命中、7 negative 0 误报；`node --test tests/method-library.mjs tests/knowledge-library.mjs` 通过（含 259 methods / 285 md / 194 injectable 计数、Web B1 正例与 WAF/SQLi/OAuth/auth-access/跨域负例）；`python3 tests/run.py` 24 组通过；cdistill lint 0 errors（仅 255 legacy 提示）。四张卡仍为 E1/source-derived，检索命中不等于实战题目已验证。
+
 ## 5. 评测查询设计
 
 机器可读草案：[web-eval-design.yaml](web-eval-design.yaml)。分两层：
 
 1. **回归层（现有 injectable）**：WAF、URL 解析 SSRF、PHP session/POP、上传/解析边界、网关会话、代理内网、批量跨边界、鉴权配置/CI 缓存、登录受阻、Next.js RSC、Elixir/BEAM、差异诊断——要求迁移后 top-1 不退化。
 2. **补缺层（拟新增 injectable）**：SQLi、SSTI、XXE、GraphQL、LFI、JWT、OAuth/SAML、auth-access、Java/Python/.NET 反序列化、client-side XSS/CSP、cache/request-smuggling、Node 原型链、多阶段 Web 链、语言代码执行、CVE 模式、Web3——要求 top-1 命中拟新增卡且 `injectable: true`，root 旧卡或 PWN 错配卡不得占据 top-1。
+
+B1 的 4 张卡与对应正/负例已接入 `tests/method-library.mjs`；其余拟新增卡仍为设计。`web-eval-design.yaml` 保留 B1 前基线与设计，`implementation` 段记录 B1 落地状态。
 
 ### 5.1 正例设计原则
 
@@ -157,19 +180,19 @@
 
 ## 6. 迁移批次建议
 
-- **B1（P0，认证 + SQLi）**：`auth-access-control`、`auth-jwt`、`auth-oauth-saml`、`sql-injection`。先解决当前“登录/会话/JWT/OAuth 全部 root-only”和最容易被 WAF 卡误吸的 SQLi。
+- **B1（P0，认证 + SQLi，已完成）**：`auth-access-control`、`auth-jwt`、`auth-oauth-saml`、`sql-injection` 已转为 injectable；sidecar/alias/eval/负例/SKILL/README/catalog/manifest/测试已落地。四张卡保留 E1/source-derived，待单题实战验证。
 - **B2（P0/P1，服务端解析与注入）**：`ssti-template-injection`、`xxe-xml`、`file-inclusion-path-traversal`、`graphql`。与现有 SSRF/parser 卡明确分工。
 - **B3（P0/P1，客户端/反序列化/原型链）**：`client-side-xss-csp`、`cache-poisoning-request-smuggling`、`deserialization-java-python-dotnet`、`node-prototype-pollution`。
 - **B4（P1/P2，高阶与收尾）**：`code-exec-language-specific`、`web-multistage-auth-chain`、`web-cve-patterns`、`web3-blockchain`；随后评估是否迁移 `server-side-advanced*` 的剩余技巧。
 
 每批完成后：更新 `ctf-web/SKILL.md` 决策表（标清 injectable 与 root 旧卡）、`docs/WEB-CAPABILITY-GAP.md` 状态列、基线与评测结果；仍按单题人机协同使用，不引入自动化 Agent。
 
-## 7. 单题人机协同下的使用方式
+## 7. 单题低人工/比赛 Agent 下的使用方式
 
-- 每题一个 `supervised` 会话仍是最合适形态：主会话/监管保持一题一上下文，人只在关键判断/环境反馈处介入。
+- 每题一个 `supervised` 会话仍是最合适形态：主会话 AI supervisor 自主分诊、选卡、派 Solver、复核；人的介入限于平台/凭据/规则所需或异常、歧义时，不逐题手动发配。
 - 主会话按当前症状先选 `core-observations` + `differential-diagnostics`（异常/会话/框架）或 `login-evidence`（登录受阻），再按决策表选 1–2 张专题 injectable 卡交给 Solver；不要指望 root 卡被宿主自动交付。
 - 会话结束后保留证据与失败边界；只把可迁移的机制写入 `references/`，案例/题名/flag 留在私有 ledger。批次迁移后重跑第 5 节查询集验证召回。
 
 ---
 
-本轮状态：**仅审计与查询设计，尚未修改任何 card/catalog/eval 测试**。下一步从 B1 开始逐卡迁移并跑回归。
+本轮状态：**B1 已落地**（4 张 injectable + sidecar/eval/catalog/manifest/SKILL/README/测试；未改 host 运行架构、未引入多题调度）。B2–B4 待迁移；四张 B1 卡待单题实战验证/补充 E2 证据。

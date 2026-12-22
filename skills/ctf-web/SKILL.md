@@ -28,9 +28,11 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 
 ## 决策表(症状 → 读哪个文件)
 
+`references/*.md` 是可被宿主注入 `skill_plan` 的正式方法卡；本表仍保留的 root 旧卡（如 `auth-and-access.md`、`server-side*.md`、`client-side*.md`）当前为 non-injectable，只作按需案例/工具索引或待迁移来源，不能假设会被自动交付。B1 已完成：认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL 注入已转为 injectable。
+
 | 症状/线索 | 读 |
 |---|---|
-| SQL 注入(含盲注生成器、WAF 绕过、二阶) | `sql-injection.md` |
+| SQL/NoSQL 注入（盲注、时间/布尔 oracle、二阶、方言、WAF/解析差异） | `references/sql-injection.md` |
 | WAF / 过滤器 / 白名单 / 401/403 解析差异 | `references/waf-allowlist-differentials.md` |
 | Elixir/Phoenix/Plug、BEAM 制品、ETS 与调试输出 | `references/elixir-beam-web.md`；已保存制品按需交 re-triage，明确 CRC 参数问题交 ctf-crypto |
 | SSTI / SSRF / PHP 特性 / LFI(php://filter) | `server-side.md` |
@@ -39,9 +41,9 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 | 反序列化(Java ysoserial / Python pickle / PHP) | `server-side-deser.md` |
 | 高级 SSRF / 路径遍历 / 解析器差异 / 框架特性 | `server-side-advanced.md`、`server-side-advanced-2.md`、`server-side-advanced-3.md`、`server-side-advanced-4.md` |
 | XSS / CSRF / 缓存投毒 / 请求走私 / admin bot | `client-side.md`、`client-side-advanced.md` |
-| 认证绕过 / IDOR / 隐藏端点 / 子域接管 | `auth-and-access.md`、`auth-and-access-2.md` |
-| JWT/JWE(弱密钥、密钥混淆、头部注入) | `auth-jwt.md` |
-| OAuth/OIDC / SAML / CORS / IdP | `auth-infra.md` |
+| 认证绕过 / 会话 / IDOR / 隐藏端点 / Host 与中间件绕过 | `references/auth-access-control.md`（root `auth-and-access*.md` 仅保留稀有案例/待迁移） |
+| JWT/JWE(弱密钥、算法/密钥混淆、kid/jku/jwk 头部注入、claims 重放) | `references/auth-jwt.md` |
+| OAuth/OIDC / SAML / CORS / IdP / 签名参数解析 | `references/auth-oauth-saml.md` |
 | 原型链污染 / Node HTTP 链；语言隔离交 misc | `node-and-prototype.md` |
 | 智能合约 / Web3 | `web3.md` |
 | 按 banner/header/依赖版本匹配已知 CVE | `cves.md` |
@@ -64,6 +66,10 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 
 以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
 
+- [Web 认证、会话与访问控制绕过](references/auth-access-control.md)
+- [JWT/JWE 令牌攻击：算法、密钥与头部注入](references/auth-jwt.md)
+- [OAuth/OIDC、SAML、CORS 与身份基础设施信任边界](references/auth-oauth-saml.md)
+- [SQL 注入：盲注、二阶注入与数据库方言](references/sql-injection.md)
 - [多信任边界串联：从批量执行器错位到高权限服务的通用排查方法卡](references/web-batch-trust-boundaries.md)
 - [SSRF 到 PHP Session 对象注入的链式审计方法卡](references/php-ssrf-session-pop.md)
 - [通过反向代理审计内网二进制服务](references/web-proxy-internal-binary.md)
