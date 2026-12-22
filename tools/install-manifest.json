@@ -440,5 +440,9 @@
   "skills/ctf-web/references/auth-access-control.md",
   "skills/ctf-web/references/auth-jwt.md",
   "skills/ctf-web/references/auth-oauth-saml.md",
-  "skills/ctf-web/references/sql-injection.md"
+  "skills/ctf-web/references/sql-injection.md",
+  "skills/ctf-web/references/file-inclusion-path-traversal.md",
+  "skills/ctf-web/references/graphql.md",
+  "skills/ctf-web/references/ssti-template-injection.md",
+  "skills/ctf-web/references/xxe-xml.md"
 ]

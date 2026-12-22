@@ -28,25 +28,30 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 
 ## 决策表(症状 → 读哪个文件)
 
-`references/*.md` 是可被宿主注入 `skill_plan` 的正式方法卡；本表仍保留的 root 旧卡（如 `auth-and-access.md`、`server-side*.md`、`client-side*.md`）当前为 non-injectable，只作按需案例/工具索引或待迁移来源，不能假设会被自动交付。B1 已完成：认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL 注入已转为 injectable。
+`references/*.md` 是可被宿主注入 `skill_plan` 的正式方法卡；本表仍保留的 root 旧卡（如 `server-side*.md`、`client-side*.md`、`server-side-deser.md`）当前为 non-injectable，只作按需案例/工具索引或待迁移来源，不能假设会被自动交付。B1–B2 已完成：认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL、SSTI、XXE/XML、LFI/路径穿越、GraphQL 已转为 injectable；其余 root 行标注“待迁移”。
 
 | 症状/线索 | 读 |
 |---|---|
 | SQL/NoSQL 注入（盲注、时间/布尔 oracle、二阶、方言、WAF/解析差异） | `references/sql-injection.md` |
 | WAF / 过滤器 / 白名单 / 401/403 解析差异 | `references/waf-allowlist-differentials.md` |
 | Elixir/Phoenix/Plug、BEAM 制品、ETS 与调试输出 | `references/elixir-beam-web.md`；已保存制品按需交 re-triage，明确 CRC 参数问题交 ctf-crypto |
-| SSTI / SSRF / PHP 特性 / LFI(php://filter) | `server-side.md` |
-| XXE / XML 注入 / 命令注入 / GraphQL | `server-side-2.md` |
-| 上传转 RCE / LaTeX 注入 / 直接代码执行 | `server-side-exec.md`、`server-side-exec-2.md` |
-| 反序列化(Java ysoserial / Python pickle / PHP) | `server-side-deser.md` |
-| 高级 SSRF / 路径遍历 / 解析器差异 / 框架特性 | `server-side-advanced.md`、`server-side-advanced-2.md`、`server-side-advanced-3.md`、`server-side-advanced-4.md` |
-| XSS / CSRF / 缓存投毒 / 请求走私 / admin bot | `client-side.md`、`client-side-advanced.md` |
+| SSTI 模板注入（Jinja2/Twig/Mako/EJS/ERB/Go/Pongo2 等） | `references/ssti-template-injection.md` |
+| SSRF / URL 解析 / gopher / 云元数据 / PHP Session 链 | `references/url-parse-ssrf.md`、`references/php-ssrf-session-pop.md`、`references/web-proxy-internal-binary.md` |
+| LFI / php://filter / 路径穿越 / 日志或 session 包含 | `references/file-inclusion-path-traversal.md` |
+| PHP 类型 juggling / 语言特性细节 | `server-side.md`（root 旧卡，按需） |
+| XXE / XML 外部实体 / XInclude / OOB | `references/xxe-xml.md` |
+| GraphQL 内省 / 字段授权 / 批量 / resolver 注入 | `references/graphql.md` |
+| 命令注入 / 语言特定执行（Ruby/Perl/LaTeX/eval 等） | root `server-side-2.md`、`server-side-exec*.md`（待迁移；format→shell 可看 PWN `format-shell-quote-injection`） |
+| 上传转 RCE / LaTeX 注入 / 直接代码执行 | `server-side-exec.md`、`server-side-exec-2.md`（root 待迁移） |
+| 反序列化(Java ysoserial / Python pickle / PHP) | `server-side-deser.md`（root 待迁移；PHP 已有 references 卡） |
+| 高级 SSRF / 路径遍历 / 解析器差异 / 框架特性 | `references/url-parse-ssrf.md`、`references/file-inclusion-path-traversal.md`、`references/web-parser-trust-and-upload.md`、`references/gateway-session-boundary.md`；root `server-side-advanced*.md` 按需 |
+| XSS / CSRF / 缓存投毒 / 请求走私 / admin bot | `client-side.md`、`client-side-advanced.md`（root 待迁移） |
 | 认证绕过 / 会话 / IDOR / 隐藏端点 / Host 与中间件绕过 | `references/auth-access-control.md`（root `auth-and-access*.md` 仅保留稀有案例/待迁移） |
 | JWT/JWE(弱密钥、算法/密钥混淆、kid/jku/jwk 头部注入、claims 重放) | `references/auth-jwt.md` |
 | OAuth/OIDC / SAML / CORS / IdP / 签名参数解析 | `references/auth-oauth-saml.md` |
-| 原型链污染 / Node HTTP 链；语言隔离交 misc | `node-and-prototype.md` |
-| 智能合约 / Web3 | `web3.md` |
-| 按 banner/header/依赖版本匹配已知 CVE | `cves.md` |
+| 原型链污染 / Node HTTP 链；语言隔离交 misc | `node-and-prototype.md`（root 待迁移） |
+| 智能合约 / Web3 | `web3.md`（root 待迁移） |
+| 按 banner/header/依赖版本匹配已知 CVE | `cves.md`（root 待迁移） |
 | Next.js、RSC、Server Action 或 Flight 解析 | `references/nextjs-rsc.md` |
 | 跨主机凭据、跳板、权限边界或分段产物 | 按需选 `ctf-attack-chain` |
 | 不知道打什么 / 要多阶段链参考 | `field-notes.md`(长案例集) |
@@ -70,6 +75,10 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 - [JWT/JWE 令牌攻击：算法、密钥与头部注入](references/auth-jwt.md)
 - [OAuth/OIDC、SAML、CORS 与身份基础设施信任边界](references/auth-oauth-saml.md)
 - [SQL 注入：盲注、二阶注入与数据库方言](references/sql-injection.md)
+- [SSTI 模板注入与沙箱逃逸](references/ssti-template-injection.md)
+- [XXE/XML 注入与外部实体利用](references/xxe-xml.md)
+- [LFI、文件包含与路径穿越](references/file-inclusion-path-traversal.md)
+- [GraphQL：内省、授权与注入](references/graphql.md)
 - [多信任边界串联：从批量执行器错位到高权限服务的通用排查方法卡](references/web-batch-trust-boundaries.md)
 - [SSRF 到 PHP Session 对象注入的链式审计方法卡](references/php-ssrf-session-pop.md)
 - [通过反向代理审计内网二进制服务](references/web-proxy-internal-binary.md)

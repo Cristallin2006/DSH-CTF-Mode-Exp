@@ -1,5 +1,5 @@
-# Web retrieval evaluation DESIGN. B1 queries are wired into tests/method-library.mjs;
-# B2-B4 remain design-only.
+# Web retrieval evaluation DESIGN. B1-B2 queries are wired into tests/method-library.mjs;
+# B3-B4 remain design-only.
 # Baseline measured 2026-12-22 (pre-B1) against method-index catalog_hash:
 #   a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770
 schema: capdist.web-eval-design/v1
@@ -9,7 +9,7 @@ baseline_catalog_hash: a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9
 baseline_command: "node --input-type=module -e \"import {searchMethods} from './plugins/ctf-mode/method-library.mjs'; console.log(JSON.stringify(searchMethods({observations: QUERY, limit: 5}), null, 2))\""
 
 implementation:
-  batch: B1
+  batches: [B1, B2]
   status: converted
   date: 2026-12-22
   target_ids:
@@ -17,16 +17,24 @@ implementation:
     - ctf-web/references/auth-jwt
     - ctf-web/references/auth-oauth-saml
     - ctf-web/references/sql-injection
+    - ctf-web/references/ssti-template-injection
+    - ctf-web/references/xxe-xml
+    - ctf-web/references/file-inclusion-path-traversal
+    - ctf-web/references/graphql
   catalog_ids:
     - web-auth-access-control
     - web-auth-jwt
     - web-auth-oauth-saml
     - web-sql-injection
+    - web-ssti-template-injection
+    - web-xxe-xml
+    - web-file-inclusion-path-traversal
+    - web-graphql
   tests:
     - tests/method-library.mjs
     - tests/knowledge-library.mjs
-  post_b1_catalog_hash: ac2519f5c0d6cd38af825d359aa87e650fb90cc6ca662e6717db1500e809983e
-  note: "B1 cards are E1/source-derived (scope: untested, version-bound); retrieval tests pass, live single-challenge validation pending. Remaining proposed cards below are design-only."
+  post_b1_b2_catalog_hash: d314638eba286d7de0758063ac921c10d07ced842f45011082e40d9e23f23e1b
+  note: "B1-B2 cards are E1/source-derived (scope: untested, version-bound); retrieval tests pass, live single-challenge validation pending. Remaining proposed cards below are design-only."
 
 existing_injectable_positives:
   - id: web-waf
