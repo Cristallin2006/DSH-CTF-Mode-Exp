@@ -458,5 +458,11 @@
   "skills/ctf-web/references/orm-query-leaks.md",
   "skills/ctf-web/references/parser-differentials-unicode.md",
   "skills/ctf-web/references/ssti-error-based-polyglot.md",
-  "skills/ctf-web/references/xs-leaks-browser-side-channels.md"
+  "skills/ctf-web/references/xs-leaks-browser-side-channels.md",
+  "skills/ctf-web/references/account-takeover-business-logic.md",
+  "skills/ctf-web/references/client-side-signing-webauthn.md",
+  "skills/ctf-web/references/database-protocol-injection.md",
+  "skills/ctf-web/references/dotnet-soap-deserialization.md",
+  "skills/ctf-web/references/oauth-saml-advanced-chains.md",
+  "skills/ctf-web/references/race-conditions-single-packet.md"
 ]

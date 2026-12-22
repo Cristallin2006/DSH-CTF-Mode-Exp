@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 277, 'method count');
+check(index.methods.length === 283, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 303, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 309, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 212, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 218, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('303 skill markdown files classified (277 methods, 18 skill entries, 8 case libraries)');
-checks.push('212 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('309 skill markdown files classified (283 methods, 18 skill entries, 8 case libraries)');
+checks.push('218 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -61,6 +61,9 @@ check(webB4Cards.every(name => methods.get('ctf-web/references/' + name)?.inject
 const webWaveACards = ['http-desync-http2-http3','xs-leaks-browser-side-channels','framework-cache-poisoning-chains','orm-query-leaks','ssti-error-based-polyglot','parser-differentials-unicode'];
 check(webWaveACards.every(name => methods.has('ctf-web/references/' + name)), 'Wave A external high-difficulty cards indexed');
 check(webWaveACards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave A cards are injectable');
+const webWaveBCards = ['oauth-saml-advanced-chains','race-conditions-single-packet','account-takeover-business-logic','dotnet-soap-deserialization','database-protocol-injection','client-side-signing-webauthn'];
+check(webWaveBCards.every(name => methods.has('ctf-web/references/' + name)), 'Wave B external high-difficulty cards indexed');
+check(webWaveBCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave B cards are injectable');
 check(!methods.has('pwn-exploit/references/advanced-exploits'), 'case library excluded from methods');
 check(ledger.caseLibraries.length === 8, 'case libraries retained privately');
 checks.push('41/41 WPs in ledger and mapped (17 PWN, 24 non-PWN); all method targets resolve; 3 new PWN cards present');
@@ -151,7 +154,7 @@ const casesQueries = [
   ['JWT 算法混淆 none 弱密钥 kid 注入', 'ctf-web/references/auth-jwt'],
   ['JWE 令牌 公钥 加密 伪造 claims', 'ctf-web/references/auth-jwt'],
   ['OAuth OIDC SAML CORS 认证绕过', 'ctf-web/references/auth-oauth-saml'],
-  ['SAML SSO 断言 签名 包装 RelayState', 'ctf-web/references/auth-oauth-saml'],
+  ['SAML SSO 断言 RelayState 单点登录', 'ctf-web/references/auth-oauth-saml'],
   ['认证绕过 Host header Cookie IDOR 访问控制', 'ctf-web/references/auth-access-control'],
   ['SSTI 模板注入 Jinja2 Flask 沙箱逃逸', 'ctf-web/references/ssti-template-injection'],
   ['XXE XML 外部实体 文件读取', 'ctf-web/references/xxe-xml'],
@@ -171,6 +174,12 @@ const casesQueries = [
   ['ORM Leak Django Prisma Beego 过滤字段 时序', 'ctf-web/references/orm-query-leaks'],
   ['error-based SSTI polyglot blind 模板 错误 oracle', 'ctf-web/references/ssti-error-based-polyglot'],
   ['parser differentials Unicode normalization Apache confusion 解析器差分', 'ctf-web/references/parser-differentials-unicode'],
+  ['OAuth 令牌泄漏 Cookie Tossing SAML XSW 签名包装', 'ctf-web/references/oauth-saml-advanced-chains'],
+  ['single-packet attack 竞态 TOCTOU 单包攻击 HTTP2', 'ctf-web/references/race-conditions-single-packet'],
+  ['账号接管 MFA 绕过 密码重置 Host header 业务逻辑', 'ctf-web/references/account-takeover-business-logic'],
+  ['SOAPwn WSDL .NET 反序列化 TypeNameHandling', 'ctf-web/references/dotnet-soap-deserialization'],
+  ['数据库协议走私 PostgreSQL MongoDB JDBC Cypher Neo4j', 'ctf-web/references/database-protocol-injection'],
+  ['客户端签名 WebAuthn 软件认证器 request signing fido2', 'ctf-web/references/client-side-signing-webauthn'],
 ];
 for (const [query, expected] of casesQueries) {
   const result = searchMethods({observations: query, limit: 5});
@@ -201,13 +210,14 @@ const webB2New = webB2Cards.map(name => 'ctf-web/references/' + name);
 const webB3New = webB3Cards.map(name => 'ctf-web/references/' + name);
 const webB4New = webB4Cards.map(name => 'ctf-web/references/' + name);
 const webWaveANew = webWaveACards.map(name => 'ctf-web/references/' + name);
-const webNewCards = [...webB1New, ...webB2New, ...webB3New, ...webB4New, ...webWaveANew];
+const webWaveBNew = webWaveBCards.map(name => 'ctf-web/references/' + name);
+const webNewCards = [...webB1New, ...webB2New, ...webB3New, ...webB4New, ...webWaveANew, ...webWaveBNew];
 const webConfusables = [
   ['WAF 白名单 解析差异 401 403', 'ctf-web/references/waf-allowlist-differentials'],
   ['SQL 盲注 布尔 时间 二阶 UNION 报错', 'ctf-web/references/sql-injection'],
   ['auth access control bypass cookie host header IDOR', 'ctf-web/references/auth-access-control'],
   ['JWT alg none 算法混淆 JKU KID', 'ctf-web/references/auth-jwt'],
-  ['SAML SSO 断言 签名 包装 RelayState', 'ctf-web/references/auth-oauth-saml'],
+  ['SAML SSO 断言 RelayState 单点登录', 'ctf-web/references/auth-oauth-saml'],
   ['SSTI 模板注入 Jinja2 Flask 沙箱逃逸', 'ctf-web/references/ssti-template-injection'],
   ['XXE XML 外部实体 文件读取', 'ctf-web/references/xxe-xml'],
   ['LFI 路径穿越 php://filter 文件包含', 'ctf-web/references/file-inclusion-path-traversal'],
@@ -226,6 +236,12 @@ const webConfusables = [
   ['ORM Leak Django Prisma Beego 过滤字段 时序', 'ctf-web/references/orm-query-leaks'],
   ['error-based SSTI polyglot blind 模板 错误 oracle', 'ctf-web/references/ssti-error-based-polyglot'],
   ['parser differentials Unicode normalization Apache confusion 解析器差分', 'ctf-web/references/parser-differentials-unicode'],
+  ['OAuth 令牌泄漏 Cookie Tossing SAML XSW 签名包装', 'ctf-web/references/oauth-saml-advanced-chains'],
+  ['single-packet attack 竞态 TOCTOU 单包攻击 HTTP2', 'ctf-web/references/race-conditions-single-packet'],
+  ['账号接管 MFA 绕过 密码重置 Host header 业务逻辑', 'ctf-web/references/account-takeover-business-logic'],
+  ['SOAPwn WSDL .NET 反序列化 TypeNameHandling', 'ctf-web/references/dotnet-soap-deserialization'],
+  ['数据库协议走私 PostgreSQL MongoDB JDBC Cypher Neo4j', 'ctf-web/references/database-protocol-injection'],
+  ['客户端签名 WebAuthn 软件认证器 request signing fido2', 'ctf-web/references/client-side-signing-webauthn'],
 ];
 for (const [query, expected] of webConfusables) {
   const result = searchMethods({observations: query, limit: 5});
@@ -243,7 +259,7 @@ check(!authLookalike.matches.slice(0, 3).some(match => ['ctf-web/references/sql-
 const sstiLookalike = searchMethods({observations: '格式串 引号逃逸 shell 注入 审计日志', limit: 5});
 check(sstiLookalike.matches[0]?.id === 'pwn-exploit/references/format-shell-quote-injection', 'format/shell query prefers PWN format-shell card');
 check(sstiLookalike.matches[0]?.id !== 'ctf-web/references/ssti-template-injection', 'format/shell query does not rank SSTI first');
-const xxeLookalike = searchMethods({observations: 'SAML SSO 断言 签名 包装 RelayState', limit: 5});
+const xxeLookalike = searchMethods({observations: 'SAML SSO 断言 RelayState 单点登录', limit: 5});
 check(xxeLookalike.matches[0]?.id === 'ctf-web/references/auth-oauth-saml', 'SAML query prefers OAuth/SAML card');
 check(!xxeLookalike.matches.slice(0, 2).some(match => match.id === 'ctf-web/references/xxe-xml'), 'SAML query top-2 excludes XXE card');
 const lfiLookalike = searchMethods({observations: 'PHP 反序列化 对象生命周期 POP 链', limit: 5});
@@ -267,7 +283,7 @@ check(cveLookalike.matches[0]?.id === 'ctf-web/references/nextjs-rsc', 'Next.js 
 const web3Lookalike = searchMethods({observations: '反向代理 内网 二进制服务', limit: 5});
 check(web3Lookalike.matches[0]?.id === 'ctf-web/references/web-proxy-internal-binary', 'reverse-proxy query prefers proxy/internal card over Web3 card');
 const webOutOfDomain = searchMethods({observations: 'Windows 内核池 UAF Token 覆盖 WDM IOCTL', limit: 5});
-check(!webOutOfDomain.matches.slice(0, 3).some(match => webNewCards.includes(match.id)), 'Windows kernel query top-3 excludes Web B1-B4 cards');
+check(!webOutOfDomain.matches.slice(0, 3).some(match => webNewCards.includes(match.id)), 'Windows kernel query top-3 excludes Web B1-B4 and Wave A/B cards');
 const waveALookalikes = [
   ['缓存投毒 请求走私 CL.TE', 'ctf-web/references/cache-poisoning-request-smuggling'],
   ['SSTI 模板注入 Jinja2 Flask 沙箱逃逸', 'ctf-web/references/ssti-template-injection'],
@@ -289,6 +305,26 @@ for (const [query, forbidden] of waveANegatives) {
   check(!result.matches.slice(0, 3).some(match => forbidden.includes(match.id)), 'Wave A lookalike top-3 excludes: ' + query);
 }
 checks.push('Wave A external cards rank first for desync/XS-Leaks/Next.js-cache/ORM/error-SSTI/parser queries; cache/SSTI/Next.js-RSC/SQLi/XSS/WAF lookalikes keep original top-1 and exclude misroutes');
+const waveBLookalikes = [
+  ['OAuth OIDC SAML CORS 认证绕过', 'ctf-web/references/auth-oauth-saml'],
+  ['auth access control bypass cookie host header IDOR', 'ctf-web/references/auth-access-control'],
+  ['Java 反序列化 ysoserial Python pickle .NET', 'ctf-web/references/deserialization-java-python-dotnet'],
+  ['SQL 盲注 布尔 时间 二阶 UNION 报错', 'ctf-web/references/sql-injection'],
+  ['XSS CSP 绕过 admin bot 客户端', 'ctf-web/references/client-side-xss-csp'],
+];
+for (const [query, expected] of waveBLookalikes) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'Wave B lookalike top result for: ' + query);
+}
+const waveBNegatives = [
+  ['SQL 盲注 布尔 时间 二阶 UNION 报错', ['ctf-web/references/database-protocol-injection']],
+  ['WAF 白名单 解析差异 401 403', ['ctf-web/references/database-protocol-injection', 'ctf-web/references/dotnet-soap-deserialization']],
+];
+for (const [query, forbidden] of waveBNegatives) {
+  const result = searchMethods({observations: query, limit: 5});
+  check(!result.matches.slice(0, 3).some(match => forbidden.includes(match.id)), 'Wave B lookalike top-3 excludes: ' + query);
+}
+checks.push('Wave B external cards rank first for OAuth/SAML/race/ATO/SOAP/DB-protocol/signing queries; base OAuth/auth/deser/SQLi/XSS lookalikes keep original top-1; SQLi/WAF top-3 exclude adjacent DB/SOAP cards');
 checks.push('Web B1-B4 cards rank first for representative auth/JWT/OAuth/SQLi/SSTI/XXE/LFI/GraphQL/XSS/cache/deser/prototype/code-exec/multistage/CVE/Web3 queries; WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/QEMU/multistage/Next.js/proxy/Windows lookalikes respect cross-domain exclusions');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');

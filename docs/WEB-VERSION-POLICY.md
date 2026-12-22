@@ -26,7 +26,7 @@
 
 **旧内容规则**：若来源主要是旧式通用技巧，不新建卡；优先合并到现有 B1–B4 卡或只保留版本特定的新组合。判断标准：该知识是否已大量存在于训练数据/旧 root 语料；是否有新的版本/缓解/组合/验证价值。
 
-## 3. 当前 Wave A 版本窗口
+## 3. 当前 Wave A/B 版本窗口
 
 | 卡片 | 研究/版本窗口 | 受影响/修复/边界 | 验证状态 | review_after |
 |---|---|---|---|---|
@@ -37,6 +37,17 @@
 | `ssti-error-based-polyglot` | 2025–2026（Successful Errors v1.1；SSTImap 1.3.1+） | Python/PHP/Java/Ruby/NodeJS/Elixir 与模板引擎；依赖错误处理/debug/WAF/沙箱/版本；无单 CVE | E1；待本地多引擎复现 | 2027-04-22 |
 | `parser-differentials-unicode` | 2024–2025（Apache Confusion 2024、Unicode Normalization 2025、Parser Differentials 2025；JSON interop 2021 仅背景） | Apache 9 CVE 修复于 httpd 2.4.60（2.4.59 及更早受影响；注意 backport/第三方链）；Unicode/parser 取决于 WAF/CDN/框架/DB/OS/浏览器/JDK 版本与规范化顺序 | E1；待 Apache 2.4.59/2.4.60 与 Unicode 栈复现 | 2027-04-22 |
 
+### 3.1 Wave B 版本窗口
+
+| 卡片 | 研究/版本窗口 | 受影响/修复/边界 | 验证状态 | review_after |
+|---|---|---|---|---|
+| `oauth-saml-advanced-chains` | 2024–2025 OAuth token leakage/Cookie Tossing、SAML XSW/parser-differential；现代 Referrer Policy | 浏览器 Referrer 默认（Chrome 85+）；Cookie Tossing 需可控子域+域 cookie；SAML 库/版本：crewjam/saml <0.4.9（CVE-2022-41912）、ruby-saml <1.12.4/<1.18.0（CVE-2025-25291）；CVE-2024-45409 等以 advisory 为准；旧 XSW/旧 CVE 非通用 | E1；待本地 RP/IdP 复现 | 2027-04-22 |
+| `race-conditions-single-packet` | 2023 single-packet（HTTP/2）；HTTP/1.1 last-byte sync；HTTP/3/边缘按实现 | 需 HTTP/2/3 及共享连接/适合 MTU；HTTP/1.1 后备噪声大；DB 锁/事务/幂等/唯一约束消除竞态；每个请求真实执行 | E1；待本地 staging 复现 | 2027-04-22 |
+| `account-takeover-business-logic` | 2023–2025 方法；浏览器默认/当前认证/MFA/重置/支付实现 | Host 重置 poisoning 需应用用头构造链接；MFA 需服务端未强制/未绑定；OTP/邮箱/链接/业务规则实现特定；旧 PRNG/旧 Host 漏洞可能已修 | E1；待测试账号复现 | 2027-04-22 |
+| `dotnet-soap-deserialization` | 2023–2025（SOAPwn 2025；.NET binder 研究 2022–2023）；.NET Framework 4.x vs .NET 5+ | SOAPwn：.NET Framework `System.Web.Services` + 可控 proxy/WSDL；微软未修；.NET Core/5+ 无该实现；Json.NET 需 TypeNameHandling/ binder/gadget；BinaryFormatter/ViewState 需启用/无 MAC；.NET 5+ 移除 BinaryFormatter 但存在其它链 | E1；待本地 .NET 复现 | 2027-04-22 |
+| `database-protocol-injection` | 2024 DB wire protocol 走私（DEF CON 32）；JDBC/Cypher 现代方法 | PG 驱动版本：Go pgx 4.18.2/5.5.4、Npgsql 4.0.14/4.1.13/5.0.18/6.0.11/7.0.7/8.0.3；Go pg/pgdriver/pq 发布时未修；MongoDB Rust 2.8.2；wire 走私需数 GB 负载/仅隔离靶场；JDBC 属性 allowlist/驱动版本；Cypher 需 Neo4j/APOC 配置 | E1；仅本地/隔离复现 | 2027-04-22 |
+| `client-side-signing-webauthn` | 2024–2025 方法；前端构建/混淆/WASM/JSVMP；WebAuthn/浏览器版本；扩展 MV2/MV3 | 签名需保护目标字段；WebAuthn 需 attestation none/无 attestation 校验+支持算法+origin/rpId/challenge 匹配；direct/enterprise attestation/UV/resident key 等可阻断；MV3 生命周期/权限差异 | E1；待本地浏览器/RP 复现 | 2027-04-22 |
+
 ## 4. 多久复核、如何更新/退役
 
 - **到 `review_after` 或触发 `recheck_when` 时**：核对来源/公告/版本（advisory、CVE、浏览器发布、框架版本、CDN 配置），重跑本地验证与检索/负例；更新 `last_reviewed`、`review_after`、版本窗口与适用性；必要时把状态改 `needs_recheck`/`retired` 或降级结论。
@@ -46,6 +57,6 @@
 
 ## 5. 署名/许可记录
 
-- Wave A 改编来源：[Armour Infosec — Offensive Web Application Security](https://github.com/armourinfosec/Offensive-Web-Application-Security)（**CC BY 4.0**；已注明改编：原创中文方法综合、重组结构、增加版本/适用性边界与验证协议）；[NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills)（**MIT**）；参考/引用：[PortSwigger Research / Top 10 2025](https://portswigger.net/research/top-10-web-hacking-techniques-of-2025)、zhero（Next.js cache research 2025）、elttam（ORM Leaks 2025）、Orange Tsai（Apache Confusion 2024）、Vladislav Korchagin（Successful Errors，无许可，仅原创改写/引用）、SSTImap（GPL-3.0，仅验证工具，不复制代码）。
-- 未将 GPL/CC BY-NC/无许可来源的原文/代码搬入仓库；Wave A 卡片不含题名/WP/flag/实例地址/凭据；来源 pin/URL/许可/日期保存在私有 `capability-sources/web/source-ledger.yaml` 与 `external-sources.yaml`。
+- Wave A/B 改编来源：[Armour Infosec — Offensive Web Application Security](https://github.com/armourinfosec/Offensive-Web-Application-Security)（**CC BY 4.0**；已注明改编：原创中文方法综合、重组结构、增加版本/适用性边界与验证协议）；[NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills)（**MIT**）；参考/引用：[PortSwigger Research / Top 10 2025](https://portswigger.net/research/top-10-web-hacking-techniques-of-2025)、zhero（Next.js cache research 2025）、elttam（ORM Leaks 2025）、Orange Tsai（Apache Confusion 2024）、Vladislav Korchagin（Successful Errors，无许可，仅原创改写/引用）、SSTImap（GPL-3.0，仅验证工具，不复制代码）；Wave B 参考 watchtowr SOAPwn（2025）、DEF CON 32 数据库协议走私（Paul Gerste，2024）、PortSwigger *Smashing the state machine*（2023）、Armour Infosec（CC BY 4.0）、NoorQureshi/security-skills（MIT）。
+- 未将 GPL/CC BY-NC/无许可来源的原文/代码搬入仓库；Wave A/B 卡片不含题名/WP/flag/实例地址/凭据；来源 pin/URL/许可/日期保存在私有 `capability-sources/web/source-ledger.yaml` 与 `external-sources.yaml`。
 - 本内容为工程记录，不构成法律意见；正式再分发前请按各来源许可证复核并保留对应声明。

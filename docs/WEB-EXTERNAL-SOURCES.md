@@ -1,6 +1,6 @@
 # 高难度 Web 外部来源筛选与蒸馏清单
 
-日期：2026-12-22（Wave A 已落地）。目的：在 B1–B4 完成 Web 经典 root 可注入化之后，为**高难度、高复杂度 Web 题**收集可蒸馏的开源 skill/文章/研究，并记录许可、覆盖缺口、验证方式与建议批次。**Wave A 的 6 张高难原创卡已按本文筛选落地**（见 §6）；其余为后续批次计划。
+日期：2026-12-22（Wave A/B 已落地）。目的：在 B1–B4 完成 Web 经典 root 可注入化之后，为**高难度、高复杂度 Web 题**收集可蒸馏的开源 skill/文章/研究，并记录许可、覆盖缺口、验证方式与建议批次。**Wave A、Wave B 共 12 张高难原创卡已按本文筛选落地**（见 §6/§7）；其余为后续验证/扩展计划。
 
 > 许可提示：以下为工程筛查记录，不构成法律意见；真正改写前应按仓库许可证复核。原则是 **MIT / Apache-2.0 / CC BY 4.0** 可带署名改编；**GPL / CC BY-NC / CC BY-NC-SA / 无许可证** 只作参考或独立验证，不把原文/代码搬进 MIT 仓库；公开研究/博客（PortSwigger、Orange Tsai 等）只做**原创改写 + 引用**，不整段复制。
 
@@ -103,4 +103,22 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 - 证据状态：6 张均为 E1/source-derived、`scope: [untested, version-bound]`；尚未本地同版本/真实单题复现，后续按 Wave A 验证清单升级 E2。
 - 许可/署名：Armour Infosec（CC BY 4.0，已注明改编）、NoorQureshi/security-skills（MIT）；PortSwigger/zhero/elttam/Orange Tsai/Successful Errors 仅原创改写+引用；SSTImap（GPL-3.0）仅作验证工具、未复制代码；未引入 GPL/CC BY-NC/无许可原文。
 
-后续：Wave B（OAuth/SAML 高级链、race/业务逻辑、.NET/SOAP、DB 协议/JDBC/Cypher、客户端签名/WebAuthn）与 B1–B4/Wave A 的本地验证（E1→E2）；不再重复经典训练数据内容。
+## 7. Wave B 落地结果（2026-12-22）
+
+6 张 Wave B 高难卡已落地（同样原创综合 + 版本/适用性边界 + 检索/负例 + 许可记录）：
+
+| 新卡（`ctf-web/references/`） | 主要来源 | 版本/适用性要点 | 证据 |
+|---|---|---|---|
+| `oauth-saml-advanced-chains` | Armour、NoorQureshi、PortSwigger/RFC 9700 | Referrer 默认（Chrome 85+）；Cookie Tossing 需可控子域；SAML XSW CVE-2022-41912（crewjam/saml <0.4.9）、CVE-2025-25291（ruby-saml <1.12.4/<1.18.0）等以 advisory 为准 | E1/version-bound |
+| `race-conditions-single-packet` | PortSwigger *Smashing the state machine* 2023、Armour、NoorQureshi | single-packet HTTP/2（20–30 final frames/MTU/Nagle）；HTTP/1.1 last-byte sync 噪声大；HTTP/3/边缘按实现；DB 锁/事务/幂等消除竞态 | E1/version-bound |
+| `account-takeover-business-logic` | Armour、NoorQureshi | 重置 Host poisoning 需应用用头构造链接；MFA 需服务端未强制/绑定；OTP/邮箱/链接/业务规则实现特定；旧 PRNG/旧 Host 可能已修 | E1/version-bound |
+| `dotnet-soap-deserialization` | Armour、NoorQureshi、PortSwigger Top 10 2025（SOAPwn） | SOAPwn：.NET Framework `System.Web.Services` + 可控 proxy/WSDL；微软未修；.NET Core/5+ 无该实现；Json.NET/TypeNameHandling/binder；.NET 5+ BinaryFormatter 移除但存在其它 gadget | E1/version-bound |
+| `database-protocol-injection` | Armour、NoorQureshi、PortSwigger Research | PG wire 走私：Go pgx 4.18.2/5.5.4、Npgsql 修复版本等；MongoDB Rust 2.8.2；需数 GB 负载/仅隔离靶场；JDBC 属性 allowlist/驱动；Neo4j/APOC 配置 | E1/version-bound |
+| `client-side-signing-webauthn` | NoorQureshi、Armour | 前端构建/混淆/WASM/JSVMP；WebAuthn attestation none + 算法/origin/rpId/challenge；direct/enterprise attestation/UV/resident key 可阻断；扩展 MV2/MV3 | E1/version-bound |
+
+- 全库规模（Wave B 后）：**283 methods / 309 md / 218 injectable / 65 root**；`ctf-web` 43 injectable + 22 root；catalog 85，manifest 466。
+- 私有 eval：**32 positive / 30 negative，0 误报**；目标检索新卡 top-1、既有 OAuth/auth/deser/SQLi/XSS lookalike 与跨域负例通过。
+- 版本管理：[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md) 已含 Wave B 版本窗口与复核触发。
+- 许可/署名：Wave B 继续以 Armour（CC BY 4.0）/NoorQureshi（MIT）为主；SOAPwn/Smashing the state machine/DEF CON 32 DB wire 等公开研究仅原创改写+引用；未复制 GPL/CC BY-NC/无许可原文/代码。
+
+后续：Wave C（B1–B4/Wave A/B 的本地/真实单题验证，E1→E2；收口版本/退役；重点验证高难卡的实际流程与误配）；不再重复经典训练数据内容。

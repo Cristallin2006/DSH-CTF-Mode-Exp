@@ -28,7 +28,7 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 
 ## 决策表(症状 → 读哪个文件)
 
-`references/*.md` 是可被宿主注入 `skill_plan` 的正式方法卡；migrated root 旧卡（如 `server-side*.md`、`client-side*.md`、`server-side-deser.md`、`node-and-prototype.md`、`cves.md`、`web3.md`）当前为 non-injectable 的案例/来源索引，不能假设会被自动交付。**B1–B4 已完成**：认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL、SSTI、XXE/XML、LFI/路径穿越、GraphQL、客户端 XSS/CSP、缓存投毒/请求走私、Java/Python/.NET 反序列化、Node 原型链、语言代码执行、Web 多阶段链、CVE 模式、Web3 均已转为 injectable；剩余 root 工具/索引卡（`python-requests.md`、`quick-reference.md`、`pat-reference.md`、`field-notes.md`）按需读取。另新增 Wave A 外部高难卡（HTTP desync/HTTP2-3、XS-Leaks、框架缓存链、ORM Leaks、Error-based SSTI、解析器/Unicode 差分），均带版本与适用性边界，见 [WEB-VERSION-POLICY.md](../../docs/WEB-VERSION-POLICY.md)。
+`references/*.md` 是可被宿主注入 `skill_plan` 的正式方法卡；migrated root 旧卡（如 `server-side*.md`、`client-side*.md`、`server-side-deser.md`、`node-and-prototype.md`、`cves.md`、`web3.md`）当前为 non-injectable 的案例/来源索引，不能假设会被自动交付。**B1–B4 已完成**：认证/会话、JWT/JWE、OAuth/SAML/CORS、SQL/NoSQL、SSTI、XXE/XML、LFI/路径穿越、GraphQL、客户端 XSS/CSP、缓存投毒/请求走私、Java/Python/.NET 反序列化、Node 原型链、语言代码执行、Web 多阶段链、CVE 模式、Web3 均已转为 injectable；剩余 root 工具/索引卡（`python-requests.md`、`quick-reference.md`、`pat-reference.md`、`field-notes.md`）按需读取。另新增 Wave A/B 外部高难卡（HTTP desync/HTTP2-3、XS-Leaks、框架缓存链、ORM Leaks、Error-based SSTI、解析器/Unicode 差分；OAuth/SAML 高级链、single-packet 竞态、账号接管/业务逻辑、.NET/SOAP、DB 协议/JDBC/Cypher、客户端签名/WebAuthn），均带版本与适用性边界，见 [WEB-VERSION-POLICY.md](../../docs/WEB-VERSION-POLICY.md)。
 
 | 症状/线索 | 读 |
 |---|---|
@@ -44,6 +44,9 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 | 命令注入 / 语言特定执行（Ruby/Perl/LaTeX/eval 等） | root `server-side-2.md`、`server-side-exec*.md`（待迁移；format→shell 可看 PWN `format-shell-quote-injection`） |
 | 上传转 RCE / LaTeX 注入 / 直接代码执行 | `references/code-exec-language-specific.md`、`references/file-inclusion-path-traversal.md`、`references/web-parser-trust-and-upload.md`；root `server-side-exec*.md` 按需 |
 | 反序列化(Java ysoserial / Python pickle / .NET) | `references/deserialization-java-python-dotnet.md`；PHP 见 `references/php-unserialize-lifecycle.md`、`references/php-ssrf-session-pop.md`；root `server-side-deser.md` 按需 |
+| .NET SOAP/WSDL/SOAPwn / BinaryFormatter/ViewState/Json.NET binder | `references/dotnet-soap-deserialization.md` |
+| 数据库协议走私 / JDBC 连接串 / Cypher(Neo4j/APOC) | `references/database-protocol-injection.md` |
+| 客户端请求签名逆向 / WebAuthn 软件认证器 / 扩展逆向前置 | `references/client-side-signing-webauthn.md` |
 | 高级 SSRF / 路径遍历 / 解析器差异 / 框架特性 | `references/url-parse-ssrf.md`、`references/file-inclusion-path-traversal.md`、`references/web-parser-trust-and-upload.md`、`references/gateway-session-boundary.md`；root `server-side-advanced*.md` 按需 |
 | XSS / CSP / 净化器 / CSPT / DOM clobbering / admin bot | `references/client-side-xss-csp.md`；root `client-side*.md` 按需 |
 | 缓存投毒 / 缓存欺骗 / 请求走私基础 / CL.TE / 响应拆分 | `references/cache-poisoning-request-smuggling.md` |
@@ -51,8 +54,11 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 | 框架内部缓存 / Next.js SSR-SSG 缓存链 / stale-while-revalidate / 缓存欺骗链 | `references/framework-cache-poisoning-chains.md`（CVE-2024-46982/2025-32421 版本边界） |
 | XS-Leaks / 浏览器侧信道 / 连接池 / ETag 长度 / history.length | `references/xs-leaks-browser-side-channels.md` |
 | 认证绕过 / 会话 / IDOR / 隐藏端点 / Host 与中间件绕过 | `references/auth-access-control.md`（root `auth-and-access*.md` 仅保留稀有案例/待迁移） |
+| 账号接管 / 密码重置 / 邮箱变更 / MFA 绕过 / 业务逻辑 | `references/account-takeover-business-logic.md` |
+| 竞态/TOCTOU / single-packet / last-byte sync / 限额绕过 | `references/race-conditions-single-packet.md` |
 | JWT/JWE(弱密钥、算法/密钥混淆、kid/jku/jwk 头部注入、claims 重放) | `references/auth-jwt.md` |
-| OAuth/OIDC / SAML / CORS / IdP / 签名参数解析 | `references/auth-oauth-saml.md` |
+| OAuth/OIDC / SAML / CORS / IdP / 签名参数解析（基础） | `references/auth-oauth-saml.md` |
+| OAuth 令牌泄漏/Cookie Tossing / SAML XSW/签名包装/解析差异 | `references/oauth-saml-advanced-chains.md` |
 | 原型链污染 / Node VM/模板逃逸；语言隔离交 misc | `references/node-prototype-pollution.md`；root `node-and-prototype.md` 按需 |
 | Web 多阶段认证 / OA / DB / 内网链 / 部分分 | `references/web-multistage-auth-chain.md`；主机级横向/提权按需 `ctf-attack-chain` |
 | ORM Leaks / 搜索过滤字段语义 / Prisma 类型混淆 | `references/orm-query-leaks.md`（Django/Prisma/Beego/EF-OData/Ransack 等版本边界） |
@@ -101,6 +107,12 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 - [ORM Leaks：搜索/过滤字段语义与类型混淆](references/orm-query-leaks.md)
 - [Error-based SSTI/代码注入与 polyglot 盲检测](references/ssti-error-based-polyglot.md)
 - [解析器差分与 Unicode 规范化：WAF/后端语义错位](references/parser-differentials-unicode.md)
+- [OAuth/SAML 高级链：令牌泄漏、Cookie Tossing 与签名包装](references/oauth-saml-advanced-chains.md)
+- [竞态条件与 single-packet attack：HTTP/2/3 并发窗口](references/race-conditions-single-packet.md)
+- [账号接管与业务逻辑：重置、MFA 与状态机边界](references/account-takeover-business-logic.md)
+- [.NET/SOAP/WSDL 与反序列化 binder 绕过](references/dotnet-soap-deserialization.md)
+- [数据库协议走私、JDBC 与 Cypher 注入](references/database-protocol-injection.md)
+- [客户端签名逆向与 WebAuthn 软件认证器](references/client-side-signing-webauthn.md)
 - [多信任边界串联：从批量执行器错位到高权限服务的通用排查方法卡](references/web-batch-trust-boundaries.md)
 - [SSRF 到 PHP Session 对象注入的链式审计方法卡](references/php-ssrf-session-pop.md)
 - [通过反向代理审计内网二进制服务](references/web-proxy-internal-binary.md)
