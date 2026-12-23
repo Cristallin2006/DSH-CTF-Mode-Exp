@@ -148,3 +148,7 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 - 重要工程教训：本地复现时若只隔离题面实例、不隔离 Web 进程，`static_folder`/任意文件读等会读到宿主 `/flag` 或私有 runtime，制造假解；加入 `web_lab_sandbox.sh` 与“捷径回归”流程，并先按部署源码确认 flag 路径（MYTHOS 为后端 cwd `./flag.txt`，不是 `/flag`）。
 - 当前全库：308 methods / 334 md / 243 injectable / 65 root；catalog 89；manifest 492；ctf-web 54 injectable + 22 root。
 
+## 10. 2026-12-23 短板资料补强（Gap Sources）
+
+针对 GCTF 2025 Web 评估暴露的短板（客户端 SCF/salt/PRNG 竞态、浏览器 CVE/XSSI/`file://`、Java 自定义 `readObject` + 离线构建），已新增 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md)：按许可分层整理官方 WP/公告/Bugzilla/白皮书/研究工具/浏览器归档与 Maven 构建可用性，并记录本地复现前置（SCF 主机/通配 HTTPS、Firefox 138.0.4、Chrome for Testing、CoreNLP Maven jar/models）、许可边界（CoreNLP GPLv3；无 license/CC BY-NC 仅参考）与关闭顺序。同步深化 `client-side-scf-salt-race`、`xssi-error-prototype-file`、`java-custom-readobject-gadget` 三张已有卡（补资料/版本边界/工具链/负对照），不新增题名/WP/flag，不复制外部代码。私有 pin/commit/可用性见 `capability-sources/web/gap-sources-2026-12-23.yaml`。
+

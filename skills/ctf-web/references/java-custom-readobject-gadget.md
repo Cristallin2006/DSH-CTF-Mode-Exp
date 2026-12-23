@@ -41,3 +41,12 @@
 - 反模式：只生成对象/看到异常就断言 RCE；把本地同版本构造的成功直接套到远端不同补丁；忽略入口封装/认证；使用破坏性/外连无关地址；把静态读到的宿主文件当 flag。
 
 相关：[deserialization-java-python-dotnet.md](deserialization-java-python-dotnet.md)、[web-cve-patterns.md](web-cve-patterns.md)、[code-exec-language-specific.md](code-exec-language-specific.md)、[web-local-lab-isolation.md](web-local-lab-isolation.md)
+ 
+## 7. 离线构建、工具链与版本边界（2026-12-23 资料整理）
+
+- **目标库离线构建**：以 CoreNLP 4.5.8 类题为例，整仓 GitHub zip 可能很大/下载慢，但 Maven Central 提供 `stanford-corenlp-4.5.8.jar`（约 9.3 MB）、POM 与可选的 `-models.jar`（约 474 MB）；POM 依赖含 jollyday、lucene 7.7.3、ejml、protobuf-java 3.25.5、joda-time、xalan/xom、jakarta.servlet/json、slf4j 等。Docker 不可用时，可下载 Maven 依赖 + 仅编译补丁修改的源文件/类，替换 classpath 后启动服务器；先用无害 serialized 输入探测入口，再判断是否需要 models jar。**CoreNLP 为 GPLv3**：仅本地运行/参考，不复制其代码进 MIT 仓库；题源/补丁本身 Apache-2.0。
+- **版本边界**：CoreNLP 4.5.9 的 changelog 明确提到“security patch recommended for deserialization”，说明 4.5.8 是版本敏感边界；先确认目标 classpath 中的库版本、补丁内容与 JDK/JEP 290 过滤器，再设计 gadget；不要把 4.5.8 的补丁行为套到 4.5.9+。
+- **gadget 发现工具链**：静态分析可用 GadgetInspector（MIT，字节码级 magic-method/调用链发现）；已知链/格式可用 ysoserial、marshalsec（均 MIT）；JEP 290 与 OWASP 反序列化 cheat sheet 用于过滤器/白名单/出口边界核对；`readObject`/`readResolve`/`readObjectNoData` 与 `hashCode`/`compareTo`/`equals` 等触发点是系统化检查表。若目标库被专门打补丁，优先从补丁新增/修改的 magic method 入手，再验证字段可控性与副作用（文件读/命令/回连）。
+- **本地验证流程**：用与目标相同版本依赖编译 payload → 生成 `.ser` → 通过目标入口（原始流/base64/属性指定 serializer 等）提交 → 观察本地 listener/文件/服务响应；负对照：未补丁/不同版本/过滤器开启/无字段控制时不触发；注意一次性的全局副作用、服务崩溃与重启；最终用未修改服务行为验证，不使用宿主无关文件或真实 flag。
+- **许可提示**：官方题源/解法 Apache-2.0；CoreNLP GPLv3；GadgetInspector/ysoserial/marshalsec 为 MIT（保留声明）；ACM 论文与 OWASP 文档仅参考。方法卡只保留通用流程与版本边界，不复制题解 exploit/命令。
+

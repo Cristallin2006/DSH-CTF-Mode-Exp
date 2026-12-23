@@ -7,7 +7,7 @@
 - 审计基线（B1 前）：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`（255 methods / 281 md / 190 injectable / 65 root）。
 - B1–B4 后（2026-12-22）：271 methods / 297 md / **206 injectable** / 65 root；catalog 73；manifest 454；`catalog_hash = 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee`（method-index 哈希，含生成时间）。
 - 转化收尾后（2026-12-22）：**301 methods / 327 md / 236 injectable / 65 root**；catalog 89；manifest 484；`catalog_hash = 5287e9d10b1824bbcd59198d19e7e12ea56bcc07ab560f58e795a3403e9ed456`；`ctf-web` 47 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md)、[CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md) 与 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
-- GCTF 2025 Web 复盘后（2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；catalog 89；manifest 492；`catalog_hash = bd36e56dcf40bf382666daf6537ba8d2fae1b2912202d128bae88f23687ebc25`；`ctf-web` **54 injectable + 22 root**；新增 7 张会话/WP 复盘卡（48,436 B）+ 本地隔离工具；见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。
+- GCTF 2025 Web 复盘后（2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；catalog 89；manifest 492；`catalog_hash = 48a0bdaf09f87a4e6d2dd7c4df8d0a46cea22b4e629e1da1399117d4188ac459`；`ctf-web` **54 injectable + 22 root**；新增 7 张会话/WP 复盘卡（48,436 B）+ 本地隔离工具；见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要
@@ -251,6 +251,7 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 - 新增 7 张 injectable/legacy Web 卡（均为 E1/session-or-WP-derived，无题名/WP/flag/实例地址）：`web-local-lab-isolation`、`class-pollution-flask-perl`、`client-side-js-safe-devtools`、`xssi-error-prototype-file`、`client-side-scf-salt-race`、`charset-response-xss`、`java-custom-readobject-gadget`；既有 7 张卡补交叉入口；`ctf-web/SKILL.md` 与 `ctf-supervisor/SKILL.md` 增补路由/隔离/canonical/负对照规则。
 - 工具链：新增 `skills/ctf-web/scripts/web_lab_sandbox.sh`（`--check`/`--hide`/`--mask-file`/`--workdir`）；manifest 492；检索加入 8 正例 + 8 confusable negatives；`cdistill lint` 0 errors / build plan 空 / Web eval 36 正例全中 + 0 误报。Lost 隔离运行脚本 `run-app.sh` 在 `/srv/gctf-runtimes/lost-in-transliteration`；Inspector Gadget 构建因网络下载未完成，未开跑。
 - 详细记录：[WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)；卡片/隔离/版本边界见 [WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md) 与 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)。
+- **短板资料补强（2026-12-23）**：新增 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md)，整理 SCF/竞态/PRNG（V8/SpiderMonkey 预测器与版本/许可证边界、SCF 主机依赖）、浏览器 CVE-2025-5263/XSSI/`file://`（Firefox 138.0.4 归档、Bugzilla、Puppeteer file-origin 配置）、Java 自定义 `readObject`（CoreNLP 4.5.8 Maven/GPLv3、GadgetInspector/ysoserial/marshalsec、JEP 290），并深化对应 3 张已有卡（仅方法/版本/验证，不含 WP/payload 原文）。
 
 ---
 

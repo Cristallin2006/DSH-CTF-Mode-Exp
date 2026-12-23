@@ -65,3 +65,13 @@ ReferenceError.prototype.__defineGetter__('name', function () {
 - 反模式：只靠 `window.onerror` 读到 `Script error.` 就断言无解；HTTP 页面直接 include `file://`；把某个浏览器的宽松配置当通用；只看到错误消息片段未证明能还原目标文件。
 
 相关：[client-side-xss-csp.md](client-side-xss-csp.md)、[xs-leaks-browser-side-channels.md](xs-leaks-browser-side-channels.md)、[web-cve-patterns.md](web-cve-patterns.md)、[web-local-lab-isolation.md](web-local-lab-isolation.md)
+
+## 7. 版本边界、`file://` 自动化配置与补充资料（2026-12-23 资料整理）
+
+- **CVE 版本边界**：Firefox 的 `Error` 控制台错误处理隔离问题对应 **CVE-2025-5263**（Bugzilla 1960745：“Intercepting console errors might lead to XSSI”），Mozilla 公告 MFSA 2025-42 将其修复于 **Firefox 139**（ESR 修复 115.24 / 128.11；impact moderate，报告者 terjanq）；Firefox 138 及更早受影响（138 标记 wontfix）。修复方向是“生成 muted error report / console preview 时不做有副作用的操作”。因此测试必须区分：**漏洞版本（如 Firefox 138.0.4）** vs **修复版本（Firefox 139+ / ESR 修复版）**；不同浏览器产品/版本对 console 错误与 `Error.prototype` 的处理不同，不能拿 Chrome 153 的结论替代 Firefox 138，也不能把已修复版本的无回显当无解。
+- **XSSI 基础**：MBSD XSSI 白皮书描述经典的跨源脚本错误/信息泄漏；现代 `window.onerror` 的 “Script error.” 清洗与 Console 错误对象走共享 Error 原型的差异是本题型核心；需实测控制台是否在 bot/无 DevTools 场景触发错误格式化。
+- **`file://` 与自动化配置**：在 Puppeteer Firefox 等自动化配置中，`security.fileuri.strict_origin_policy` 可能被关闭，导致 `file://A` 与 `file://B` 被当同源，此时 `fetch('file:///flag.txt')`/XHR 可直接读本地文件，而不必走 Error 原型的 XSSI。这是**自动化环境特有路径**，应作为独立实验与负对照（严格 origin policy 开启时失败）；不要把它当通用浏览器行为。原题 Dockerfile 固定 `firefox@stable_138.0.4`；本地可用 Mozilla 138.0.4 Linux 归档或 Puppeteer 同版本 Firefox 搭建，但 stock Firefox 与 Puppeteer Firefox 的配置/行为可能不同，需记录实际二进制/启动参数。
+- **IndexedDB 持久化与两阶段访问**：当 bot 只允许访问 URL、不能直接给 `file://` 页面下载文件时，可让受控 HTTPS 页把 HTML Blob 写入 IndexedDB；Firefox profile 会把 blob 内容持久化到类似 `.../storage/default/https+++<host>^userContextId=<N>/idb/<db>.files/1` 的磁盘路径，再让 bot 打开对应 `file://` 路径作为本地 HTML 执行。需要验证：数据库/文件名、`userContextId`（容器 ID，可能递增，需小范围枚举）、host 一致性、外层 HTML 中 `</script>` 转义、IndexedDB 事务完成回执；失败边界要用 callback 区分“导航成功/写入成功/读取失败”。参考第三方复现与官方公开 WP（版权参考，不复制）。
+- **验证与负对照**：unpatched Firefox 138 上 XSSI 触发；Firefox 139/修复版不触发；严格 `security.fileuri.strict_origin_policy` 下直接 `fetch(file://)` 失败；无 IndexedDB 持久化/错误 userContextId 不回调；HTTP(S) 页面不能直接 `file://` include（除非环境异常宽松）。所有回调走本地 listener，不依赖外网/真实 flag 外传。
+- **许可提示**：官方题源/WP 为 Apache-2.0；Mozilla 公告/Bugzilla/testcase、MBSD 白皮书、CTFtime 第三方 writeup 仅作参考；不要把 testcase/WP payload 原文复制进方法卡。
+

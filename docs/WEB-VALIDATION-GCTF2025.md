@@ -55,8 +55,12 @@
 
 - 既有卡补充交叉入口：`client-side-xss-csp`、`parser-differentials-unicode`、`deserialization-java-python-dotnet`、`web-multistage-auth-chain`、`node-prototype-pollution`、`client-side-signing-webauthn`、`file-inclusion-path-traversal`。
 - `ctf-web/SKILL.md`：新增 8 条决策表行、本地 Web 隔离章节、补充专题列表；`ctf-supervisor/SKILL.md`：新增规则 19（本地隔离/捷径回归/flag 路径）与 20（Web 高难机制选卡与 canonical/负对照），并补反模式。
-- 检索/结构：`tools/build_method_library.py` 增加 7 张卡的 aliases（GCTF2025 正例 top-1 + 既有关键查询不退化）；`tests/method-library.mjs` 计数更新为 334 md / 308 methods / 243 injectable，并加入 8 条正例 + 8 条 confusable negatives；`tools/install-manifest.json` 增加 7 卡 + 1 脚本（492 条）；`method-index` hash `bd36e56dcf40bf382666daf6537ba8d2fae1b2912202d128bae88f23687ebc25`；`cdistill lint` 0 errors、build plan 空、Web eval 36/36 正例 + 0/34 误报。
+- 检索/结构：`tools/build_method_library.py` 增加 7 张卡的 aliases（GCTF2025 正例 top-1 + 既有关键查询不退化）；`tests/method-library.mjs` 计数更新为 334 md / 308 methods / 243 injectable，并加入 8 条正例 + 8 条 confusable negatives；`tools/install-manifest.json` 增加 7 卡 + 1 脚本（492 条）；`method-index` hash `48a0bdaf09f87a4e6d2dd7c4df8d0a46cea22b4e629e1da1399117d4188ac459`；`cdistill lint` 0 errors、build plan 空、Web eval 36/36 正例 + 0/34 误报。
 - 说明：7 张新卡为 legacy/injectable（无 capdist sidecar，未进 catalog 89 的 canonical 集合）；与 Rev 补卡同流程，检索与安装路径已纳入；后续若转 canonical，再补 sidecar/eval。
+
+## 4.1 短板资料补强（2026-12-23）
+
+针对评估中暴露的客户端 SCF/salt/PRNG 竞态、浏览器 CVE/XSSI/`file://`、Java 自定义 `readObject` 三条短板，已整理 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md) 与私有 `gap-sources-2026-12-23.yaml`，记录官方 WP/公告/Bugzilla/白皮书/研究工具/浏览器归档/Maven 构建可用性、许可边界（CoreNLP GPLv3；无 license/CC BY-NC 仅参考）与本地复现前置（SCF 主机/通配 HTTPS、Firefox 138.0.4、Chrome for Testing、CoreNLP Maven jar/models）。并深化 `client-side-scf-salt-race`、`xssi-error-prototype-file`、`java-custom-readobject-gadget` 三张已有卡（仅方法/版本/验证/负对照，不复制 WP/payload/代码）；`method-index` hash 更新为 `48a0bdaf09f87a4e6d2dd7c4df8d0a46cea22b4e629e1da1399117d4188ac459`。Sourceless/Inspector/Postviewer 本地环境与干净盲测仍未完成。
 
 ## 5. 证据等级与未决
 
