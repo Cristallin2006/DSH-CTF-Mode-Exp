@@ -68,3 +68,8 @@
 - [ ] 已在目标证明最小执行/文件/回调/权限/flag 效果，并做负对照。
 - [ ] 已区分 PHP/Java/Python/.NET/Node 链与 SSTI/命令/文件消费者。
 - [ ] 记录版本、classpath、限制、编码与本地/远端边界；未破坏数据/外连公共设施。
+
+## 相关高难专题
+
+- Python 类污染 + Perl 符号表跨服务链：[class-pollution-flask-perl.md](class-pollution-flask-perl.md)
+- Java 库自定义 `readObject` gadget：[java-custom-readobject-gadget.md](java-custom-readobject-gadget.md)

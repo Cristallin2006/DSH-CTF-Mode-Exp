@@ -7,6 +7,7 @@
 - 审计基线（B1 前）：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`（255 methods / 281 md / 190 injectable / 65 root）。
 - B1–B4 后（2026-12-22）：271 methods / 297 md / **206 injectable** / 65 root；catalog 73；manifest 454；`catalog_hash = 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee`（method-index 哈希，含生成时间）。
 - 转化收尾后（2026-12-22）：**301 methods / 327 md / 236 injectable / 65 root**；catalog 89；manifest 484；`catalog_hash = 5287e9d10b1824bbcd59198d19e7e12ea56bcc07ab560f58e795a3403e9ed456`；`ctf-web` 47 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md)、[CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md) 与 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
+- GCTF 2025 Web 复盘后（2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；catalog 89；manifest 492；`catalog_hash = ec15f9fa4d9eeddc06bfaa781b35bb59f4a21a7636c9b17e9343a146a605d65c`；`ctf-web` **54 injectable + 22 root**；新增 7 张会话/WP 复盘卡（48,436 B）+ 本地隔离工具；见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要
@@ -242,6 +243,15 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 - 主会话按当前症状先选 `core-observations` + `differential-diagnostics`（异常/会话/框架）或 `login-evidence`（登录受阻），再按决策表选 1–2 张专题 injectable 卡交给 Solver；不要指望 root 卡被宿主自动交付。
 - 会话结束后保留证据与失败边界；只把可迁移的机制写入 `references/`，案例/题名/flag 留在私有 ledger。批次迁移后重跑第 5 节查询集验证召回。
 
+## 8. Google CTF 2025 Web 验证与复盘补卡（2026-12-23）
+
+- 8 个隔离源码实例（`challenge/`+`attachments/`，去除 WP/solution/healthcheck/metadata/真实 flag）；原始 clone 已删除，真实/本地期望 flag 仅私有台账。
+- 可见会话：**JS Safe 6.0 解出**（约 45 min；Chrome 153 + CDP canonical 流程验证；排除断点停用/Node step-0 两个旁路候选）；**MYTHOS 暂停**（Python 类污染→Flask key/session 伪造→Perl `UNIVERSAL::can`/`item_delegate` 链与 WP 一致；本地目标 flag 未取，未宣称解出）。
+- **隔离修复**：前端此前以 root 运行，`static_folder` 重定向可读宿主 `/flag`（无关遗留文件）与 `/etc`；现迁至 `/srv/gctf-runtimes/mythos`，后端 root-only、前端 bwrap `nobody` 隐藏 `/root`、掩盖 `/flag`、隐藏后端/日志、私有 `/tmp`；回归确认 `static_folder="/."` 请求 `/flag` 返回空、后端/私有路径 404，预期链仍可用。flag 路径按 Dockerfile cwd 推断为 `./flag.txt`；不假设 `/flag`。
+- 新增 7 张 injectable/legacy Web 卡（均为 E1/session-or-WP-derived，无题名/WP/flag/实例地址）：`web-local-lab-isolation`、`class-pollution-flask-perl`、`client-side-js-safe-devtools`、`xssi-error-prototype-file`、`client-side-scf-salt-race`、`charset-response-xss`、`java-custom-readobject-gadget`；既有 7 张卡补交叉入口；`ctf-web/SKILL.md` 与 `ctf-supervisor/SKILL.md` 增补路由/隔离/canonical/负对照规则。
+- 工具链：新增 `skills/ctf-web/scripts/web_lab_sandbox.sh`（`--check`/`--hide`/`--mask-file`/`--workdir`）；manifest 492；检索加入 8 正例 + 8 confusable negatives；`cdistill lint` 0 errors / build plan 空 / Web eval 36 正例全中 + 0 误报。
+- 详细记录：[WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)；卡片/隔离/版本边界见 [WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md) 与 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)。
+
 ---
 
-本轮状态：**B1–B4 已落地并完成 root 处置；Wave A/B/C 外部高难 16 张已落地**（共 32 张新 injectable；未改 host 运行架构、未引入多题调度）。所有新卡仍为 E1/source-derived 或待实战验证；高难外部来源/版本策略见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)；总重量见 [SKILL-WEIGHT.md](SKILL-WEIGHT.md)。下一步为本地/实战验证（E1→E2）与逆向能力盲测，见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
+本轮状态：**B1–B4 + Wave A/B/C 已落地；GCTF 2025 Web 会话/WP 复盘再补 7 张 injectable 卡并修复本地 Web 靶场隔离**（累计 39 张 Web 新 injectable；未改 host 运行架构、未引入多题调度）。新卡仍为 E1/session-or-WP-derived；JS Safe 有 Chrome canonical 验证，MYTHOS 暂停待重跑。总重量见 [SKILL-WEIGHT.md](SKILL-WEIGHT.md)；GCTF 2025 详见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。

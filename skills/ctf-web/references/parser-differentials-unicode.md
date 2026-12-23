@@ -58,3 +58,8 @@
 - [ ] 已检查 WAF→SSTI/XSS/文件/执行、Apache Filename/DocumentRoot/Handler、Unicode 截断/confusable/case、HTTP/JSON/URL diff。
 - [ ] 已证明最终 sink 效果（数据/动作/flag）而非只看状态码；本地同版本复现优先。
 - [ ] 未 DoS/破坏/读无关数据；记录版本/补丁/引用/边界；本地/远端分开。
+
+## 相关高难专题
+
+- 响应 charset 覆盖与多字节字节序列变成 JS 语法：[charset-response-xss.md](charset-response-xss.md)
+- 本地 Web 靶场隔离与捷径回归：[web-local-lab-isolation.md](web-local-lab-isolation.md)

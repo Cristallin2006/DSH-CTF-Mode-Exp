@@ -138,3 +138,13 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 - 证据状态：仍为 E1/source-derived、`untested/version-bound`。
 
 后续：**Wave D / 验证**（B1–C 的本地/真实单题验证，E1→E2；收口版本/退役；高难卡实际流程与误配验证）；不再重复经典训练数据内容。逆向侧盘点见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
+
+## 9. GCTF 2025 Web 实战验证与复盘（2026-12-23）
+
+来源：`google/google-ctf`（Apache-2.0；commit `3aae686bc6fc976304c7d50b9c3b6b6ada3613a7`，`2025/quals`）。8 个 Web 源码实例已隔离；solutions/WP/真实 flag 不进题面实例；原始 clone 删除；机制提取后新增 7 张 `ctf-web/references` 卡（本地隔离、Python 类污染+Perl 符号表、JS safe/DevTools、XSSI/file、SCF salt 竞态、响应 charset、Java 自定义 `readObject`），详见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md) 与 [WEB-CAPABILITY-GAP.md](WEB-CAPABILITY-GAP.md) §8。
+
+- 本轮属于**源码/会话/WP 复盘补卡**，不复制 WP 原文、题目叙述、flag 或 payload；卡片为 E1/session-or-WP-derived；无题名、WP、flag、实例地址。
+- 许可：challenge 与公开 WP 为 Apache-2.0；仅作机制对照与本地验证，卡片为原创综合；私有 `capability-sources/web/gctf2025-source-ledger.yaml` 记录来源/hash/commit。
+- 重要工程教训：本地复现时若只隔离题面实例、不隔离 Web 进程，`static_folder`/任意文件读等会读到宿主 `/flag` 或私有 runtime，制造假解；加入 `web_lab_sandbox.sh` 与“捷径回归”流程，并先按部署源码确认 flag 路径（MYTHOS 为后端 cwd `./flag.txt`，不是 `/flag`）。
+- 当前全库：308 methods / 334 md / 243 injectable / 65 root；catalog 89；manifest 492；ctf-web 54 injectable + 22 root。
+

@@ -49,3 +49,7 @@
 - [ ] 若为 VM/模板逃逸，已证明宿主访问/输出/flag；区分 JS 执行与命令/数据成功。
 - [ ] 记录版本、对象路径、持久性/影响范围、失败边界与清理；本地/远端分开。
 - [ ] 未使用破坏性/持久污染或 DoS；只取解题必需证据。
+
+## 相关高难专题
+
+- Python 类污染/Flask 配置 + Perl 符号表污染（跨语言类比）：[class-pollution-flask-perl.md](class-pollution-flask-perl.md)

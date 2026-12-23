@@ -31,6 +31,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 16. **核对方法库是否真的加载了最新卡。** 宿主进程的方法索引可能缓存启动时的目录；仓库刚新增方法卡后，新会话的 `method_lookup` 仍可能返回旧的 `catalog_hash`（看不到新卡）。开始依赖新卡前，检查回执里的 `catalog_hash`/结果是否包含预期卡；若缺失，明确这是宿主缓存/未重启，不要假定已加载，必要时在下一轮开题前重启实验实例。若到 Solver 已接近收尾时才补做 `method_lookup`，不要把它算作有效指导；要么在 Solver 尚未收敛时及时用结果 `followup`，要么记录为迟到检索并等待复核。
 17. **分诊与利用分阶段闸门，及时用检索结果定卡。** 未知附件先让 Solver 只做分诊并给出清晰返回判据；若分诊已足以决定下一步而 Solver 还在继续扩展，用一次 `steer` 请它固定证据并返回（说明已确认结论、未验证假设与下一阶段候选），随后 review/adopt 分诊结果。若全链尚未完成，**不要**把分诊报告当最终结果或提前 finish/complete；用一次 `followup` 同时带齐 `skill_plan` 与下一阶段目标（主假设、布局/环境约束、允许/禁止动作、交付与失败边界），并核对 Solver ack 与 `skill_delivery`。多次 `method_lookup` 后要说明选卡与当前主假设的对应关系；若高分命中与已确认机制直接相关却未纳入，记录理由（或随 followup 纳入），不要把检索回执本身当作已指导。 若分诊/动态阶段已出现 SIGTRAP/TF/单步异常/异常驱动自修改代码/VM-JIT 与反调试或白盒组合，必须用这些观察重新 `method_lookup`，并显式考虑 `re-dynamic/references/trap-trace-instruction-decrypt.md` 与 `ghidra-static/references/runtime-dependent-verifier.md`；只带通用 `ctf-patterns` 不能算已覆盖该机制（QWB 2026 license 盲测教训：映射卡存在且检索可用，但阶段二未纳入）。若同时发现白盒 T-box/S 盒/大表、g_acc/session/fold/完整性哈希或输入相关解密门，进一步纳入 `re-dynamic/references/unicorn-sigtrap-trace-gates.md` 与 `re-dynamic/references/whitebox-cipher-vm-hybrid.md`，并在 Solver 首轮即要求“分层依赖图 + 原生 oracle 校准 + 原始程序最终验证”；不要先鼓励长时间注入/强制状态。`followup` 参数/schema 出错时按回执修正后重发一次，避免把无效调用或重复消息计作已交付。
 18. **区分 Solver 沙箱与宿主能力；仿真器修正与 exploit 证据分开。** 若 Solver 报告无 `/dev/kvm`、缺设备、或仿真行为异常，先判断是 Solver 沙箱/宿主环境限制还是 exploit 本身问题；可允许其在本地用 TCG/替代 harness 继续，但要求负对照、记录与原始 `run.sh` 的差异，并明确“仿真器 patch/无 sleep 变体”不是 exploit 的一部分。涉及 SYSCALL 入口标志、DF/AC/TF/IF、定时器/中断等语义时，不要用未验证的 TCG 负结果判定题目无解；必要时让 Solver 做最小环境探针（如 `sleep 1`）或由有权限的一方在 KVM/真实环境复验。最终结论必须写清本地/仿真器修正/KVM/真实平台 flag 注入各自验证到哪里。
+19. **本地 Web 靶场：先隔离、做捷径回归，再开跑。** 本地起 Web 服务时，Web 应用进程不得读到宿主 `/flag`、`/root`、私有台账、后端 runtime/flag 与日志；否则 Flask `static_folder` 重定向、文件包含、模板读、SSRF-to-file 等会制造假解。优先用 `ctf-web` 的 `scripts/web_lab_sandbox.sh --check`（bubblewrap + 非特权用户，隐藏 `/root`、掩盖 `/flag`、私有 `/tmp`，用 `--hide` 隐藏后端/日志）并让后端 flag 仅 root/后端可读。开跑前要求 Solver/环境做“捷径回归”：经静态目录/文件读原语请求 `/flag`、`/root/...`、后端 flag、日志、`/tmp` token 文件均不可读；同时确认预期漏洞链仍能读到该题本地 flag。flag 路径从 Dockerfile/启动脚本/cwd 推断（如 `./flag.txt`），不得假设 `/flag`；本地 fake flag 只放隔离 runtime。宿主泄漏是隔离失败，不是解出；若发生，停止、修复、重跑并保留负对照。注意：该隔离只约束 Web 进程，不约束 root Solver shell，需记录残余风险。
+20. **Web 高难机制按观察选卡并强制 canonical/负对照。** 出现以下机制时把对应新卡加入 `method_lookup`/计划：递归属性复制/类污染/Flask session key 或 Perl 符号表/`UNIVERSAL::can` → `class-pollution-flask-perl`；单页 JS 密码门/DevTools 条件断点/反调试 → `client-side-js-safe-devtools`；跨源脚本错误/`Error.prototype`/`file://`/IndexedDB 缓存 → `xssi-error-prototype-file`（注意浏览器版本与 CVE 修复边界）；共享安全源 iframe shim/salt/竞态/PRNG → `client-side-scf-salt-race`；响应 charset 覆盖/编码错位 → `charset-response-xss`；Java 库补丁/自定义 `readObject` → `java-custom-readobject-gadget`。要求 Solver 给出负对照和原始验证：旧 cookie 失效 + 自签 cookie 生效、活跃断点 canonical vs 停用断点旁路、未污染/修复版/不匹配 salt 的失败、真实浏览器执行/字节 charset、未修改原程序/服务；不要把 Node 自洽模型、断点停用候选、宿主 `/flag` 或静态目录捷径当成解出。
 
 ## 推荐流程
 
@@ -63,6 +65,10 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 把 Solver 自行读仓库技能源文件当作正式 skill 交付——仍以 `skill_delivery` 为准。
 - 先说“已注入方法卡”，`followup` 却没带 `skill_plan`——同一次 followup 必须同时带 `work`、`skill_plan`、`message`；`set_skills` 只用于 pending。
 - 对已返回/已 adopted 的 Solver 调 `set_skills` 换卡——会被拒绝并可能错过唤醒时机；用带 `skill_plan` 的 `followup`。
+- 本地 Web 靶场不隔离 Web 进程就开跑，或看到通过 `static_folder`/文件读拿到宿主 `/flag`（其他题遗留或私有台账）仍记为解出；或只跑预期链、不做捷径回归。
+- 假设 flag 必在 `/flag`，未按 Dockerfile/启动脚本/后端 cwd 确认真实读取路径；或把本地 fake flag 放题目源码/`work/`/公共 `/srv` 路径。
+- 单页 JS 密码门只用 Node 复刻或断点停用/step-0 旁路候选宣布解出，未做真实 Chrome/DevTools canonical + 负对照。
+- 只泄漏 salt、只有旧 cookie 被接受但无失效负对照、只看到反序列化报错、只得到 XSS payload 反射，就断言拿到 flag。
 - 一次 `followup` 塞入 4 张以上大卡、或漏算 `SKILL.md`/`skill-materials.json` required reference 导致超过当前上限（默认 128 KiB，`DSH_SKILL_BUNDLE_LIMIT_BYTES`）被宿主阻塞，重发时却丢掉最相关的大卡、保留低相关卡——先按总组成做 preflight 控制卡包体积，再按架构/运行时语义选卡。
 - 把 TCG/KVM/沙箱仿真差异当成题目无解，或把修补仿真器后的成功说成原平台已验证；Solver 报告无设备时不区分宿主能力与沙箱限制、也不保留负对照与干预记录。
 - Solver 已自行推出同一结论/正在做同一实验时仍发滞后 `steer`，并把“方向一致”的确认计为关键指导——先看最新 trace/events，区分确认与新增判别实验。

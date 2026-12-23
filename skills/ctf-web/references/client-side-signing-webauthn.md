@@ -61,3 +61,7 @@
 - [ ] WebAuthn：已确认 attestation/算法/rpId/origin/UV/resident key 条件，用软件认证器完成注册/登录并证明影响。
 - [ ] 已做错误 origin/challenge/强制 attestation 等负对照；记录 RP/库/浏览器版本。
 - [ ] 扩展分支仅授权/自有；未窃取真实私钥/令牌/用户数据；本地/远端分开。
+
+## 相关高难专题
+
+- 单页 JS 密码门/DevTools 反调试与候选验证：[client-side-js-safe-devtools.md](client-side-js-safe-devtools.md)

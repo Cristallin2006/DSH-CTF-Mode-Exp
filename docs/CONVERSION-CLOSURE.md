@@ -7,7 +7,7 @@
 | Skill | injectable | root | 状态 |
 |---|---:|---:|---|
 | `pwn-exploit` | 66 | 0 | 已全 injectable（17 原卡 + 49 新增/WP） |
-| `ctf-web` | 47 | 22 | 经典 root 主题已由 B1–B4（16 张）+ Wave A/B/C（16 张）覆盖；剩余 root 为 legacy 深度来源/工具索引（见 §3） |
+| `ctf-web` | 54 | 22 | 经典 root 主题已由 B1–B4（16 张）+ Wave A/B/C（16 张）+ GCTF 2025 Web 复盘（7 张）覆盖；剩余 root 为 legacy 深度来源/工具索引（见 §3） |
 | `ctf-crypto` | **16** | 19 | **本轮补齐 7 张**（RSA/ECC/格-PQ/PRNG-流/分组-哈希/古典-DH-异域/ZKP-求解）；root 保留为深度模板/quick-reference |
 | `ctf-misc` | **11** | 14 | **本轮补齐 5 张**（编码媒体/语言沙箱/游戏 VM 约束/DNS-Linux/RF-工具）；root 保留为深度模板/quick-reference |
 | `ghidra-static` | 20 | 0 | 已全 injectable |
@@ -77,8 +77,9 @@
 
 ## 5. 验证与计数
 
-- 全库：**301 methods / 327 md / 236 injectable / 65 root**；canonical 32 / legacy 269；catalog 89；manifest 484；`method-index` hash `5287e9d10b1824bbcd59198d19e7e12ea56bcc07ab560f58e795a3403e9ed456`。
+- 全库（GCTF 2025 Web 复盘后，2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；canonical 32 / legacy 276；catalog 89；manifest 492；`method-index` hash `ec15f9fa4d9eeddc06bfaa781b35bb59f4a21a7636c9b17e9343a146a605d65c`。此前转化收尾时点为 301/327/236/65、manifest 484、hash `5287e9d...`。
 - 新卡：12 张、61,569 B（约 60.1 KB）；`ctf-crypto` 16 injectable（79.4 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+ 14 root（248.1 KB）。
+- GCTF 2025 Web 复盘新增 7 张（48,436 B）+ 隔离脚本：`ctf-web` 54 injectable（385.4 KB）+ 22 root（440.3 KB）；JS Safe 6 解出并有 Chrome canonical 验证；MYTHOS 暂停待隔离重跑；详见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。
 - 私有 eval：36 positive / 34 negative，0 误报（Web 评测集未被 crypto/misc 新卡干扰）。
-- `tests/method-library.mjs`、`tests/knowledge-library.mjs`、`tests/run.py`（24 组）、`tests/ctf-preset.py`（5 项）通过；`cdistill lint` 0 errors；build plan 为空（manifest 已补 12 路径）。
-- 证据等级：新卡为 legacy 材料浓缩（E1）；未进行本地/实战验证；E2 仍是后续主线。
+- `tests/method-library.mjs`、`tests/knowledge-library.mjs`、`tests/run.py`（24 组）、`tests/ctf-preset.py`（5 项）、`tests/web-lab-sandbox.py`（2 项）通过；`cdistill lint` 0 errors；build plan 为空；Web eval 36 正例/34 负例、0 误报。
+- 证据等级：新卡为 legacy 材料浓缩（E1）；GCTF 2025 复盘中 JS Safe 有真实 Chrome canonical 验证、MYTHOS 链与 WP 对照但暂停未取本地 flag；E2 仍是后续主线。

@@ -48,3 +48,8 @@
 - [ ] 已检查多阶段替代路线、状态/权限/网络/令牌边界与负对照；主机提权交 attack-chain。
 - [ ] 已记录每段证据/请求/状态；未访问无关系统/数据，未用公共回调。
 - [ ] 多 flag/部分分持续追踪，未因首个成功提前结束；本地/远端、占位/真实 flag 分开。
+
+## 相关高难专题
+
+- Python 类污染/Flask session 伪造 + Perl 符号表第二跳：[class-pollution-flask-perl.md](class-pollution-flask-perl.md)
+- 本地 Web 靶场隔离与 flag 路径/捷径回归：[web-local-lab-isolation.md](web-local-lab-isolation.md)

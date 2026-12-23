@@ -67,3 +67,7 @@
 - [ ] 已按上下文检查 PHP wrapper、日志/session/上传注入、ZIP/PHAR、`/proc`、RFI 与 LFI→RCE 链。
 - [ ] 已验证读/包含/执行三阶段，记录版本/配置/权限/编码/失败边界与负对照。
 - [ ] 仅访问解题必需数据；写操作最小化；本地/远端、占位/真实 flag 分开。
+
+## 相关高难专题
+
+- 本地 Web 靶场隔离：避免任意文件读捷径读到宿主 `/flag`/私有 runtime：[web-local-lab-isolation.md](web-local-lab-isolation.md)

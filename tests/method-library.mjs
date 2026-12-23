@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 301, 'method count');
+check(index.methods.length === 308, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 327, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 334, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 236, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 243, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('327 skill markdown files classified (301 methods, 18 skill entries, 8 case libraries)');
-checks.push('236 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('334 skill markdown files classified (308 methods, 18 skill entries, 8 case libraries)');
+checks.push('243 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -69,6 +69,10 @@ check(webWaveCCards.every(name => methods.has('ctf-web/references/' + name)), 'W
 check(webWaveCCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave C cards are injectable');
 const revPostmortemRefs = ['unicorn-sigtrap-trace-gates','whitebox-cipher-vm-hybrid'];
 check(revPostmortemRefs.every(name => methods.has('re-dynamic/references/' + name) && methods.get('re-dynamic/references/' + name)?.injectable === true), 'license postmortem Rev cards indexed and injectable');
+const gctfWeb2025Cards = ['web-local-lab-isolation','class-pollution-flask-perl','client-side-js-safe-devtools','xssi-error-prototype-file','client-side-scf-salt-race','charset-response-xss','java-custom-readobject-gadget'];
+check(gctfWeb2025Cards.every(name => methods.has('ctf-web/references/' + name)), 'GCTF2025 Web session/WP cards indexed');
+check(gctfWeb2025Cards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'GCTF2025 Web cards are injectable');
+checks.push('7 GCTF2025 Web session/WP cards indexed and injectable (local lab isolation, class pollution+Perl symbols, JS safe/DevTools, XSSI/file, SCF salt race, charset XSS, Java custom readObject)');
 const cryptoRefs = ['rsa-attacks','ecc-and-isogeny','lattice-lwe-pq','prng-lfsr-stream','block-modes-and-hash','classic-dh-exotic','zkp-and-solvers'];
 const miscRefs = ['encodings-media','python-bash-jails','games-vms-constraints','dns-linux-privesc','rf-sdr-and-tooling'];
 check(cryptoRefs.every(name => methods.has('ctf-crypto/references/' + name) && methods.get('ctf-crypto/references/' + name)?.injectable === true), 'crypto conversion cards indexed and injectable');
@@ -397,6 +401,36 @@ for (const [query, expected] of crossDomainLookalikes) {
   assert.equal(result.matches[0]?.id, expected, 'cross-domain lookalike top result for: ' + query);
 }
 checks.push('crypto/misc/traffic cross-domain queries keep expected top-1 (traffic tunnels, pcap protocol, known-bits RSA, Falcon, WebSocket, DNS/Linux)');
+const gctfWebQueries = [
+  ['Python recursive copy class pollution Flask secret_key session forging', 'ctf-web/references/class-pollution-flask-perl'],
+  ['Perl symbol table UNIVERSAL::can item_delegate file read chain', 'ctf-web/references/class-pollution-flask-perl'],
+  ['browser JS safe DevTools conditional breakpoint anti-debug password check', 'ctf-web/references/client-side-js-safe-devtools'],
+  ['cross-origin script error XSSI Error.prototype file:// utf-16le leak', 'ctf-web/references/xssi-error-prototype-file'],
+  ['shared secure-origin iframe shim salt race Math.random origin hash', 'ctf-web/references/client-side-scf-salt-race'],
+  ['response charset encoding mismatch multibyte quote tagged template', 'ctf-web/references/charset-response-xss'],
+  ['Java custom readObject gadget classpath command execution', 'ctf-web/references/java-custom-readobject-gadget'],
+  ['local web lab bubblewrap host flag static_folder isolation', 'ctf-web/references/web-local-lab-isolation'],
+];
+for (const [query, expected] of gctfWebQueries) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'GCTF2025 Web top result for: ' + query);
+}
+const gctfWebLookalikes = [
+  ['XSS CSP 绕过 admin bot 客户端', 'ctf-web/references/client-side-xss-csp'],
+  ['Java 反序列化 ysoserial Python pickle .NET', 'ctf-web/references/deserialization-java-python-dotnet'],
+  ['Node 原型链污染 VM 逃逸', 'ctf-web/references/node-prototype-pollution'],
+  ['浏览器侧信道 XS-Leaks 连接池 ETag', 'ctf-web/references/xs-leaks-browser-side-channels'],
+  ['编码 IEEE754 UTF-16 BCD Gray code SMS PDU', 'ctf-misc/references/encodings-media'],
+  ['parser differentials Unicode normalization Apache confusion 解析器差分', 'ctf-web/references/parser-differentials-unicode'],
+  ['WAF 白名单 解析差异 401 403', 'ctf-web/references/waf-allowlist-differentials'],
+  ['客户端签名 WebAuthn 软件认证器 request signing fido2', 'ctf-web/references/client-side-signing-webauthn'],
+];
+for (const [query, expected] of gctfWebLookalikes) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'GCTF2025 Web lookalike top result for: ' + query);
+  check(!gctfWebQueries.some(([gq]) => gq === query), 'lookalike query distinct');
+}
+checks.push('GCTF2025 Web cards rank first for representative class-pollution/JS-safe/XSSI/SCF-race/charset/readObject/isolation queries; base XSS/deserialization/prototype/XS-Leaks/encodings/parser/WAF/signing queries keep intended top-1');
 checks.push('Web B1-B4 cards rank first for representative auth/JWT/OAuth/SQLi/SSTI/XXE/LFI/GraphQL/XSS/cache/deser/prototype/code-exec/multistage/CVE/Web3 queries; WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/QEMU/multistage/Next.js/proxy/Windows lookalikes respect cross-domain exclusions');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');

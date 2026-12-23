@@ -44,6 +44,8 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 | 命令注入 / 语言特定执行（Ruby/Perl/LaTeX/eval 等） | root `server-side-2.md`、`server-side-exec*.md`（待迁移；format→shell 可看 PWN `format-shell-quote-injection`） |
 | 上传转 RCE / LaTeX 注入 / 直接代码执行 | `references/code-exec-language-specific.md`、`references/file-inclusion-path-traversal.md`、`references/web-parser-trust-and-upload.md`；root `server-side-exec*.md` 按需 |
 | 反序列化(Java ysoserial / Python pickle / .NET) | `references/deserialization-java-python-dotnet.md`；PHP 见 `references/php-unserialize-lifecycle.md`、`references/php-ssrf-session-pop.md`；root `server-side-deser.md` 按需 |
+| Python 递归属性复制/类污染 → 全局配置/Flask session 伪造；Perl 符号表/`UNIVERSAL::can`/文件读 delegate 跨服务链 | `references/class-pollution-flask-perl.md` |
+| Java 库自定义 `readObject`/补丁 gadget（无现成 ysoserial 链、字段可控） | `references/java-custom-readobject-gadget.md` |
 | .NET SOAP/WSDL/SOAPwn / BinaryFormatter/ViewState/Json.NET binder | `references/dotnet-soap-deserialization.md` |
 | 数据库协议走私 / JDBC 连接串 / Cypher(Neo4j/APOC) | `references/database-protocol-injection.md` |
 | 客户端请求签名逆向 / WebAuthn 软件认证器 / 扩展逆向前置 | `references/client-side-signing-webauthn.md` |
@@ -53,6 +55,10 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 | 浏览器扩展逆向 / MV2-MV3 / 权限面 / nativeMessaging | `references/browser-extension-reverse.md` |
 | 高级 SSRF / 路径遍历 / 解析器差异 / 框架特性 | `references/url-parse-ssrf.md`、`references/file-inclusion-path-traversal.md`、`references/web-parser-trust-and-upload.md`、`references/gateway-session-boundary.md`；root `server-side-advanced*.md` 按需 |
 | XSS / CSP / 净化器 / CSPT / DOM clobbering / admin bot | `references/client-side-xss-csp.md`；root `client-side*.md` 按需 |
+| 单页 JS 密码门 / localStorage safe / DevTools `debug` 条件断点 / 反调试 / 活跃 vs 停用断点 | `references/client-side-js-safe-devtools.md` |
+| 跨源脚本错误 XSSI / `Error.prototype` 截获 / `file://` 本地文件 / IndexedDB 缓存文件 / 浏览器版本边界 | `references/xssi-error-prototype-file.md` |
+| 共享安全源 iframe shim / salt+origin hash / cached 与随机 salt / 主线程阻塞竞态 / PRNG 预测 / shadowRoot | `references/client-side-scf-salt-race.md` |
+| 响应 charset 覆盖 / 编码错位 / 多字节尾字节变成 `'`/`` ` ``/`<` / tagged template JS 构造 | `references/charset-response-xss.md` |
 | 缓存投毒 / 缓存欺骗 / 请求走私基础 / CL.TE / 响应拆分 | `references/cache-poisoning-request-smuggling.md` |
 | HTTP desync 终局 / HTTP2-3 降级 / 0.CL / CL.0 / TE.0 / Expect / H2.CONNECT | `references/http-desync-http2-http3.md`（基础 CL.TE 见 B3；现代版本/降级边界） |
 | 框架内部缓存 / Next.js SSR-SSG 缓存链 / stale-while-revalidate / 缓存欺骗链 | `references/framework-cache-poisoning-chains.md`（CVE-2024-46982/2025-32421 版本边界） |
@@ -72,6 +78,7 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 | 按 banner/header/依赖版本匹配已知 CVE | `references/web-cve-patterns.md`；root `cves.md` 按需 |
 | Next.js、RSC、Server Action 或 Flight 解析 | `references/nextjs-rsc.md` |
 | 跨主机凭据、跳板、权限边界或分段产物 | 按需选 `ctf-attack-chain` |
+| 本地 Web 靶场隔离 / Web 进程读宿主 `/flag` 或后端 runtime / 任意文件读捷径回归 / flag 真实路径 | `references/web-local-lab-isolation.md` + `scripts/web_lab_sandbox.sh` |
 | 不知道打什么 / 要多阶段链参考 | `field-notes.md`(长案例集) |
 | 写 HTTP 发包/fuzz 脚本 | `python-requests.md` + `scripts/async_fuzz.py` |
 
@@ -80,6 +87,20 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 ## 补充专题入口
 
 - [tools](references/tools.md)：当前问题涉及文件名对应专题时按需读取。
+
+## 本地 Web 靶场隔离（开跑前先做）
+
+本地复现 Web 题时，**Web 应用进程**必须看不到宿主 `/flag`、`/root`、私有台账、后端 runtime/flag 与日志；否则静态目录重定向、路径穿越、模板文件读、SSRF-to-file 会直接读出宿主机秘密，制造假解或绕过预期链。仓库脚本 `scripts/web_lab_sandbox.sh` 用 bubblewrap + 非特权用户运行前端，默认隐藏 `/root`、用空文件掩盖 `/flag`、私有 `/tmp`，并用 `--hide` 隐藏后端/日志目录：
+
+```bash
+bash skills/ctf-web/scripts/web_lab_sandbox.sh --check
+bash skills/ctf-web/scripts/web_lab_sandbox.sh --check \
+  --workdir /srv/lab/frontend --hide /srv/lab/backend --hide /srv/lab/logs
+```
+
+- 开跑前必须做“捷径回归”：通过静态目录重定向/文件读原语请求 `/flag`、`/root/...`、后端 flag、日志、`/tmp` token 文件，确认均不可读；同时确认预期链仍能读到该题**本地** flag。
+- flag 路径从部署源码/Dockerfile/启动脚本推断（相对 cwd 的 `flag.txt`、绝对路径、env、挂载点），**不要假设 `/flag`**；本地 fake flag 只放隔离 runtime，不放题目源码/`work/`/公共路径。
+- 本地隔离只约束 Web 进程，不约束 root Solver shell；完整清单、失败边界与反模式见 [web-local-lab-isolation.md](references/web-local-lab-isolation.md)。
 
 ## 登录受阻与请求成本
 
@@ -129,3 +150,10 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 - [Web 鉴权、动态配置与 CI 缓存信任链安全审计](references/web-auth-config-ci-cache.md)
 - [URL 解析差异导致的 SSRF 风险审计](references/url-parse-ssrf.md)
 - [多层网关解析一致性与权限边界验证](references/gateway-session-boundary.md)
+- [本地 Web 靶场隔离与验证](references/web-local-lab-isolation.md)
+- [Python 类污染与 Perl 符号表污染：跨服务属性复制链](references/class-pollution-flask-perl.md)
+- [浏览器 JS Safe / DevTools 反调试与密码校验恢复](references/client-side-js-safe-devtools.md)
+- [跨源脚本错误 XSSI 与 file:// 本地文件泄漏](references/xssi-error-prototype-file.md)
+- [共享安全源 iframe shim：salt/origin 绑定与客户端竞态](references/client-side-scf-salt-race.md)
+- [响应 charset 与编码错位：多字节字节序列变成 JS 语法](references/charset-response-xss.md)
+- [Java 库自定义 readObject gadget：从补丁/字段到命令执行](references/java-custom-readobject-gadget.md)

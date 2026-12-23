@@ -57,6 +57,18 @@
 | `dependency-confusion-ci-supply-chain` | 2023–2025 依赖/CI 供应链 | npm/PyPI/Maven/NuGet 解析与 pinning/scope；CI 缓存/artifact/PR/权限；现代防护/平台差异；仅良性 marker/隔离 | E1；待隔离 registry/CI 复现 | 2027-04-22 |
 | `browser-extension-reverse` | 2023–2025 扩展逆向 | Chrome/Edge/Firefox MV2/MV3；CRX3/XPI；权限/CSP/nativeMessaging/externally_connectable；版本敏感 | E1；待隔离浏览器复现 | 2027-04-22 |
 
+### 3.3 GCTF 2025 Web 复盘卡版本窗口
+
+| 卡片 | 研究/版本窗口 | 受影响/修复/边界 | 验证状态 | review_after |
+|---|---|---|---|---|
+| `web-local-lab-isolation` | 本地靶场工程；bubblewrap/setpriv/非特权用户 | 依赖 Linux bwrap/setpriv；只隔离 Web 进程不隔离 root Solver shell；loopback 网络共享；procfs/权限/硬链接需回归 | 已本地回归（MYTHOS 隔离修复；`--check` PASS） | 2027-06-22 |
+| `class-pollution-flask-perl` | Python 递归 copy/Flask itsdangerous；Perl 符号表/UNIVERSAL::can | 依赖具体 copy 实现、Flask config/secret_key、session 签名格式、Perl strict/no strict refs、后端 one-shot 方法污染；本地 flag 路径按 cwd | 会话链+WP 对照；MYTHOS 暂停未取本地 flag | 2027-04-22 |
+| `client-side-js-safe-devtools` | Chrome DevTools Console `debug`/条件断点/原型 instrumentation；Chrome 153 实测 | DevTools-only API 与 headless/CDP 差异；断点活跃/停用、frameTime 时序与 `Function.call` tag 语义改变候选；Node 复刻不等价 | 真实 Chrome canonical 验证 + 负对照（JS Safe 6 解出） | 2027-03-22 |
+| `xssi-error-prototype-file` | 跨源脚本控制台错误/Error 原型；file:// 与 charset；浏览器 CVE-2025-5263 修复边界 | Chrome/Firefox 版本与控制台实现；file:// include/同源策略；Firefox/Puppeteer 宽松 file 同源属环境特例；CSP/bot 超时 | E1；WP 对照，未本地浏览器复现 | 2027-03-22 |
+| `client-side-scf-salt-race` | 共享安全源 iframe shim；Chrome V8/Firefox 调度与 Math.random | origin/hash 拼接、salt 长度阈值、cached/non-cached 逻辑；PRNG 实现/缓存刷新（V8 64 批）与进程隔离；竞态时序/浏览器版本敏感 | E1；WP 对照，未本地复现 | 2027-03-22 |
+| `charset-response-xss` | .NET CodePagesEncodingProvider/自定义 charset；浏览器回退 windows-1252 | 依赖服务端编码表、浏览器支持/回退、X-Content-Type-Options、CSP、可用码点与 JS 语法；.NET/运行时/浏览器版本相关 | E1；WP 对照，未本地复现 | 2027-04-22 |
+| `java-custom-readobject-gadget` | Java 原生反序列化 + 库补丁/readObject；CoreNLP 4.5.8 类补丁案例 | JDK、classpath/库版本、补丁、JEP 290/白名单、serialVersionUID、环境命令/egress；只作机制方法 | E1；WP/solution 对照，未本地复现 | 2027-04-22 |
+
 ## 4. 多久复核、如何更新/退役
 
 - **到 `review_after` 或触发 `recheck_when` 时**：核对来源/公告/版本（advisory、CVE、浏览器发布、框架版本、CDN 配置），重跑本地验证与检索/负例；更新 `last_reviewed`、`review_after`、版本窗口与适用性；必要时把状态改 `needs_recheck`/`retired` 或降级结论。
@@ -67,5 +79,5 @@
 ## 5. 署名/许可记录
 
 - Wave A/B 改编来源：[Armour Infosec — Offensive Web Application Security](https://github.com/armourinfosec/Offensive-Web-Application-Security)（**CC BY 4.0**；已注明改编：原创中文方法综合、重组结构、增加版本/适用性边界与验证协议）；[NoorQureshi/security-skills](https://github.com/NoorQureshi/security-skills)（**MIT**）；参考/引用：[PortSwigger Research / Top 10 2025](https://portswigger.net/research/top-10-web-hacking-techniques-of-2025)、zhero（Next.js cache research 2025）、elttam（ORM Leaks 2025）、Orange Tsai（Apache Confusion 2024）、Vladislav Korchagin（Successful Errors，无许可，仅原创改写/引用）、SSTImap（GPL-3.0，仅验证工具，不复制代码）；Wave C 参考 NoorQureshi/security-skills（MIT）、Armour Infosec（CC BY 4.0）、PortSwigger/OWASP 资料；Wave B 参考 watchtowr SOAPwn（2025）、DEF CON 32 数据库协议走私（Paul Gerste，2024）、PortSwigger *Smashing the state machine*（2023）、Armour Infosec（CC BY 4.0）、NoorQureshi/security-skills（MIT）。
-- 未将 GPL/CC BY-NC/无许可来源的原文/代码搬入仓库；Wave A/B 卡片不含题名/WP/flag/实例地址/凭据；来源 pin/URL/许可/日期保存在私有 `capability-sources/web/source-ledger.yaml` 与 `external-sources.yaml`。
+- 未将 GPL/CC BY-NC/无许可来源的原文/代码搬入仓库；Wave A/B/C 与 GCTF 2025 复盘卡均不含题名/WP/flag/实例地址/凭据；来源 pin/URL/许可/日期保存在私有 `capability-sources/web/source-ledger.yaml`、`external-sources.yaml` 与 `gctf2025-source-ledger.yaml`。GCTF 2025 题源与公开 WP 为 Apache-2.0，只作机制对照/本地验证与原创综合。
 - 本内容为工程记录，不构成法律意见；正式再分发前请按各来源许可证复核并保留对应声明。

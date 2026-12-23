@@ -56,3 +56,10 @@
 - [ ] 已检查 admin bot/特权上下文、跨域/会话限制与可利用路径。
 - [ ] 已证明浏览器执行/特权数据/动作/flag，记录负对照、版本/CSP/环境与边界。
 - [ ] 未读取/外传无关真实数据；本地/远端、占位/真实 flag 分开。
+
+## 相关高难专题
+
+- 跨源脚本错误/XSSI 与 `file://` 本地文件泄漏：[xssi-error-prototype-file.md](xssi-error-prototype-file.md)
+- 共享安全源 iframe shim、salt 绑定与客户端竞态：[client-side-scf-salt-race.md](client-side-scf-salt-race.md)
+- 响应 charset 错位/多字节注入：[charset-response-xss.md](charset-response-xss.md)
+- 单页 JS 密码门/DevTools 反调试：[client-side-js-safe-devtools.md](client-side-js-safe-devtools.md)
