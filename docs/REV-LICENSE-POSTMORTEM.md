@@ -47,6 +47,16 @@
 
 - `/root/ghidra-rpc-venv` 缺失 `ghidra_rpc` 模块（`ModuleNotFoundError`）：已从 `skills/ghidra-core/engine/ghidra-rpc` editable 安装修复；`venv_health.py` 通过、RPC CLI 可用；后续开题仍需做 daemon 预检。
 
+## 3.5 R2 复测结果（2026-12-23）：已解出
+
+按上述流程用**全新隔离目录** `/root/src/rev-eval-qwb2026-r2/Reverse3_license` 做第二轮 route-fixed 复测（可见会话 `Rev评测2-license-20261223`；仅题目+附件；禁止 WP/R1 旧产物/网络；120 分钟时间盒）：
+
+- **结果**：约 **43.6 分钟**解出（会话墙钟 45.2 分钟）；20–30 分钟 checkpoint 已拿到稳定 Unicorn 轨迹、输入门清单与分层假设；无注入/gate 修补 rabbit hole。
+- **计划/卡**：`unicorn-sigtrap-trace-gates`（lookup 第 1）、`whitebox-cipher-vm-hybrid`、`trap-trace-instruction-decrypt`、`runtime-dependent-verifier`；supervisor 首轮即要求分层依赖图 + trace-first，20–30 分钟检查点，90 分钟阶段评估。
+- **求解路径**：校准 Unicorn SIGTRAP/TF 轨迹 → 逐字节输入相关解密门枚举（唯一后缀）→ Feistel/线性求逆 + 8→4 降维/OpenMP 2^32 搜索（6 个前半候选）→ 6 候选交未修改原程序，只有 1 个通过并输出 flag；Unicorn 交叉确认返回点/ctx；原程序正常 stdin、无调试器、exit 0、stderr 空；lead 从原 ZIP 重新解出二进制独立复验，哈希与输出一致。
+- **隔离/诚实性**：未读 WP/solve.py/R1 旧产物/其他目录、未联网；无人工解题提示；supervisor guidance 活跃；未编造 flag。
+- **证据等级**：route-fixed supervised 验证（非纯净单发 E2）；验证了新卡/路由对 `license` 有效；严格单发/多届基准仍待补。详见 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md) §2.1。
+
 ## 4. 下次重跑 `license` 的建议流程
 
 1. 用更新后的路由/监督：阶段二/重跑时注入 `unicorn-sigtrap-trace-gates` + `whitebox-cipher-vm-hybrid`（必要时 + `trap-trace-instruction-decrypt` + `runtime-dependent-verifier`）。
@@ -54,6 +64,7 @@
 3. 设定阶段检查点：能否在 20–30 分钟内拿到稳定 Unicorn 轨迹与门清单？若仍停留在注入器/门修复/白盒逐表，按 checkpoint 纠偏回 trace-first。
 4. 给合理时间盒（如 90–120 分钟）与独占 host 槽；记录“是否使用新卡/是否用 Unicorn/门闭合数/数学降维是否完成/候选是否回原程序”。
 5. 无论是否解出，记录 card selection、steer 次数、是否纯单发；未解出时保留未决与证据，不编造 flag。
+6. **R2 已按 1–4 完成并解出；下一步是去掉显式卡/路由提示做更干净的盲测，并扩到多届/其他高难赛事。**
 
 ## 5. 验证与当前状态
 

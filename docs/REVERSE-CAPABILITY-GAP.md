@@ -2,8 +2,8 @@
 
 日期：2026-12-22/23。基于当前 `method-index.json`（转化收尾后 299 methods / 234 injectable；Rev 部分不变）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录；**2026 强网杯三题已做可见盲测，结果见 §2.1 与 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md)**。结论先说：
 
-- **方法卡转化**：Rev 技术方法卡已全部为 injectable（**65 张 / 约 342.0 KB**）；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
-- **强网杯逆向“游刃有余”**：**目前仍不能承诺**。2026 强网杯 3 题盲测 **2/3 解出**（ELFStudy 17.3 分钟；firmware 活跃约 18–20 分钟；license 白盒+反调试+SIGTRAP/TF 自修改 VM 在 95 分钟时间盒内未解出），见 §2.1。对加载期 ELF/IFUNC 与多架构固件/OTA 已有实战证据；对最高组合难度（白盒密码 + 异常驱动 VM + 反调试）仍缺深度与更优卡选择。
+- **方法卡转化**：Rev 技术方法卡已全部为 injectable（**65 张 / 约 342.0 KB**）；其中 2 张为 license 失败复盘卡，R2 route-fixed 已实际使用；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
+- **强网杯逆向“游刃有余”**：**仍不能承诺“稳定游刃有余”**。2026 强网杯 R1 盲测 **2/3**（ELFStudy 17.3 min；firmware 活跃约 18–20 min；license 95 min 未解出）；失败复盘补卡后，**R2 route-fixed 在 ~43.6 min 解出 license**（见 §2.1/§2.2）。三题在不同轮次均已至少解出一次；但 R2 显式使用新卡/路由且有 supervisor guidance，**不是纯净单发**，且只覆盖一届 3 题；多届/无提示单发/更多高难机制仍需验证。
 
 ## 1. 当前逆向卡片库存
 
@@ -43,6 +43,15 @@
 | Reverse3 license | **未解出（95 分钟时间盒）** | solver 活跃 ~96 分钟 | 白盒 AES + anti-debug + SIGTRAP/TF 单步自修改 VM；未取得/验证 flag，如实 blocked；阶段二未注入 `trap-trace-instruction-decrypt` |
 
 **结论**：2/3 解出；加载期/多架构固件类已达到“有实战证据”的水平；`license` 组合难度在 95 分钟内未解出，**不能称游刃有余**。测试同时暴露并已处理：① `trap-trace-instruction-decrypt` 映射卡未被阶段二计划选中（已加 `re-dynamic` 路由与 `ctf-supervisor` 规则）；② Ghidra RPC venv 缺 `ghidra_rpc` 模块（已从本地 engine editable 安装修复，headless 回退有效）；③ host `maxParallel=1` 导致多题排队开销，benchmark 应显式串行或独立并发 host；④ supervised 内部 guidance 存在，E2 证据需注明非纯单发。**失败复盘后已补 2 张 Rev 卡**：`re-dynamic/unicorn-sigtrap-trace-gates`（Unicorn 轨迹/环境语义/输入门/Feistel-8→4 降维/查表枚举）与 `re-dynamic/whitebox-cipher-vm-hybrid`（Chow/T-box + 保护 VM + g_acc/session/fold 验收边界），并把 `Reverse3_license` WP 映射、路由与监督规则更新；详见 [REV-LICENSE-POSTMORTEM.md](REV-LICENSE-POSTMORTEM.md)。
+
+### 2.2 R2 route-fixed 复测（2026-12-23）
+
+失败复盘补卡后，在全新隔离目录 `/root/src/rev-eval-qwb2026-r2/Reverse3_license` 重跑 `license`（可见会话 `Rev评测2-license-20261223`；只给题目+附件；禁止 WP/R1 旧产物/网络；120 分钟时间盒；route-fixed 允许使用新卡/路由）：
+
+- **结果：解出**，Solver 返回约 **43.6 分钟**（会话墙钟 45.2 分钟）；20–30 分钟 checkpoint 已有稳定 Unicorn 轨迹、输入门清单与分层假设；未陷入注入/gate 修补。
+- **卡/路线**：`unicorn-sigtrap-trace-gates`（lookup 第 1）、`whitebox-cipher-vm-hybrid`、`trap-trace-instruction-decrypt`、`runtime-dependent-verifier`；路径为 Unicorn SIGTRAP/TF 轨迹校准 → 输入相关指令解密门枚举 → Feistel/线性求逆 + 8→4 降维/2^32 搜索（6 个前半候选）→ 唯一候选交未修改原程序（正常 stdin、无调试器）输出 flag；lead 从原 ZIP 重新解出二进制独立复验，哈希/输出一致。
+- **隔离/边界**：无 WP/答案/R1 旧产物/网络；无人工解题提示；supervisor guidance 活跃；**route-fixed supervised，不是纯净单发 E2**；R1 盲测 2/3、R2 补上 license，2026 三题在不同轮次均已至少解出一次。
+- **复盘结论**：缺的不是“通用 Rev 能力为零”，而是**卡选择 + trace-first/白盒-VM 分层建模 + 证据边界**；补卡/路由对新卡有效，但需用无提示单发与多届题进一步确认。详见 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md) §2.1。
 
 ## 3. 为什么还不能说“游刃有余”
 

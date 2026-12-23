@@ -19,7 +19,23 @@
 | Reverse2 firmware（x86-64 校验器 + RISC-V 固件 + OTA + SM4-CTR/SM3） | **解出** | 会话墙钟 137 min（host 排队+暂停）；**实际活跃约 18–20 分钟**（triage ~2 min + 恢复后 ~16–18 min） | 未修改 `fw_a`：`twin-fw: verification ok`、exit 0；30B OTA 载荷独立 SM4-CTR 解密，两套实现一致；未 patch/强制成功 | 注入 `re-triage/firmware` + `firmware-keymat-ota`；solver 同时沿动态/验证边界推进 |
 | Reverse3 license（1.75 MB 静态 ELF；anti-debug + SIGTRAP/TF 单步自修改 VM + Chow 白盒 AES） | **95 分钟时间盒内未解出** | solver 活跃 ~96 分钟（23:56–01:32） | 未取得有效 flag，未完成原程序验证；报告如实标记 blocked，未编造 | 阶段二注入 `re-triage/triage`、`ghidra-static/ctf-patterns`、`runtime-dependent-verifier`；**未纳入** `re-dynamic/trap-trace-instruction-decrypt` |
 
-**总计：2/3 解出。** 对 2026 强网杯三道 Reverse：加载期 ELF/IFUNC 与多架构固件/OTA 两类已能在约 17–20 分钟活跃时间内解出；白盒 + 反调试 + 异常驱动自修改 VM 的组合题 95 分钟未解出。
+**第一轮盲测总计：2/3 解出。** 加载期 ELF/IFUNC 与多架构固件/OTA 两类已能在约 17–20 分钟活跃时间内解出；白盒 + 反调试 + 异常驱动自修改 VM 的组合题 R1 95 分钟未解出；**R2 route-fixed 在 ~43.6 分钟解出**，见 §2.1。
+
+### 2.1 第二轮 route-fixed 复测：`license` 解出（2026-12-23）
+
+第一轮失败复盘后新增 2 张 Rev 卡（见 [REV-LICENSE-POSTMORTEM.md](REV-LICENSE-POSTMORTEM.md)）。随后用**全新隔离目录** `/root/src/rev-eval-qwb2026-r2/Reverse3_license` 起了可见会话 `Rev评测2-license-20261223`，仍禁止 WP/R1 旧产物/网络，只给 `题目.md` + `附件/`；**route-fixed** 允许使用复盘后的新卡/路由，并把 trace-first/分层依赖图/20–30 分钟 checkpoint 写入首轮要求；时间盒 120 分钟。
+
+| 项目 | R1（盲测） | R2（route-fixed 复测） |
+|---|---|---|
+| 结果 | 95 分钟未解出（solver 活跃 ~96 min） | **解出**；Solver 返回约 **43.6 分钟**，会话墙钟 45.2 分钟（12:38–13:23） |
+| 注入/计划卡 | `triage`、`ctf-patterns`、`runtime-dependent-verifier`；**未纳入** `trap-trace` | `unicorn-sigtrap-trace-gates`（lookup 第 1）、`whitebox-cipher-vm-hybrid`、`trap-trace-instruction-decrypt`、`runtime-dependent-verifier` |
+| 主路线 | 注入/fast 副本/门修补 + 白盒模型；未闭合 | 校准 Unicorn SIGTRAP/TF 轨迹、逐字节输入门枚举、Feistel/线性求逆 + 8→4 降维/2^32 枚举（6 个前半候选）、后缀门恢复、唯一候选交原程序 |
+| 验收 | 无 | 未修改原程序、正常 stdin、无调试器：exit 0、stdout `please input your license: flag{...}`、stderr 空；重复运行一致；lead 从原 ZIP 重新解出二进制独立复验，SHA256 一致 |
+| 20–30 min checkpoint | 无稳定轨迹/门清单 | 已有稳定 Unicorn 轨迹、输入门清单与分层假设；无注入 rabbit hole |
+
+- R2 的求解路径与第一轮复盘参考路径一致：Unicorn trace-first → 环境/TF/syscall 校准 → 输入相关指令解密门 → Feistel/线性求逆与 8→4 降维/查表枚举 → 6 候选 → 原程序验证。
+- **证据边界**：R2 是 **route-fixed supervised 复测**（提示/计划显式使用新卡；supervisor guidance 活跃；无人工解题提示；无 WP/答案/网络），不是纯净单发盲测；不能据此宣称“游刃有余”或正式 E2，但验证了新卡/路由对 `license` 有效。R2 未使用 R1 旧产物，目录与网络审计无越界。
+- 合计：R1 盲测 2/3；R2 route-fixed 补上 `license`，**QWB 2026 Reverse 三题在不同轮次均已至少解出一次**；严格单发/多届基准仍待补。
 
 ## 3. 主要发现
 
@@ -33,8 +49,8 @@
 
 ## 4. 下一步
 
-1. **重跑 license**：用更新后的路由/监督规则，把 `unicorn-sigtrap-trace-gates` + `whitebox-cipher-vm-hybrid`（必要时 + `trap-trace-instruction-decrypt` + `runtime-dependent-verifier`）一起注入；给更长或更聚焦的时间盒；测“卡选择/路线修复”能否缩短时间/解出。
-2. **失败驱动补卡（已完成，见 [REV-LICENSE-POSTMORTEM.md](REV-LICENSE-POSTMORTEM.md)）**：新增 `re-dynamic/unicorn-sigtrap-trace-gates.md`（Unicorn SIGTRAP/TF 轨迹 + 环境/syscall 语义 + 输入门 + Feistel/线性/8→4 降维/查表枚举）与 `re-dynamic/whitebox-cipher-vm-hybrid.md`（Chow/T-box 白盒 + 受保护 VM + 全局状态/验收边界）；补强 `trap-trace`、`verification-decoy` 与路由/监督规则；Ghidra RPC venv 已修复。
+1. **重跑 license（已完成，见 §2.1）**：R2 route-fixed 注入两张新卡 + `trap-trace` + `runtime-dependent-verifier`，约 43.6 分钟解出；下一步做无提示/单发与多届复验。
+2. **失败驱动补卡（已完成，见 [REV-LICENSE-POSTMORTEM.md](REV-LICENSE-POSTMORTEM.md)）**：新增 `re-dynamic/unicorn-sigtrap-trace-gates.md`（Unicorn SIGTRAP/TF 轨迹 + 环境/syscall 语义 + 输入门 + Feistel/线性/8→4 降维/查表枚举）与 `re-dynamic/whitebox-cipher-vm-hybrid.md`（Chow/T-box 白盒 + 受保护 VM + 全局状态/验收边界）；补强 `trap-trace`、`verification-decoy` 与路由/监督规则；Ghidra RPC venv 已修复。**R2 已直接使用这些卡并解出。**
 3. **工具 preflight**：Ghidra RPC daemon、headless、z3/angr、Unicorn、pwndbg/gdb、strace、Frida 等纳入开题检查；RPC 修复后做一次真实 daemon 健康验证。
 4. **扩大基准**：QWB 2023–2025 Reverse、其他高难赛事；记录“是否解出/活跃时间/卡点/人工/卡选择”；把 E2 证据绑定到具体卡（如 `firmware-keymat-ota`、`trap-trace-instruction-decrypt`、`elf-loader-slack-iframe`）。
 5. **公平对比**：如需“单发”成绩，关闭 supervisor guidance 或记录 steer 次数；保持“不读 WP/不联网/原程序验证”不变。
