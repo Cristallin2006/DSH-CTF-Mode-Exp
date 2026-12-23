@@ -252,6 +252,7 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 - 工具链：新增 `skills/ctf-web/scripts/web_lab_sandbox.sh`（`--check`/`--hide`/`--mask-file`/`--workdir`）；manifest 492；检索加入 8 正例 + 8 confusable negatives；`cdistill lint` 0 errors / build plan 空 / Web eval 36 正例全中 + 0 误报。Lost 隔离运行脚本 `run-app.sh` 在 `/srv/gctf-runtimes/lost-in-transliteration`；Inspector Gadget 构建因网络下载未完成，未开跑。
 - 详细记录：[WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)；卡片/隔离/版本边界见 [WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md) 与 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)。
 - **短板资料补强（2026-12-23）**：新增 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md)，整理 SCF/竞态/PRNG（V8/SpiderMonkey 预测器与版本/许可证边界、SCF 主机依赖）、浏览器 CVE-2025-5263/XSSI/`file://`（Firefox 138.0.4 归档、Bugzilla、Puppeteer file-origin 配置）、Java 自定义 `readObject`（CoreNLP 4.5.8 Maven/GPLv3、GadgetInspector/ysoserial/marshalsec、JEP 290），并深化对应 3 张已有卡（仅方法/版本/验证，不含 WP/payload 原文）。
+- **环境 bootstrap/验证（2026-12-23）**：Sourceless（Firefox 138.0.4 + bwrap 隔离 bot）与 Inspector Gadget（Maven Central CoreNLP 4.5.8 + 补丁类、无 Docker、无需 models 启动、benign serialized Annotation 入口验证）均已就绪；Postviewer 因 SCF 主机不可达/需 mock 暂缓。未扩 skill 脚本库、未启动 Solver、未读目标 flag；详见 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md) §5 与私有 `gap-env-2026-12-23.yaml`。
 
 ---
 

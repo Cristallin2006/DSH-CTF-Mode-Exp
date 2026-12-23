@@ -75,3 +75,15 @@
 - 官方题源/解法仓库：<https://github.com/google/google-ctf>（commit `3aae686bc6fc976304c7d50b9c3b6b6ada3613a7`，Apache-2.0）
 - 上述各表的官方 WP/公告/工具/研究链接；私有 pin、许可、获取日期与可用性记录见 `/root/src/capability-sources/web/gap-sources-2026-12-23.yaml`。
 - 本文件不记录真实 flag、不复制 WP payload；本地测试 flag 仅在隔离 runtime/私有台账。
+
+## 5. 环境 bootstrap/验证结果（2026-12-23）
+
+按“不扩脚本库、只做环境与验证”的原则，已把 Sourceless 与 Inspector Gadget 的隔离运行环境搭好并验证（各 lab 的启动脚本只放私有 `/srv/gctf-runtimes/`，不进 `skills/*/scripts`；未启动 Solver、未做题、未读取目标 flag）。
+
+| 缺口 | 结果 | 已验证 | 未做/边界 |
+|---|---|---|---|
+| **Sourceless** | ✅ 环境就绪 | Firefox **138.0.4**（Puppeteer Firefox 构建；归档 SHA256 校验通过，UA rv:138.0）；应用/机器人跑在 bwrap `nobody` 沙箱（`/root`/宿主 `/flag`/`/srv` 隐藏，本地测试 flag 仅在沙箱 `/flag.txt`）；GET 200、`/?url=` 触发 bot 访问本地 listener；`prefs.js` 中 `security.fileuri.strict_origin_policy=false`；HTTP 页不能 fetch `file://`（NetworkError），`file://` 页可 fetch `file://` 测试 fixture（OK） | 未做 Firefox 139/修复版负对照；未构造/执行 Error 原型 XSSI；未读目标 `/flag.txt`；未做题 |
+| **Inspector Gadget** | ✅ 环境就绪 | 用 Maven Central 4.5.8 jar + 17 个运行时依赖 + 补丁 4 个类（19 个 class）；`javap` 确认补丁 `readObject` 在 classpath 前置；服务在 bwrap `nobody` 沙箱 9000 端口启动（无需 models jar），GET 200；benign serialized `Annotation` POST 后服务日志打印 `envtest`（反序列化入口生效，随后因无 pipeline properties 返回 500）；本地测试 flag 仅在沙箱 `/home/flag`，宿主 `/flag` 为 0 字节 | 未构造 gadget/命令/文件读取 exploit；未读目标 flag；未加载 models/properties；未做题 |
+| **Postviewer v5²** | ⏸ 暂缓 | 源码依赖 `https://<hash>-h748636364.scf.usercontent.goog/.../shim.html`；SCF 通配 DNS 可解析但 HTTPS 连接超时，真实 SCF 不可达；应用需要 1338 端口（当前 Sourceless 占用）；Chrome/Firefox 未 pin，V8/PRNG 版本敏感 | 完整本地运行需 SCF mock/可控通配 HTTPS + 固定浏览器/V8 + 端口切换；暂缓，先做离线 PRNG/origin/协议验证 |
+
+当前运行：Lost In Transliteration（1337，上一题保留）、Sourceless（1338）、Inspector Gadget（9000）；MYTHOS 已停。三者均为隔离 runtime，无 Solver 在跑。下一步可直接开**干净 Sourceless 解题会话**（不注入从该题 WP 提炼的卡或仅通用卡），再 Inspector；Postviewer 先评估 SCF mock。
