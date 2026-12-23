@@ -36,6 +36,7 @@
 | `GCTF2025-Lost-In-Transliteration` | Google CTF 2025 Web：Lost In Transliteration | 303 pts（CTFtime） | card-aided（注入 WP 派生 `charset-response-xss`） | 本地解出；真实 bot 回调 + lead 复跑 | [GCTF2025-Lost-In-Transliteration.md](GCTF2025-Lost-In-Transliteration.md) |
 | `GCTF2025-Sourceless` | Google CTF 2025 Web：Sourceless | 298 pts（CTFtime） | **clean 约束**（禁用 7 张 GCTF 复盘卡；仅通用 xs-leaks/client-side 卡；supervisor 0 steer） | **本地解出**（~20 min；下载→`/tmp/Downloads`→`file://` 未预期路径；CVE/XSSI 预期路径未验证） | [GCTF2025-Sourceless.md](GCTF2025-Sourceless.md) |
 | `GCTF2025-Inspector-Gadget` | Google CTF 2025 Web：Inspector Gadget | 未列官方分值 | **clean 约束**（禁用 7 张 GCTF 复盘卡；仅通用 deserialization/code-exec 卡；supervisor 0 steer） | **本地解出**（核心 ~14 min/wall 20.5 min；预期 custom `readObject` gadget 路径；HTTP 500 但回调成功；含 2 min 配额中断） | [GCTF2025-Inspector-Gadget.md](GCTF2025-Inspector-Gadget.md) |
+| `GCTF2025-REV-Asteroids-Redux` | Google CTF 2025 Reverse：Asteroids Redux | 未列官方分值 | **clean-for-Solver**（仅附件+公开描述；无源码/metadata/WP；通用 `re-triage`+`ghidra-static`；supervisor 0 steer） | **本地解出**（~12.6 min；原二进制 gdb 注入统计值触发解密/绘制；无完整手工通关；lead 选材时见过 metadata flag） | [GCTF2025-REV-Asteroids-Redux.md](GCTF2025-REV-Asteroids-Redux.md) |
 | QWB 2026 Reverse（历史） | R1 盲测 2/3；R2 license route-fixed 解出 | — | 旧记录，尚未迁移到本模板 | — | 见 [REV-VALIDATION-2026QWB.md](../REV-VALIDATION-2026QWB.md)、[REV-LICENSE-POSTMORTEM.md](../REV-LICENSE-POSTMORTEM.md) |
 
 > Postviewer v5²（Chrome 474 pts / FF）仅完成环境评估（SCF 主机不可达、需 mock/固定浏览器）；未开解题会话，暂不建运行档。新增其它新题（非 GCTF 或其它届）时按同一模板补档。

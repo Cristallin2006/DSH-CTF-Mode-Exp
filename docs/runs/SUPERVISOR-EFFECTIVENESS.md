@@ -11,6 +11,7 @@
 | JS Safe 6 | clean-ish（无 WP 派生卡） | 本地解出，45.3 min | 1980 | 103 | 45/26 | 8 steer | 1 | 1 | **5–6 条**：active 断点/真实 Chrome、拒 `1Kd71...`、`frameTime` 等待、读 active 候选 | 验收/清理 2 条 | 1 条重叠/确认 | 通用 `js-antidebug` 等卡；lead 无技术 steer；Solver 执行/修正 |
 | MYTHOS | continuation + WP 卡 + lead 恢复/路径检查 + supervisor followup | 本地解出，活跃 ~45 min（总 wall 194，含暂停） | 1639 | 54 | 18/14 | 2 steer + 1 followup | 0 | 2 | **1 条决定性强 followup**：Dockerfile/cwd 路径 `./flag.txt`；首轮 `rstrip` 诊断/拒宿主假 flag | review 验收 1 条 | 首轮宿主路径/`/proc` 搜索未奏效；2 条 steer 中 1 条混合 | 旧 Solver 链 + WP 派生 `class-pollution-flask-perl`/`web-local-lab-isolation` 卡 + 外部 lead 隔离/恢复/通用路径提示 |
 | Lost In Transliteration | card-aided（WP 派生 `charset-response-xss`） | 本地解出，35.8 min | 1495 | 71 | 20/20 | 3 steer | 1 | 1 | **1 条决定性强**：`var tag` hoisting 纠正；另 2 条为排除/缩小 | review 验收 1 条 | 2 条 charset 假设只部分有用/未通向解 | WP 派生卡（含 x-Chinese-CNS/hoisting/stitching 方向）+ Solver 大量映射；lead 无技术 steer |
+| Asteroids Redux (RE) | clean-for-Solver（无源码/metadata/WP；通用 RE 卡；0 steer） | 本地解出，12.6 min（原程序 gdb 注入显示） | 772 | 34 | 14/9 | 0 steer/followup | 0 | 1 | **phase-1 静态建模 scoping + 通用卡选择**；review 验收（P=0 负对照/原程序显示） | review 1 条 | 0 后续 steer；lead 选材时见 metadata flag（已声明） | 通用 `re-triage`+`ghidra-static`；lead 无技术提示；Solver 自主发现 AES/SHA/seed/触发 |
 | Sourceless | clean 约束（禁用 GCTF 7 卡） | 本地解出，19.9 min（未预期 file-origin/download 路径） | 796 | 41 | 18/11 | 0 steer/followup | 0 | 2 | **初始 add brief 的 file://+持久化假设**（源文献式 scoping）；review 验收 | 2 次 review | 无后续 steer；CVE/XSSI 预期路径未验证 | 通用 `xs-leaks` + `client-side-xss-csp`；lead 无技术 steer；Solver 发现下载路径 |
 | Inspector Gadget | clean 约束（禁用 GCTF 7 卡；通用 deserialization/code-exec 卡） | 本地解出，核心 ~14 min（wall 20.5，含 2 min 配额中断） | 1278 | 51 | 17/15 | 0 steer/followup | 0 | 2 | **初始源码/patch scoping**（readObject→trainClassifierBasic→svm_light 命令、patch 注释示例、通用卡选择）；review 验收 | 2 次 review | 0 后续 steer；quota 中断 review 2 次（用户恢复后完成） | 通用 `deserialization-java-python-dotnet` + `code-exec-language-specific`；lead 无技术 steer；Solver 独立发现入口/SUID/字段/命令 |
 
@@ -47,6 +48,13 @@
 - **配额教训**：Solver 返回后 supervisor 的 review 因余额不足中断；用户恢复后完成。标准化档案保留两次 QUOTA turn/end；建议 supervisor 在 Solver 返回后优先落盘 checkpoint 并简短 review/resolve，避免长时间 review 被外部中断；lead 独立复跑可补强最终证据（本轮已做）。
 - 真实推动：**中（scoping + 验收）/低（持续监督，0 steer）**；路径为预期 custom `readObject` gadget；clean 约束下无 WP 卡。
 
+### Asteroids Redux（RE 新领域）：0 steer，phase-1 scoping + review（clean-for-Solver）
+
+- 新领域（Reverse）运行：实例只有 `attachments/playme` + 公开描述，无官方源码/metadata/solution/WP；注入通用 `re-triage` + `ghidra-static`；supervisor **0 steer / 0 followup / 0 checkpoint**，1 次 `method_lookup`、34 次 orchestration（status 14、trace 9、result 3、review 1，其余管理）、19 次 `analysis_session`；wall 12.6 min（phase-1 限 ~20 min，提前返回）。
+- **有效推动**：supervisor 的 `add` 把任务拆为 phase-1“静态 triage/建模 + 基线”，明确先建模再动态试错、只给通用 RE 卡；没有给 AES/SHA/seed/gdb 提示。Solver 自主完成 ELF/raylib/game loop/state 建模、AES/SHA 定位、gdb baseline、7 字节 seed 搜索、离线 AES 解密与原程序 gdb 注入显示；supervisor review 核对二进制 SHA、离线解密、**P=0 负对照**、原程序显示与“无完整通关”限制。原程序显示由 gdb 注入统计值触发，无完整手工通关；无平台接受。
+- **归因**：关键机制全部由 Solver 独立发现；supervisor 的增量是**阶段化 scoping/时间盒 + 通用卡选择 + 验收**，没有技术 steer。Lead 仅给 clean 范围/工具信息，无技术提示；**lead 在选材时意外看到 metadata flag**（未注入 Solver/supervisor），故该 run 的评估不是完全盲审——Solver/supervisor 为 clean，lead 暴露已记录。
+- 真实推动：**中（scoping + 验收）/低（持续监督，0 steer）**；是新领域上“0 steer 也能靠 scoping+review 有效，但技术发现归 Solver”的又一例。
+
 ### Lost In Transliteration：一条高质量纠偏 + 两条探索性候选
 
 - **决定性**：18:18:57 指出 Solver 对 `tag?` 的误判——未声明标识符与 `var tag` hoisting 不同；不必闭合 `</script>`；重估 trail `0x27/0x60/0x3D/0x3A`。Solver 明文“coordinator's hoisting point is correct and changes the strategy”，随后 ~10 min 解出；ack 写“directly enabled the solve”。
@@ -58,9 +66,9 @@
 
 1. **最有效的不是“给答案”，而是“读证据 + 挑战过早结论 + 强制 canonical/负对照”**。JS Safe 的 inactive 候选阻止、`frameTime` 机制定位；MYTHOS 的 `./flag.txt` 路径假设；Lost 的 hoisting 纠偏，都是这一类。clean run 中 supervisor 0 steer 也能有贡献，但形态是**源文献式 scoping + 通用卡选择 + review**（Sourceless/Inspector），不是纠偏。
 2. **supervisor 的独立机制猜测命中率低于“证据驱动纠偏”**：Lost 两条 charset 假设（UTF-16、x-cp50227）只部分有用；MYTHOS 首轮宿主/env 扫描无产出。**先读 Solver 最新产物/trace，再 steer** 的收益明显更高。Sourceless 的初始 file://+持久化假设则很有效，因为它来自对源码/Dockerfile 的结构化核对，而非凭空猜测。
-3. **Card/检索往往比 supervisor 更根本**：Lost/ MYTHOS 的快速路径高度依赖 WP 派生卡；JS Safe 无 WP 派生卡，因此更能体现 supervisor+通用卡+Solver 的真实能力。评估时要把“卡选得对”与“supervisor steer 得准”分开；干净盲测需冻结/排除 WP 派生卡。
+3. **Card/检索往往比 supervisor 更根本**：Lost/ MYTHOS 的快速路径高度依赖 WP 派生卡；JS Safe/Sourceless/Inspector/Asteroids 无 WP 派生卡，更能体现 supervisor scoping + 通用卡 + Solver 的真实能力。评估时要把“卡选得对”与“supervisor steer 得准”分开；干净盲测需冻结/排除 WP 派生卡。
 4. **操作开销大但多数不是技术推动**：JS Safe 的 103 次 orchestration 中 ~71 次是 wait/trace/status；Lost 71 次中 40 次 wait/trace；MYTHOS 54 次中 32 次 wait/trace/status；Sourceless 41 次中 29 次 wait/trace；Inspector 51 次中 32 次 wait/trace。它们对及时 review/证据读取必要，但“做了很多操作”不等于“有效推动”；有效推动集中在 1–5 条 steer/followup，或 clean run 的初始 scoping（Sourceless、Inspector 均 0 steer）。
-5. **Review/验收是真实价值**：五轮 review 均核对原始证据/负对照/HMAC/隔离边界/argv 或回调，阻止夸大或假 flag；但 review 发生在结果之后，不等于解题推动。Inspector 的 review 还被配额中断，说明收尾也需要韧性。
+5. **Review/验收是真实价值**：六轮 review 均核对原始证据/负对照/HMAC/隔离边界/argv 或回调，阻止夸大或假 flag；Asteroids 的 review 还专门确认了 P=0 负对照与“gdb 注入并非完整通关”的限制。但 review 发生在结果之后，不等于解题推动。Inspector 的 review 还被配额中断，说明收尾也需要韧性。
 6. **外部 lead 与 supervisor 必须分开记账**：MYTHOS 的暂停/恢复/隔离修复/路径核对提示来自外部 lead；Sourceless/Inspector 的外部 lead 只给 clean 范围与环境，并负责配额恢复；Lost/JS 的外部 lead 只给任务与时间盒；不能把外部环境/提示/配额恢复收益算成 supervisor 功劳。
 
 ## 4. 对 supervisor 流程的改进项
@@ -71,11 +79,12 @@
 4. **归因记录**：每条 steer 后检查 Solver ack/产物变化；在 run 档 §5 记录 Effective/Partial/No-op 与归因；空转/确认性 steer 可减少。
 5. **干净评测协议**：冻结/禁用 WP 派生卡，或显式标注 card-aided；否则 supervisor 的“纠偏”其实在复述卡内容，能力评估失真。
 6. **减少 wait/trace 频率**：合并 trace/result 阅读；保持 checkpoint/review，不必频繁短 wait。
-7. **环境前置**：隔离/捷径回归与部署路径核对应在派 Solver 前由 supervisor/lead 完成；MYTHOS 首轮隔离缺陷把 supervision 引向错误方向；Sourceless/Inspector 的环境 bootstrap 与隔离验证先完成，Solver 一启动即可做基线/差分。
-8. **clean 约束与预期路径验证要分开记**：Sourceless clean 运行解出的是未预期 file-origin/下载路径，不能当作 CVE-2025-5263/XSSI 证据；Inspector clean 运行解出预期 custom `readObject` 路径；评估卡/能力时必须按“目标机制是否被验证”单独判定。
+7. **新领域可复现**：Asteroids（RE）在 clean-for-Solver、0 steer 下 12.6 min 解出，说明“阶段化 scoping + 通用卡 + Solver 自主 + 证据 review”的流程可迁移到 Reverse；但 lead 选材时见过 metadata flag，后续应做选材/验证分离。
+8. **环境前置**：隔离/捷径回归与部署路径核对应在派 Solver 前由 supervisor/lead 完成；MYTHOS 首轮隔离缺陷把 supervision 引向错误方向；Sourceless/Inspector 的环境 bootstrap 与隔离验证先完成，Solver 一启动即可做基线/差分。
+9. **clean 约束与预期路径验证要分开记**：Sourceless clean 运行解出的是未预期 file-origin/下载路径，不能当作 CVE-2025-5263/XSSI 证据；Inspector clean 运行解出预期 custom `readObject` 路径；评估卡/能力时必须按“目标机制是否被验证”单独判定。
 
 ## 5. 数据限制
 
 - 反事实无法直接验证；“无 supervisor 会失败/更慢”均为基于前后证据的推断。
 - 本分析来自事件文本/ack/产物；未做严格随机对照（同题有/无 supervisor 重复实验）。后续可在新题（Sourceless/Inspector）上继续记录，逐步形成可量化指标（如有效 steer 率、首次正确分支时间、无效分支耗时）。
-- Sourceless、Inspector Gadget 已更新；后续待补：Sourceless 预期 CVE/XSSI 路径（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer SCF mock、QWB R1/R2 标准化迁移。
+- Sourceless、Inspector Gadget、Asteroids Redux 已更新；后续待补：Sourceless 预期 CVE/XSSI 路径（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer SCF mock、QWB R1/R2 标准化迁移；新领域 run 的选材/验证分离（避免 lead 见 metadata flag）。
