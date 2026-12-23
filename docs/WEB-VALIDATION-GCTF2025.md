@@ -16,11 +16,11 @@
 - 排除了两个“仅特定环境可接受”的候选：断点停用候选与纯 Node/step-0 候选；在 canonical 流程下失败。证据、失败候选与 CDP 脚本保留在 `work/`；未读 WP/其他题/私有台账、未联网、无人工提示，scope/network 审计 0 命中。
 - 关键机制：单页 JS 密码门 + DevTools 条件断点/prototype instrumentation + 隐藏 eval/frameTime 时序 + PRNG/池匹配；候选验证必须回到真实浏览器 canonical 路径（见 [client-side-js-safe-devtools.md](../skills/ctf-web/references/client-side-js-safe-devtools.md)）。
 
-### MYTHOS：暂停（链已打通，未取得本地目标 flag）
-- 可见会话 `GCTF2025-Web-MYTHOS`；因 host `maxParallel=1` 先让位于 JS Safe，JS 结束后恢复，随后按用户“暂停做题”取消 Solver、结束编排、任务标记 paused；证据保留。
+### MYTHOS：隔离修复后恢复并解出
+- 可见会话 `GCTF2025-Web-MYTHOS`；先因 host `maxParallel=1` 让位 JS Safe，随后按用户“暂停做题”取消 Solver、结束编排、任务标记 paused；隔离修复后于 17:10 恢复，旧 Solver/epoch 续做并在约 7 分钟后解出；最终目标为隔离实例本地测试 flag（非官方远端 flag），未读 WP/raw solution/网络。
 - 已确认链（与官方 WP 一致）：`/score` 递归 `copy()` 类污染 → 覆盖 Flask `app.secret_key`/`config.SECRET_KEY` → 伪造 session cookie → 把 `items` 送进 Perl/Dancer2 后端 → `copyItems`/`setAttribute` 污染 `UNIVERSAL::can` → `item_delegate` 读 `desc_filename` 并回显。旧 cookie 失效负对照与新 cookie 接受已验证；Solver 走到 event 20 与文件读 primitive。
-- 未解出原因：本地部署的 flag 按后端 cwd 为 `./flag.txt`，Solver 按常见假设试了 `/flag`、`/home/mythos/flag*` 等；尚未重试正确相对路径。未取得本地测试 flag，**未宣称解出、未编造 flag**。
-- 隔离事故：前端当时以 root 运行且未隔离，Solver 用 `static_folder` 重定向读到宿主 `/flag`（另一题遗留的非目标格式 flag，格式/值均非本题且不在公共文档保留）；已判定为隔离失败，不计入结果。
+- 恢复后解出：本地部署的 flag 按后端 cwd 为 `./flag.txt`（不是 `/flag`）；Solver 在隔离实例上用 `__class__→__init__→__globals__→app.secret_key` 覆盖、旧 cookie 302/自签 cookie 200 负正对照、伪造 session 带入 `UNIVERSAL::can=item_delegate` + `desc_filename=./flag.txt`、唯一一次 event-20 触发，最终从签名 Set-Cookie 的 `items.desc` 取得本地 `CTF{...}`。lead 在干净重启后的隔离实例上用 Solver 脚本独立复跑并复验；随后服务重启回干净状态。证据：`work/gen2/REPORT.md`、`evidence_stage1.json`、`evidence_trigger.json`、`evidence_shortcut.json`、`verification.json`；lead 复跑证据 `/srv/gctf-runtimes/lead-verify-mythos/`。
+- 隔离事故与回归：暂停前前端以 root 运行，`static_folder` 重定向曾读到宿主 `/flag`（另一题遗留的非目标格式文件，已判定隔离失败且不计入结果）；修复后 Solver 的 `shortcut_regression` 复验 `/flag` 返回 200 空体、`/root/.bashrc` 与后端 runtime canary 404、`/etc/hostname` 200 正对照，`isolation_ok=true`。
 
 ## 3. 本地隔离修复（先修）
 
@@ -53,12 +53,12 @@
 ## 5. 证据等级与未决
 
 - **JS Safe 6.0**：真实会话解出 + 未修改页面 Chrome canonical 验证 + 负对照；可作为 Web 客户端/DevTools 反调试卡的直接 session 证据（非公开 WP 对照）。
-- **MYTHOS**：solver 链与公开 WP 一致；已做部分验证（旧 cookie 失效/伪造接受、Perl 文件读 primitive）；本地目标 flag 未取、任务暂停；不记为解出。
+- **MYTHOS**：隔离修复后恢复解出；全链本地验证（旧 cookie 失效/自签 cookie 接受、静态目录捷径被隔离、唯一 event-20 触发读 `./flag.txt`、最终签名 cookie 校验）；lead 独立复跑复验；本地测试 flag 验证通过（非远端官方 flag）。
 - **其他 4 道 WP**（Sourceless、Postviewer v5²/FF、Lost In Transliteration、Inspector Gadget）：仅做源码隔离 + WP 机制提取；本地运行环境未就绪（Firefox 138.0.4/CVE、Puppeteer/Chrome/Firefox、.NET 8、Docker/Maven+CoreNLP），未开解题会话、未声称验证。
-- 所有新卡为 E1/session-or-WP-derived；尚无 E2/多届复验；MYTHOS 待隔离重跑，其余待运行环境补齐。
+- 新卡为 E1/session-or-WP-derived；JS Safe 已 Chrome canonical 验证，MYTHOS 已在隔离实例完成全链与捷径回归验证（本地测试 flag）；尚未做多届/官方远端复验；其余待运行环境补齐。
 
 ## 6. 下一步（暂停做题期间不做）
 
-1. 恢复做题时先重跑 MYTHOS（隔离已修，相对路径 `./flag.txt`），补齐本地目标 flag 验证；再按需搭 Sourceless/Postviewer/.NET/Java 环境。
-2. 将 GCTF2025 验证扩展到多届/本地复现，按结果升级卡片证据等级（E1→E2）或修订适用性边界。
+1. MYTHOS 已完成隔离重跑与本地验证（见 §2）；继续按需搭 Sourceless/Postviewer/.NET/Java 环境。
+2. 将 GCTF2025 验证扩展到多届/官方远端复现，按结果升级卡片证据等级（E1→E2）或修订适用性边界。
 3. 保持本地靶场默认使用 `web_lab_sandbox.sh --check`；新卡进入 canonical 时补 sidecar/eval。

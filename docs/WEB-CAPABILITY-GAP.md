@@ -246,7 +246,7 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 ## 8. Google CTF 2025 Web 验证与复盘补卡（2026-12-23）
 
 - 8 个隔离源码实例（`challenge/`+`attachments/`，去除 WP/solution/healthcheck/metadata/真实 flag）；原始 clone 已删除，真实/本地期望 flag 仅私有台账。
-- 可见会话：**JS Safe 6.0 解出**（约 45 min；Chrome 153 + CDP canonical 流程验证；排除断点停用/Node step-0 两个旁路候选）；**MYTHOS 暂停**（Python 类污染→Flask key/session 伪造→Perl `UNIVERSAL::can`/`item_delegate` 链与 WP 一致；本地目标 flag 未取，未宣称解出）。
+- 可见会话：**JS Safe 6.0 解出**（约 45 min；Chrome 153 + CDP canonical 流程验证；排除断点停用/Node step-0 两个旁路候选）；**MYTHOS 隔离修复后恢复解出**（约 7 min；Python 类污染→Flask key/session 伪造→Perl `UNIVERSAL::can`/`item_delegate` 读 `./flag.txt`；旧/新 cookie 负正对照、静态目录捷径回归、lead 独立复跑复验；取得隔离实例本地测试 flag，非远端官方 flag）。
 - **隔离修复**：前端此前以 root 运行，`static_folder` 重定向可读宿主 `/flag`（无关遗留文件）与 `/etc`；现迁至 `/srv/gctf-runtimes/mythos`，后端 root-only、前端 bwrap `nobody` 隐藏 `/root`、掩盖 `/flag`、隐藏后端/日志、私有 `/tmp`；回归确认 `static_folder="/."` 请求 `/flag` 返回空、后端/私有路径 404，预期链仍可用。flag 路径按 Dockerfile cwd 推断为 `./flag.txt`；不假设 `/flag`。
 - 新增 7 张 injectable/legacy Web 卡（均为 E1/session-or-WP-derived，无题名/WP/flag/实例地址）：`web-local-lab-isolation`、`class-pollution-flask-perl`、`client-side-js-safe-devtools`、`xssi-error-prototype-file`、`client-side-scf-salt-race`、`charset-response-xss`、`java-custom-readobject-gadget`；既有 7 张卡补交叉入口；`ctf-web/SKILL.md` 与 `ctf-supervisor/SKILL.md` 增补路由/隔离/canonical/负对照规则。
 - 工具链：新增 `skills/ctf-web/scripts/web_lab_sandbox.sh`（`--check`/`--hide`/`--mask-file`/`--workdir`）；manifest 492；检索加入 8 正例 + 8 confusable negatives；`cdistill lint` 0 errors / build plan 空 / Web eval 36 正例全中 + 0 误报。
