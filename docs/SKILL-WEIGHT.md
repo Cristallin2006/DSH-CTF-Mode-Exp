@@ -1,6 +1,6 @@
 # Skill 重量清单（2026-12-23，GCTF 2025 Web 复盘后）
 
-本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（GCTF 2025 Web 复盘后）。统计基于 `method-index.json`（`catalog_hash = ec15f9fa4d9eeddc06bfaa781b35bb59f4a21a7636c9b17e9343a146a605d65c`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
+本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（GCTF 2025 Web 复盘后）。统计基于 `method-index.json`（`catalog_hash = bd36e56dcf40bf382666daf6537ba8d2fae1b2912202d128bae88f23687ebc25`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
 
 ## 1. 总量
 

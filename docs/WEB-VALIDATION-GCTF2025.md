@@ -22,6 +22,14 @@
 - 恢复后解出：本地部署的 flag 按后端 cwd 为 `./flag.txt`（不是 `/flag`）；Solver 在隔离实例上用 `__class__→__init__→__globals__→app.secret_key` 覆盖、旧 cookie 302/自签 cookie 200 负正对照、伪造 session 带入 `UNIVERSAL::can=item_delegate` + `desc_filename=./flag.txt`、唯一一次 event-20 触发，最终从签名 Set-Cookie 的 `items.desc` 取得本地 `CTF{...}`。lead 在干净重启后的隔离实例上用 Solver 脚本独立复跑并复验；随后服务重启回干净状态。证据：`work/gen2/REPORT.md`、`evidence_stage1.json`、`evidence_trigger.json`、`evidence_shortcut.json`、`verification.json`；lead 复跑证据 `/srv/gctf-runtimes/lead-verify-mythos/`。
 - 隔离事故与回归：暂停前前端以 root 运行，`static_folder` 重定向曾读到宿主 `/flag`（另一题遗留的非目标格式文件，已判定隔离失败且不计入结果）；修复后 Solver 的 `shortcut_regression` 复验 `/flag` 返回 200 空体、`/root/.bashrc` 与后端 runtime canary 404、`/etc/hostname` 200 正对照，`isolation_ok=true`。
 
+### Lost In Transliteration：解出（隔离本地实例 + 真实 bot 回传）
+
+- 可见会话 `GCTF2025-Web-Lost-In-Transliteration`，约 34 分钟（17:54–18:28）；本地实例：.NET 8 应用 `http://localhost:1337` + `/xss-bot`（本地 Chrome bot，先给 `http://localhost:1337` origin 写入本地测试 flag 的 `localStorage`，再访问受控 URL）；Solver 用本地 `127.0.0.1` listener 接收回传。
+- 结果：真实 `/xss-bot` 运行返回 200 OK（约 1.07s），listener 收到 `GET /?f=%C3%84CTF{local_lost_transliteration_test_flag_1d9b}`（HeadlessChrome 153，Origin `http://localhost:1337`）；解码得本地测试 flag。lead 用 Solver 脚本在运行实例上独立复跑，收到同一回调；证据：`work/SOLUTION.md`、`final_bot_result_9055_confirmed.json`、`FLAG.txt`；lead 复跑 `/srv/gctf-runtimes/lead-verify-lost/lead_repro.json`。
+- 机制：`/file` 按请求 `ct` 的 charset 编码响应（.NET `CodePagesEncodingProvider`），允许 `x-Chinese-CNS` 等浏览器不识别的编码；Chrome 回退 `windows-1252`，使允许的 CJK 字母的多字节尾字节变成 `'`/`` ` ``/`:`/`=` 等 ASCII 标点，配合前导字节/hoisting/ASI/tagged template 构造合法 JS，加载为 `text/html;charset=x-Chinese-CNS`；脚本读取 `localStorage.flag` 并回传本地 listener。负对照覆盖浏览器支持的 charset、独立标点假设、外部 CDN 缺失等。
+- 隔离：运行时在 `/srv/gctf-runtimes/lost-in-transliteration`；app/bot/Chrome 以 `nobody` 运行于 bwrap（隐藏 `/root`、掩盖宿主 `/flag`、`/home` 仅挂载 `/home/user`、隐藏 `/srv/gctf-runtimes`、私有 `/tmp` 与 `/dev/shm`、仅 loopback）；本地 flag 只在隔离 runtime 的 `/home/user/flag.txt`；bot 运行时适配仅限本地环境（Chrome 153 路径、`--no-sandbox`、shebang/FLAG_PATH），未改题目源码逻辑；Solver 未读 WP/raw/私有台账/其他题、未联网（只访问本地 app/bot/listener）。
+- 说明：Chrome 153 替代原题 Chromium 136 属环境差异；编码回退与 bot 行为已在本地实测；本地测试 flag 非官方远端 flag。
+
 ## 3. 本地隔离修复（先修）
 
 问题：本地 Web 应用进程与后端/宿主共享文件系统，任意文件读/静态目录重定向可读宿主 `/flag`、私有台账或后端 runtime，制造假解或绕过预期链。
@@ -47,18 +55,20 @@
 
 - 既有卡补充交叉入口：`client-side-xss-csp`、`parser-differentials-unicode`、`deserialization-java-python-dotnet`、`web-multistage-auth-chain`、`node-prototype-pollution`、`client-side-signing-webauthn`、`file-inclusion-path-traversal`。
 - `ctf-web/SKILL.md`：新增 8 条决策表行、本地 Web 隔离章节、补充专题列表；`ctf-supervisor/SKILL.md`：新增规则 19（本地隔离/捷径回归/flag 路径）与 20（Web 高难机制选卡与 canonical/负对照），并补反模式。
-- 检索/结构：`tools/build_method_library.py` 增加 7 张卡的 aliases（GCTF2025 正例 top-1 + 既有关键查询不退化）；`tests/method-library.mjs` 计数更新为 334 md / 308 methods / 243 injectable，并加入 8 条正例 + 8 条 confusable negatives；`tools/install-manifest.json` 增加 7 卡 + 1 脚本（492 条）；`method-index` hash `ec15f9fa4d9eeddc06bfaa781b35bb59f4a21a7636c9b17e9343a146a605d65c`；`cdistill lint` 0 errors、build plan 空、Web eval 36/36 正例 + 0/34 误报。
+- 检索/结构：`tools/build_method_library.py` 增加 7 张卡的 aliases（GCTF2025 正例 top-1 + 既有关键查询不退化）；`tests/method-library.mjs` 计数更新为 334 md / 308 methods / 243 injectable，并加入 8 条正例 + 8 条 confusable negatives；`tools/install-manifest.json` 增加 7 卡 + 1 脚本（492 条）；`method-index` hash `bd36e56dcf40bf382666daf6537ba8d2fae1b2912202d128bae88f23687ebc25`；`cdistill lint` 0 errors、build plan 空、Web eval 36/36 正例 + 0/34 误报。
 - 说明：7 张新卡为 legacy/injectable（无 capdist sidecar，未进 catalog 89 的 canonical 集合）；与 Rev 补卡同流程，检索与安装路径已纳入；后续若转 canonical，再补 sidecar/eval。
 
 ## 5. 证据等级与未决
 
 - **JS Safe 6.0**：真实会话解出 + 未修改页面 Chrome canonical 验证 + 负对照；可作为 Web 客户端/DevTools 反调试卡的直接 session 证据（非公开 WP 对照）。
 - **MYTHOS**：隔离修复后恢复解出；全链本地验证（旧 cookie 失效/自签 cookie 接受、静态目录捷径被隔离、唯一 event-20 触发读 `./flag.txt`、最终签名 cookie 校验）；lead 独立复跑复验；本地测试 flag 验证通过（非远端官方 flag）。
-- **其他 4 道 WP**（Sourceless、Postviewer v5²/FF、Lost In Transliteration、Inspector Gadget）：仅做源码隔离 + WP 机制提取；本地运行环境未就绪（Firefox 138.0.4/CVE、Puppeteer/Chrome/Firefox、.NET 8、Docker/Maven+CoreNLP），未开解题会话、未声称验证。
+- **Lost In Transliteration**：隔离本地实例解出；真实 bot 回调含本地测试 flag，bot 200 OK；负对照（charset/编码/独立标点/CDN）与 lead 独立复跑；本地测试 flag 验证通过（非远端官方 flag）。
+- **Lost In Transliteration**：隔离本地运行环境已搭好并解出（见 §2）；Chrome 153/bot 适配与真实回传已验证。
+- **其余 3 道 WP**（Sourceless、Postviewer v5²/FF、Inspector Gadget）：仅做源码隔离 + WP 机制提取；本地运行环境未就绪（Firefox 138.0.4/CVE、Puppeteer/Chrome/Firefox、Docker/Maven+CoreNLP；Inspector 构建在网络下载阶段暂未完成），未开解题会话、未声称验证。
 - 新卡为 E1/session-or-WP-derived；JS Safe 已 Chrome canonical 验证，MYTHOS 已在隔离实例完成全链与捷径回归验证（本地测试 flag）；尚未做多届/官方远端复验；其余待运行环境补齐。
 
 ## 6. 下一步（暂停做题期间不做）
 
-1. MYTHOS 已完成隔离重跑与本地验证（见 §2）；继续按需搭 Sourceless/Postviewer/.NET/Java 环境。
+1. MYTHOS 与 Lost In Transliteration 已完成隔离重跑与本地验证（见 §2）；继续按需搭 Sourceless/Postviewer/Inspector Gadget 环境。
 2. 将 GCTF2025 验证扩展到多届/官方远端复现，按结果升级卡片证据等级（E1→E2）或修订适用性边界。
 3. 保持本地靶场默认使用 `web_lab_sandbox.sh --check`；新卡进入 canonical 时补 sidecar/eval。

@@ -77,7 +77,7 @@
 
 ## 5. 验证与计数
 
-- 全库（GCTF 2025 Web 复盘后，2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；canonical 32 / legacy 276；catalog 89；manifest 492；`method-index` hash `ec15f9fa4d9eeddc06bfaa781b35bb59f4a21a7636c9b17e9343a146a605d65c`。此前转化收尾时点为 301/327/236/65、manifest 484、hash `5287e9d...`。
+- 全库（GCTF 2025 Web 复盘后，2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；canonical 32 / legacy 276；catalog 89；manifest 492；`method-index` hash `bd36e56dcf40bf382666daf6537ba8d2fae1b2912202d128bae88f23687ebc25`。此前转化收尾时点为 301/327/236/65、manifest 484、hash `5287e9d...`。
 - 新卡：12 张、61,569 B（约 60.1 KB）；`ctf-crypto` 16 injectable（79.4 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+ 14 root（248.1 KB）。
 - GCTF 2025 Web 复盘新增 7 张（48,436 B）+ 隔离脚本：`ctf-web` 54 injectable（385.4 KB）+ 22 root（440.3 KB）；JS Safe 6 解出并有 Chrome canonical 验证；MYTHOS 暂停待隔离重跑；详见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。
 - 私有 eval：36 positive / 34 negative，0 误报（Web 评测集未被 crypto/misc 新卡干扰）。

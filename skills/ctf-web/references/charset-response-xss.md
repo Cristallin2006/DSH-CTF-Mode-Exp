@@ -2,7 +2,7 @@
 
 用于服务端“按请求 charset 编码响应”、“反射到 `<script>`/JS 字符串”、但过滤按 Unicode 字符而非最终字节的 Web 题：应用用冷门/非 ASCII 兼容编码输出字节，浏览器对不支持/不匹配的 charset 回退到单字节编码（如 windows-1252），使多字节序列中的尾字节变成 `'`、`<`、`` ` ``、`:` 等 ASCII 控制字符，从而逃出字符串并构造 JS。核心是**字符层校验 vs 字节层响应解码**的差异。
 
-> 边界：本卡由 GCTF 2025 Web 公开 WP 与源码整理；.NET/浏览器/编码实现版本相关，必须用目标运行时与浏览器实测。不写题名、WP、flag、固定 payload 或实例地址；只测授权/本地靶场。**响应里出现某个字符不等于浏览器会按你预期的 charset 解码**；需看到实际 Content-Type/字节与浏览器执行/flag 证据。
+> 边界：本卡由 GCTF 2025 Web 公开 WP 与源码整理，并已在隔离本地实例复现（.NET CodePagesEncodingProvider 接受 x-Chinese-CNS、Chrome 回退 windows-1252、多字节尾字节组成 JS/payload、bot 本地回传）；.NET/浏览器/编码实现版本相关，仍必须用目标运行时与浏览器实测。不写题名、WP、flag、固定 payload 或实例地址；只测授权/本地靶场。**响应里出现某个字符不等于浏览器会按你预期的 charset 解码**；需看到实际 Content-Type/字节与浏览器执行/flag 证据。
 
 ## 1. 发现与前置
 
