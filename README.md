@@ -196,6 +196,7 @@ python3 tests/run.py --native
 | 高难度 Web 外部来源与蒸馏计划 | [外部来源筛选清单](docs/WEB-EXTERNAL-SOURCES.md) · [版本与适用性管理](docs/WEB-VERSION-POLICY.md) · [Skill 重量清单](docs/SKILL-WEIGHT.md) |
 | Google CTF 2025 Web 验证与隔离修复 | [GCTF 2025 Web 验证/补卡](docs/WEB-VALIDATION-GCTF2025.md) · [Web 能力缺口 §8](docs/WEB-CAPABILITY-GAP.md) |
 | Web 短板资料与复现前置 | [Web 短板资料清单](docs/WEB-GAP-SOURCES.md) |
+| 运行档案标准与 Supervisor 有效性 | [运行档案索引](docs/runs/README.md) · [Supervisor 有效性分析](docs/runs/SUPERVISOR-EFFECTIVENESS.md) · [档案模板](docs/runs/_TEMPLATE.md) |
 | 逆向能力盘点与强网杯难度评估 | [逆向能力缺口与强网杯评估](docs/REVERSE-CAPABILITY-GAP.md) |
 | 转化收尾与全 skill 状态 | [转化收尾报告](docs/CONVERSION-CLOSURE.md) · [转化知识复核](docs/CONVERSION-REVIEW.md) |
 | 强网杯 2026 Reverse 盲测 | [Rev 盲测记录（含 license R2）](docs/REV-VALIDATION-2026QWB.md) · [license 失败复盘与补卡](docs/REV-LICENSE-POSTMORTEM.md) |
