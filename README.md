@@ -198,6 +198,7 @@ python3 tests/run.py --native
 | Web 短板资料与复现前置 | [Web 短板资料清单](docs/WEB-GAP-SOURCES.md) |
 | 运行档案标准与 Supervisor 有效性 | [运行档案索引](docs/runs/README.md) · [Supervisor 有效性分析](docs/runs/SUPERVISOR-EFFECTIVENESS.md) · [档案模板](docs/runs/_TEMPLATE.md) |
 | Agent 评测与档案口径 | [评测/复核指南](docs/AGENT-EVALUATION-GUIDE.md)（首轮/复测、盲测/知情、验收分级、开销） |
+| 近期运行评估分析 | [2026-12-23 评估分析](docs/runs/EVALUATION-ANALYSIS-2026-12-23.md) · [运行明细 CSV](docs/runs/runs-2026-12-23.csv) |
 | 逆向能力盘点与强网杯难度评估 | [逆向能力缺口与强网杯评估](docs/REVERSE-CAPABILITY-GAP.md) |
 | 转化收尾与全 skill 状态 | [转化收尾报告](docs/CONVERSION-CLOSURE.md) · [转化知识复核](docs/CONVERSION-REVIEW.md) |
 | 强网杯 2026 Reverse 盲测 | [Rev 盲测记录（含 license R2）](docs/REV-VALIDATION-2026QWB.md) · [license 失败复盘与补卡](docs/REV-LICENSE-POSTMORTEM.md) |

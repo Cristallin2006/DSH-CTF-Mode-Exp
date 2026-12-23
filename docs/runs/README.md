@@ -42,7 +42,7 @@
 
 ## 4. 归档约定
 
-- 公开：`docs/runs/<RUN-ID>.md` + 本页索引 + `SUPERVISOR-EFFECTIVENESS.md`；通用评估规则见 [AGENT-EVALUATION-GUIDE.md](../AGENT-EVALUATION-GUIDE.md)。
+- 公开：`docs/runs/<RUN-ID>.md` + 本页索引 + `SUPERVISOR-EFFECTIVENESS.md` + 评估分析（[EVALUATION-ANALYSIS-2026-12-23.md](EVALUATION-ANALYSIS-2026-12-23.md)、[runs-2026-12-23.csv](runs-2026-12-23.csv)）；通用评估规则见 [AGENT-EVALUATION-GUIDE.md](../AGENT-EVALUATION-GUIDE.md)。
 - 私有：`/root/src/capability-sources/runs/<RUN-ID>/`
   - `sensitive.yaml`：真实/本地 flag、token 等（不公开）；
   - `supervisor_audit.json`：由会话事件提取的 interventions、ack、工具/编排计数、时间线；
