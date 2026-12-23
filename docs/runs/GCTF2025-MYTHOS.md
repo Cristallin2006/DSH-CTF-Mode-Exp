@@ -27,7 +27,7 @@
 | 时间 | Seq | 事件 | 结果/证据 |
 |---|---|---|---|
 | 14:06:32 | — | Session 开始；2 次 `method_lookup`（通用 Web/反序列化/多阶段链） | 首轮未注入类污染/Perl 专属卡 |
-| 14:09–14:34 | — | Supervisor 静态建模 `/score` 递归 copy、Flask session、Perl deserialize/`copyItems`；Solver 构建链并触发 event 20 | 读到宿主 `/flag`（`flag{smolstats...}`），后端被 `UNIVERSAL::can` 污染；未找到目标 `CTF{...}` |
+| 14:09–14:34 | — | Supervisor 静态建模 `/score` 递归 copy、Flask session、Perl deserialize/`copyItems`；Solver 构建链并触发 event 20 | 读到宿主 `/flag`（`flag{...}`（宿主无关遗留）），后端被 `UNIVERSAL::can` 污染；未找到目标 `CTF{...}` |
 | 14:40:43 | 1038 | Steer：`static_folder="/"` 被 `rstrip("/\\")` 吃成 app root；用 `/app`、`/etc` 正对照与 `"/."` 测试 | Solver 14:42 ack「diagnosis matches」；确认绝对路径与 `/.` 读 |
 | 14:42:43 | 1096 | Steer：不要以宿主 `flag{...}` 收尾；继续找 `CTF{...}`；建议 `/proc/self/environ`、常见路径扫描 | Solver 继续宿主/路径搜索，仍未找到；包含未产出的探测建议 |
 | 14:44:16 | 1122 | **外部 lead** 暂停指令；supervisor cancel/finish/paused | 首轮停止；lead 修复隔离/迁移 runtime |
@@ -59,7 +59,7 @@
 | 时间 | Seq | 类型 | 内容摘要 | 可观察效果/Solver ack/证据 | 分类 | 归因 |
 |---|---|---|---|---|---|---|
 | 14:40:43 | 1038 | steer | `static_folder="/"` 被 rstrip 成空→app root；建议 `/app`、`/etc` 正对照与 `"/."` | Solver 14:42 ack「diagnosis matches」；确认 `/.`；属于诊断/确认 | **Effective（技术诊断，非最终解）** | supervisor + Solver 已近结论 |
-| 14:42:43 | 1096 | steer | 不要接受宿主 `flag{smolstats...}`；继续找 `CTF{...}`；建议 `/proc/self` 与常见路径扫描 | 防止假 flag 的语义正确；但建议的宿主/env 搜索未产出，消耗时间/引向宿主捷径 | **Mixed：预防有效 + 分支未奏效** | supervisor（与 Solver 自身格式判断重叠） |
+| 14:42:43 | 1096 | steer | 不要接受宿主 `flag{...}`（宿主无关遗留）；继续找 `CTF{...}`；建议 `/proc/self` 与常见路径扫描 | 防止假 flag 的语义正确；但建议的宿主/env 搜索未产出，消耗时间/引向宿主捷径 | **Mixed：预防有效 + 分支未奏效** | supervisor（与 Solver 自身格式判断重叠） |
 | 14:44:16 | 1122 | cancel | 外部 lead 暂停；supervisor 收尾 | run finished/paused；保留证据 | **Operational（外部触发）** | 外部 lead |
 | 17:12:59 | 1252 | reopen | 刷新 target 绑定，准备续接 | 支持 generation 2 重验 | **Operational/恢复** | supervisor |
 | 17:13:22 | 1264 | followup | 给 Dockerfile/cwd 路径假设 `./flag.txt`；步骤化重验/捷径回归/单次触发/先检查后端健康 | Solver 17:14–17:18 直接按 `./flag.txt` 完成；4–5 min 解出；solver 行动与 followup 步骤一一对应 | **Effective（决定性强，路径假设）** | supervisor + 外部 lead 通用提示 + 旧证据/新卡 |

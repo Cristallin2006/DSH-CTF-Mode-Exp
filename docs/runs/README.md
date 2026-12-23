@@ -2,6 +2,8 @@
 
 目的：让每次做题/评测都有**一份标准化 Markdown 档案**，能回答：题目与官方难度、隔离与环境、Solver 路径、证据与验收、**supervisor 到底做了什么、哪些推动真实有效**、受什么卡/提示/环境辅助、还有什么没验证。档案用于复盘、能力评估、补卡与避免“把辅助结果当纯能力”。
 
+> 配套评估口径（exposure/assistance/integrity、platform/local/independent 验证分级、严格首轮统计、配对比较、主控/Solver 开销与 CSV）见 [AGENT-EVALUATION-GUIDE.md](../AGENT-EVALUATION-GUIDE.md)；本页的 `mode` 对应 exposure/assistance 维度，`§6 证据等级` 对应 validation/source_level，运行档案可作为其“单题复核卡/CSV”的叙述层。
+
 ## 1. 规则
 
 1. **一次运行/一个会话一份档**（`docs/runs/<RUN-ID>.md`）；模板见 [_TEMPLATE.md](_TEMPLATE.md)。
@@ -32,15 +34,15 @@
 | `GCTF2025-JS-Safe-6` | Google CTF 2025 Web：JS Safe 6.0 | 206 pts（CTFtime） | clean-ish（无 WP 派生卡；通用卡 + supervisor） | 本地解出；Chrome canonical + 负对照 | [GCTF2025-JS-Safe-6.md](GCTF2025-JS-Safe-6.md) |
 | `GCTF2025-MYTHOS` | Google CTF 2025 Web：MYTHOS | 未列官方分值（第三方 medium） | 首轮暂停 + continuation + WP 派生卡 + lead 恢复/路径提示 | 本地解出（隔离修复后恢复） | [GCTF2025-MYTHOS.md](GCTF2025-MYTHOS.md) |
 | `GCTF2025-Lost-In-Transliteration` | Google CTF 2025 Web：Lost In Transliteration | 303 pts（CTFtime） | card-aided（注入 WP 派生 `charset-response-xss`） | 本地解出；真实 bot 回调 + lead 复跑 | [GCTF2025-Lost-In-Transliteration.md](GCTF2025-Lost-In-Transliteration.md) |
-| `GCTF2025-Sourceless` | Google CTF 2025 Web：Sourceless | 298 pts（CTFtime） | clean 约束（禁用 7 张 GCTF 复盘卡） | 进行中/待补档 | [GCTF2025-Sourceless.md](GCTF2025-Sourceless.md) |
-| `GCTF2025-Inspector-Gadget` | Google CTF 2025 Web：Inspector Gadget | 未列官方分值 | 待定（建议 clean 约束） | 环境就绪/待跑 | [GCTF2025-Inspector-Gadget.md](GCTF2025-Inspector-Gadget.md) |
+| `GCTF2025-Sourceless` | Google CTF 2025 Web：Sourceless | 298 pts（CTFtime） | **clean 约束**（禁用 7 张 GCTF 复盘卡；仅通用 xs-leaks/client-side 卡；supervisor 0 steer） | **本地解出**（~20 min；下载→`/tmp/Downloads`→`file://` 未预期路径；CVE/XSSI 预期路径未验证） | [GCTF2025-Sourceless.md](GCTF2025-Sourceless.md) |
+| `GCTF2025-Inspector-Gadget` | Google CTF 2025 Web：Inspector Gadget | 未列官方分值 | **clean 约束**（禁用 7 张 GCTF 复盘卡；仅通用 deserialization/code-exec 卡；supervisor 0 steer） | **本地解出**（核心 ~14 min/wall 20.5 min；预期 custom `readObject` gadget 路径；HTTP 500 但回调成功；含 2 min 配额中断） | [GCTF2025-Inspector-Gadget.md](GCTF2025-Inspector-Gadget.md) |
 | QWB 2026 Reverse（历史） | R1 盲测 2/3；R2 license route-fixed 解出 | — | 旧记录，尚未迁移到本模板 | — | 见 [REV-VALIDATION-2026QWB.md](../REV-VALIDATION-2026QWB.md)、[REV-LICENSE-POSTMORTEM.md](../REV-LICENSE-POSTMORTEM.md) |
 
 > Postviewer v5²（Chrome 474 pts / FF）仅完成环境评估（SCF 主机不可达、需 mock/固定浏览器）；未开解题会话，暂不建运行档。新增其它新题（非 GCTF 或其它届）时按同一模板补档。
 
 ## 4. 归档约定
 
-- 公开：`docs/runs/<RUN-ID>.md` + 本页索引 + `SUPERVISOR-EFFECTIVENESS.md`。
+- 公开：`docs/runs/<RUN-ID>.md` + 本页索引 + `SUPERVISOR-EFFECTIVENESS.md`；通用评估规则见 [AGENT-EVALUATION-GUIDE.md](../AGENT-EVALUATION-GUIDE.md)。
 - 私有：`/root/src/capability-sources/runs/<RUN-ID>/`
   - `sensitive.yaml`：真实/本地 flag、token 等（不公开）；
   - `supervisor_audit.json`：由会话事件提取的 interventions、ack、工具/编排计数、时间线；
@@ -50,6 +52,6 @@
 
 ## 5. 待办
 
-- 完成 `GCTF2025-Sourceless`（clean 约束）与 `GCTF2025-Inspector-Gadget` 运行并补档；更新 supervisor 有效性汇总。
+- 已完成 `GCTF2025-Sourceless` 与 `GCTF2025-Inspector-Gadget` clean 运行并补档、更新 supervisor 汇总；后续补 Sourceless 预期 CVE/XSSI 路径验证（Firefox 138 Error prototype + 139 负对照）与 Postviewer SCF mock 环境。
 - 将 QWB 2026 Reverse R1/R2 迁移为同模板档案（保留既有复盘/验证文档作为来源）。
 - 每次运行前先冻结“卡/模式/允许范围”；运行后先归档再评估能力。

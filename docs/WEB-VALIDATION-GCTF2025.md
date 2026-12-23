@@ -60,19 +60,30 @@
 
 ## 4.1 短板资料补强（2026-12-23）
 
-针对评估中暴露的客户端 SCF/salt/PRNG 竞态、浏览器 CVE/XSSI/`file://`、Java 自定义 `readObject` 三条短板，已整理 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md) 与私有 `gap-sources-2026-12-23.yaml`，记录官方 WP/公告/Bugzilla/白皮书/研究工具/浏览器归档/Maven 构建可用性、许可边界（CoreNLP GPLv3；无 license/CC BY-NC 仅参考）与本地复现前置（SCF 主机/通配 HTTPS、Firefox 138.0.4、Chrome for Testing、CoreNLP Maven jar/models）。并深化 `client-side-scf-salt-race`、`xssi-error-prototype-file`、`java-custom-readobject-gadget` 三张已有卡（仅方法/版本/验证/负对照，不复制 WP/payload/代码）；`method-index` hash 更新为 `48a0bdaf09f87a4e6d2dd7c4df8d0a46cea22b4e629e1da1399117d4188ac459`。Sourceless/Inspector/Postviewer 本地环境与干净盲测仍未完成。
+针对评估中暴露的客户端 SCF/salt/PRNG 竞态、浏览器 CVE/XSSI/`file://`、Java 自定义 `readObject` 三条短板，已整理 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md) 与私有 `gap-sources-2026-12-23.yaml`，记录官方 WP/公告/Bugzilla/白皮书/研究工具/浏览器归档/Maven 构建可用性、许可边界（CoreNLP GPLv3；无 license/CC BY-NC 仅参考）与本地复现前置（SCF 主机/通配 HTTPS、Firefox 138.0.4、Chrome for Testing、CoreNLP Maven jar/models）。并深化 `client-side-scf-salt-race`、`xssi-error-prototype-file`、`java-custom-readobject-gadget` 三张已有卡（仅方法/版本/验证/负对照，不复制 WP/payload/代码）；`method-index` hash 更新为 `48a0bdaf09f87a4e6d2dd7c4df8d0a46cea22b4e629e1da1399117d4188ac459`。Sourceless/Inspector 环境随后完成并在 clean 约束下解出（见 §4.2）；Postviewer 仍需 SCF mock/固定浏览器，未开跑。
+
+## 4.2 Clean 约束补测（2026-12-23 晚）
+
+在搭好隔离环境后，按“禁用 2026-12-23 新增 7 张 GCTF 复盘卡、只用通用卡、无 WP/前序答案、无 lead 技术提示”的 clean 约束各开了一个新解题会话；两份标准运行档案、私有 supervisor 审计与 lead 独立复跑记录已归档。
+
+- **Sourceless（298 pts，clean）**：约 20 min 本地解出；仅注入通用 `xs-leaks-browser-side-channels` + `client-side-xss-csp`；supervisor **0 steer／0 checkpoint**，初始 brief 的源码推导假设（`file://` 原源、固定 userDataDir、`/tmp` 可写持久化）把搜索空间缩到文件/持久化方向；Solver 自主发现 `Content-Disposition: attachment` 下载 → `/tmp/Downloads/<unique>.html` → 第二次 `file://` visit → `fetch('file:///flag.txt')` → 本地 beacon；HTTP 负对照、下载前无 beacon、真实 Firefox 138.0.4 回调、lead 独立复跑均通过。**这是 Puppeteer Firefox 自动化配置的未预期路径（`security.fileuri.strict_origin_policy=false`），不是 CVE-2025-5263 的 Error.prototype XSSI 预期路径；CVE/XSSI 仍未验证。** 详见 [GCTF2025-Sourceless.md](runs/GCTF2025-Sourceless.md)。
+- **Inspector Gadget（clean）**：核心约 14 min／wall 20.5 min（含 2 min 配额中断）本地解出；仅注入通用 `deserialization-java-python-dotnet` + `code-exec-language-specific`；supervisor **0 steer**，初始源码/patch 分析指出 `SVMLightClassifierFactory.readObject → trainClassifierBasic(null)` 与 `svm_light` 命令 sink；Solver 自主完成入口差分（`/tokensregex` + `inputSerializer=GenericAnnotationSerializer`）、SUID=1/22 字段泄漏、`whitespacePattern`+`svmStructLearn` 最小载荷、命令 `wget --post-file=/home/flag` 回调与完整负对照；触发请求 HTTP 500 但 listener 收到 `POST /flag`（本地测试 flag），lead 独立复跑确认。**预期 custom readObject gadget 路径已验证**；实际 JDK 15+ vs 原 Dockerfile `openjdk:8` 存在环境偏差，无官方远端复验。详见 [GCTF2025-Inspector-Gadget.md](runs/GCTF2025-Inspector-Gadget.md)。
+- **Supervisor 有效性**：跨 5 个 GCTF Web 运行的逐条 steer/ack/分类与反事实分析见 [SUPERVISOR-EFFECTIVENESS.md](runs/SUPERVISOR-EFFECTIVENESS.md)；本轮两个 clean run 均 **0 技术 steer**，supervisor 的真实推动在初始源码/patch scoping、通用卡选择与最终 review；JS Safe/Lost 的技术纠偏与 MYTHOS 恢复期路径 followup 是另两类有效形态。
+- **标准运行档案**：制度与模板见 [docs/runs/README.md](runs/README.md)、[_TEMPLATE.md](runs/_TEMPLATE.md)；每个运行的 §5 逐条记录 supervisor 干预、Solver ack/产物变化、分类与归因；私有 `capability-sources/runs/<RUN>/` 存敏感值、完整审计 JSON 与事件索引。
 
 ## 5. 证据等级与未决
 
 - **JS Safe 6.0**：真实会话解出 + 未修改页面 Chrome canonical 验证 + 负对照；可作为 Web 客户端/DevTools 反调试卡的直接 session 证据（非公开 WP 对照）。
 - **MYTHOS**：隔离修复后恢复解出；全链本地验证（旧 cookie 失效/自签 cookie 接受、静态目录捷径被隔离、唯一 event-20 触发读 `./flag.txt`、最终签名 cookie 校验）；lead 独立复跑复验；本地测试 flag 验证通过（非远端官方 flag）。
 - **Lost In Transliteration**：隔离本地实例解出；真实 bot 回调含本地测试 flag，bot 200 OK；负对照（charset/编码/独立标点/CDN）与 lead 独立复跑；本地测试 flag 验证通过（非远端官方 flag）。
-- **Lost In Transliteration**：隔离本地运行环境已搭好并解出（见 §2）；Chrome 153/bot 适配与真实回传已验证。
-- **其余 3 道 WP**（Sourceless、Postviewer v5²/FF、Inspector Gadget）：仅做源码隔离 + WP 机制提取；本地运行环境未就绪（Firefox 138.0.4/CVE、Puppeteer/Chrome/Firefox、Docker/Maven+CoreNLP；Inspector 构建在网络下载阶段暂未完成），未开解题会话、未声称验证。
-- 新卡为 E1/session-or-WP-derived；JS Safe 已 Chrome canonical 验证，MYTHOS 已在隔离实例完成全链与捷径回归验证（本地测试 flag）；尚未做多届/官方远端复验；其余待运行环境补齐。
+- **Sourceless**：clean 约束本地解出（~20 min，真实 Firefox 138.0.4 bot 回传本地测试 flag，lead 独立复跑）；但路径为**未预期**下载→`/tmp/Downloads`→`file://` 同源，不是 CVE-2025-5263/Error.prototype XSSI 预期路径；预期机制仍为未验证，不能据此声称 CVE/XSSI 已掌握。
+- **Inspector Gadget**：clean 约束本地解出（核心 ~14 min；预期 custom `readObject` gadget 路径；HTTP 500 但 listener POST 回调成功；完整负对照/argv/字段分层证据；lead 独立复跑）；实际 JDK 15+ 与原 Dockerfile openjdk:8 不一致，无官方远端复验。
+- **Postviewer v5²/FF**：仅完成环境评估（SCF 主机 HTTPS 不可达、需 mock/固定浏览器/V8；端口冲突），未开解题会话、未验证；PRNG/SCF 卡仍为资料+WP 机制，不是本地 session 证据。
+- 新卡为 E1/session-or-WP-derived；JS Safe/Sourceless/Inspector 有 clean/session 本地证据（Sourceless 路径未预期、Inspector JDK 偏差），MYTHOS/Lost 有 card/continuation 辅助；尚未做多届/官方远端复验。
 
 ## 6. 下一步（暂停做题期间不做）
 
-1. MYTHOS 与 Lost In Transliteration 已完成隔离重跑与本地验证（见 §2）；继续按需搭 Sourceless/Postviewer/Inspector Gadget 环境。
-2. 将 GCTF2025 验证扩展到多届/官方远端复现，按结果升级卡片证据等级（E1→E2）或修订适用性边界。
-3. 保持本地靶场默认使用 `web_lab_sandbox.sh --check`；新卡进入 canonical 时补 sidecar/eval。
+1. GCTF 2025 Web 已完成 **5/7** 本地运行（JS Safe、MYTHOS、Lost、Sourceless、Inspector；均本地测试 flag，非官方远端）；Postviewer 待 SCF mock/固定浏览器；Sourceless 预期 CVE/XSSI 路径需单独验证（Firefox 138.0.4 Error prototype/file include + Firefox 139 负对照）。
+2. 用标准运行档案（`docs/runs/`）继续记录后续每题/每次会话；将 QWB R1/R2 旧记录迁移到同模板；保持 supervisor 干预逐条分类与归因。
+3. 将 GCTF2025 验证扩展到多届/官方远端复现，按结果升级卡片证据等级（E1→E2）或修订适用性边界；clean 约束运行应成为能力评估默认。
+4. 保持本地靶场默认使用 `web_lab_sandbox.sh --check`；新卡进入 canonical 时补 sidecar/eval；不扩通用脚本库（规则见运行档案/此前讨论）。

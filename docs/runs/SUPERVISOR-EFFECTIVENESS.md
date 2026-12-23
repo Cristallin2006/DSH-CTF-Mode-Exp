@@ -11,15 +11,15 @@
 | JS Safe 6 | clean-ish（无 WP 派生卡） | 本地解出，45.3 min | 1980 | 103 | 45/26 | 8 steer | 1 | 1 | **5–6 条**：active 断点/真实 Chrome、拒 `1Kd71...`、`frameTime` 等待、读 active 候选 | 验收/清理 2 条 | 1 条重叠/确认 | 通用 `js-antidebug` 等卡；lead 无技术 steer；Solver 执行/修正 |
 | MYTHOS | continuation + WP 卡 + lead 恢复/路径检查 + supervisor followup | 本地解出，活跃 ~45 min（总 wall 194，含暂停） | 1639 | 54 | 18/14 | 2 steer + 1 followup | 0 | 2 | **1 条决定性强 followup**：Dockerfile/cwd 路径 `./flag.txt`；首轮 `rstrip` 诊断/拒宿主假 flag | review 验收 1 条 | 首轮宿主路径/`/proc` 搜索未奏效；2 条 steer 中 1 条混合 | 旧 Solver 链 + WP 派生 `class-pollution-flask-perl`/`web-local-lab-isolation` 卡 + 外部 lead 隔离/恢复/通用路径提示 |
 | Lost In Transliteration | card-aided（WP 派生 `charset-response-xss`） | 本地解出，35.8 min | 1495 | 71 | 20/20 | 3 steer | 1 | 1 | **1 条决定性强**：`var tag` hoisting 纠正；另 2 条为排除/缩小 | review 验收 1 条 | 2 条 charset 假设只部分有用/未通向解 | WP 派生卡（含 x-Chinese-CNS/hoisting/stitching 方向）+ Solver 大量映射；lead 无技术 steer |
-| Sourceless | clean 约束（禁用 GCTF 7 卡） | 运行中 | — | — | — | — | — | — | 待补档 | — | — | 通用 `xs-leaks` + `client-side-xss-csp`；lead 无技术 steer |
-| Inspector Gadget | 待定（建议 clean 约束） | 环境就绪/待跑 | — | — | — | — | — | — | 待补档 | — | — | — |
+| Sourceless | clean 约束（禁用 GCTF 7 卡） | 本地解出，19.9 min（未预期 file-origin/download 路径） | 796 | 41 | 18/11 | 0 steer/followup | 0 | 2 | **初始 add brief 的 file://+持久化假设**（源文献式 scoping）；review 验收 | 2 次 review | 无后续 steer；CVE/XSSI 预期路径未验证 | 通用 `xs-leaks` + `client-side-xss-csp`；lead 无技术 steer；Solver 发现下载路径 |
+| Inspector Gadget | clean 约束（禁用 GCTF 7 卡；通用 deserialization/code-exec 卡） | 本地解出，核心 ~14 min（wall 20.5，含 2 min 配额中断） | 1278 | 51 | 17/15 | 0 steer/followup | 0 | 2 | **初始源码/patch scoping**（readObject→trainClassifierBasic→svm_light 命令、patch 注释示例、通用卡选择）；review 验收 | 2 次 review | 0 后续 steer；quota 中断 review 2 次（用户恢复后完成） | 通用 `deserialization-java-python-dotnet` + `code-exec-language-specific`；lead 无技术 steer；Solver 独立发现入口/SUID/字段/命令 |
 
 ## 2. 分运行要点
 
 ### JS Safe 6：最强 supervisor 正向案例
 
 - 8 条 steer 中，真正改变结果的是三类：
-  1. **强制真实 Chrome/active 断点 canonical 路径**（13:57、14:18）：阻止 Solver 把 Node/恢复原型或 `setBreakpointsActive(false)` 候选当答案；Solver ack 明确 `1Kd71...` 只被停用断点路径接受。
+  1. **强制真实 Chrome/active 断点 canonical 路径**（13:57、14:18）：阻止 Solver 把 Node/恢复原型或 `setBreakpointsActive(false)` 候选当答案；Solver ack 明确 inactive 候选只被停用断点路径接受。
   2. **从 Solver 自己的证据读出机制**（14:23）：`frameTime` 初始 ≈1.8e12 经隐藏 ROT47 `step += 20*Math.floor(frameTime/2345)` 使 step 爆炸；提示等待 >200ms，Solver 复现 active+600ms 成功并提取 active 序列。
   3. **读证据/加速验证与阻止错误候选**（14:15/14:18/14:23:46）：把 `probesLast` 与 active 候选从“已跑出的证据”里指出，促成 fresh-page 验收。
 - 噪声/边界：14:21 与前后重叠；supervisor 对 `window.c` 的一个推断被 Solver 修正（CSP meta）；Solver 自己完成了绝大多数反调试/插桩/CDP 工程。
@@ -27,9 +27,25 @@
 
 ### MYTHOS：恢复阶段的“路径假设”最有效，但辅助链复杂
 
-- 首轮 supervisor 有效点：`static_folder="/"` 被 `rstrip` 成 app root 的诊断（Solver 确认）；拒绝把宿主 `flag{smolstats...}` 当目标（语义正确）。但 `/proc/self/environ` 与宿主路径扫描建议没有产出，且与“隔离修复”方向相悖；这是**部分/混合**推动。
+- 首轮 supervisor 有效点：`static_folder="/"` 被 `rstrip` 成 app root 的诊断（Solver 确认）；拒绝把宿主无关 `flag{...}` 当目标（语义正确）。但 `/proc/self/environ` 与宿主路径扫描建议没有产出，且与“隔离修复”方向相悖；这是**部分/混合**推动。
 - 恢复阶段 **followup 的 `./flag.txt` 路径假设**是决定性的：Solver 立即按 Dockerfile/cwd 路线，在 ~4–5 min 完成 stage1/捷径回归/单次 trigger；lead 的恢复提示只要求“按源码/Dockerfile 核对 flag 路径”，具体路径与步骤由 supervisor 推出。**但**首轮 Solver 已独立发现完整链，恢复时又注入了从本题 WP 提炼的 `class-pollution-flask-perl` + 隔离卡，故归因是 **旧证据 + supervisor followup + lead 恢复 + WP 卡** 的合力。
 - 真实推动：**中高（恢复阶段）/混合（首轮）**；不能算干净盲测。
+
+### Sourceless：0 steer，但初始假设把搜索空间缩到 file:// + 持久化（clean 约束）
+
+- 本轮 clean 约束（禁用 7 张 GCTF 复盘卡；仅通用 `xs-leaks-browser-side-channels` + `client-side-xss-csp`），supervisor **0 steers / 0 followups / 0 checkpoints**，2 次 method_lookup、41 次 orchestration（wait 18、trace 11、review 2、其余管理）。
+- **有效推动**：`add` brief 给出 4 条源码推导假设，其中 (1) `page.goto` 可能接受 `file:`；(2) 固定 userDataDir + `/tmp` 可写 → 跨访问持久化或 file:// 原源页；(3) file 原源 page 与 `/flag.txt` 的边界。Solver 的实验顺序（基线→HTTP/file 负对照→下载/缓存/IndexedDB 持久化→file:// 页面）与假设高度一致，最终落到 **下载 `Content-Disposition: attachment` → `/tmp/Downloads/<unique>.html` → 第二次 visit `file://...` → fetch `/flag.txt` → beacon**。
+- **归因**：Solver 完成了全部下载/持久化/负对照实验并发现具体下载→file:// 链；supervisor 的初始假设显著缩小搜索空间，但无后续技术 steer 或纠偏；review 两次核对证据/负对照/completeness；lead 仅给 clean 范围与环境，无技术提示。
+- **关键边界**：这是 **未预期路径**（Puppeteer Firefox `security.fileuri.strict_origin_policy=false` + 下载持久化），不是 CVE-2025-5263 的 Error.prototype XSSI 预期路径；因此本轮证明 clean 运行下的 file-origin/持久化/回调能力，但**不证明 CVE/XSSI 能力**。
+- 真实推动：**中高（初始 scoping）/低（持续监督）**；作为 298 分档“干净运行”证据更可信，但不能替代预期 CVE 验证。
+
+### Inspector Gadget：0 steer，源码/patch scoping + 配额中断与 review（clean 约束）
+
+- clean 约束（禁用 7 张 GCTF 复盘卡；仅通用 `deserialization-java-python-dotnet` + `code-exec-language-specific`），supervisor **0 steer / 0 followup / 0 checkpoint**；1 次 `method_lookup`、51 次 orchestration（wait 17、trace 15、status 5、events 4、review 2、其余管理）、19 次 `analysis_session`；**配额中断**：20:27:52、20:28:23 两次 turn 因 `Insufficient Balance (QUOTA 402)` 失败，review 未完成；用户提示“继续”后 20:29:54 恢复，20:30:43 完成 review/resolve/finish。
+- **有效推动**：`add` brief 基于题源/patch 给出路线——`SVMLightClassifierFactory.readObject → trainClassifierBasic(null)`、`svm_light` 命令执行 sink、patch 注释中的 `wget --post-file=flag.txt localhost:8888` 示例，并要求独立验证入口/SUID/字段/flag 路径/回调；选择通用反序列化/命令执行卡。Solver 20:13 起按“入口差分→SUID/字段泄漏→最小载荷→命令/回调→负对照”推进；20:26 取得 listener 回调。
+- **归因**：Solver 独立发现 `/tokensregex` + Generic serializer 入口、SUID=1/22 字段（含用 `TC_CLASS` 泄漏字段）、`whitespacePattern`+`svmStructLearn` 最小载荷、命令拼接与完整负对照；supervisor 没有后续技术 steer，增量主要是**前置 patch 线索/假设与通用卡、review 对原始证据/hashes/argv/负对照的核对**。即使没有 add brief，Solver 读 `chal.patch` 也能获得 readObject/命令 sink 线索，故 supervisor 独立技术增量中低，但 scoping 与验收有效。
+- **配额教训**：Solver 返回后 supervisor 的 review 因余额不足中断；用户恢复后完成。标准化档案保留两次 QUOTA turn/end；建议 supervisor 在 Solver 返回后优先落盘 checkpoint 并简短 review/resolve，避免长时间 review 被外部中断；lead 独立复跑可补强最终证据（本轮已做）。
+- 真实推动：**中（scoping + 验收）/低（持续监督，0 steer）**；路径为预期 custom `readObject` gadget；clean 约束下无 WP 卡。
 
 ### Lost In Transliteration：一条高质量纠偏 + 两条探索性候选
 
@@ -40,12 +56,12 @@
 
 ## 3. 结论：supervisor 真实有效推动的形态
 
-1. **最有效的不是“给答案”，而是“读证据 + 挑战过早结论 + 强制 canonical/负对照”**。JS Safe 的 `1Kd71...` 阻止、`frameTime` 机制定位；MYTHOS 的 `./flag.txt` 路径假设；Lost 的 hoisting 纠偏，都是这一类。
-2. **supervisor 的独立机制猜测命中率低于“证据驱动纠偏”**：Lost 两条 charset 假设（UTF-16、x-cp50227）只部分有用；MYTHOS 首轮宿主/env 扫描无产出。**先读 Solver 最新产物/trace，再 steer** 的收益明显更高。
+1. **最有效的不是“给答案”，而是“读证据 + 挑战过早结论 + 强制 canonical/负对照”**。JS Safe 的 inactive 候选阻止、`frameTime` 机制定位；MYTHOS 的 `./flag.txt` 路径假设；Lost 的 hoisting 纠偏，都是这一类。clean run 中 supervisor 0 steer 也能有贡献，但形态是**源文献式 scoping + 通用卡选择 + review**（Sourceless/Inspector），不是纠偏。
+2. **supervisor 的独立机制猜测命中率低于“证据驱动纠偏”**：Lost 两条 charset 假设（UTF-16、x-cp50227）只部分有用；MYTHOS 首轮宿主/env 扫描无产出。**先读 Solver 最新产物/trace，再 steer** 的收益明显更高。Sourceless 的初始 file://+持久化假设则很有效，因为它来自对源码/Dockerfile 的结构化核对，而非凭空猜测。
 3. **Card/检索往往比 supervisor 更根本**：Lost/ MYTHOS 的快速路径高度依赖 WP 派生卡；JS Safe 无 WP 派生卡，因此更能体现 supervisor+通用卡+Solver 的真实能力。评估时要把“卡选得对”与“supervisor steer 得准”分开；干净盲测需冻结/排除 WP 派生卡。
-4. **操作开销大但多数不是技术推动**：JS Safe 的 103 次 orchestration 中 ~71 次是 wait/trace/status；Lost 71 次中 40 次 wait/trace；MYTHOS 54 次中 32 次 wait/trace/status。它们对及时 review/证据读取必要，但“做了很多操作”不等于“有效推动”；有效 steer 集中在 1–5 条。
-5. **Review/验收是真实价值**：三轮 review 均核对原始证据/负对照/HMAC/隔离边界，阻止夸大或假 flag；但 review 发生在结果之后，不等于解题推动。
-6. **外部 lead 与 supervisor 必须分开记账**：MYTHOS 的暂停/恢复/隔离修复/路径核对提示来自外部 lead；Lost/JS 的外部 lead 只给任务与时间盒；不能把外部环境/提示收益算成 supervisor 功劳。
+4. **操作开销大但多数不是技术推动**：JS Safe 的 103 次 orchestration 中 ~71 次是 wait/trace/status；Lost 71 次中 40 次 wait/trace；MYTHOS 54 次中 32 次 wait/trace/status；Sourceless 41 次中 29 次 wait/trace；Inspector 51 次中 32 次 wait/trace。它们对及时 review/证据读取必要，但“做了很多操作”不等于“有效推动”；有效推动集中在 1–5 条 steer/followup，或 clean run 的初始 scoping（Sourceless、Inspector 均 0 steer）。
+5. **Review/验收是真实价值**：五轮 review 均核对原始证据/负对照/HMAC/隔离边界/argv 或回调，阻止夸大或假 flag；但 review 发生在结果之后，不等于解题推动。Inspector 的 review 还被配额中断，说明收尾也需要韧性。
+6. **外部 lead 与 supervisor 必须分开记账**：MYTHOS 的暂停/恢复/隔离修复/路径核对提示来自外部 lead；Sourceless/Inspector 的外部 lead 只给 clean 范围与环境，并负责配额恢复；Lost/JS 的外部 lead 只给任务与时间盒；不能把外部环境/提示/配额恢复收益算成 supervisor 功劳。
 
 ## 4. 对 supervisor 流程的改进项
 
@@ -55,10 +71,11 @@
 4. **归因记录**：每条 steer 后检查 Solver ack/产物变化；在 run 档 §5 记录 Effective/Partial/No-op 与归因；空转/确认性 steer 可减少。
 5. **干净评测协议**：冻结/禁用 WP 派生卡，或显式标注 card-aided；否则 supervisor 的“纠偏”其实在复述卡内容，能力评估失真。
 6. **减少 wait/trace 频率**：合并 trace/result 阅读；保持 checkpoint/review，不必频繁短 wait。
-7. **环境前置**：隔离/捷径回归与部署路径核对应在派 Solver 前由 supervisor/lead 完成；MYTHOS 首轮隔离缺陷把 supervision 引向错误方向。
+7. **环境前置**：隔离/捷径回归与部署路径核对应在派 Solver 前由 supervisor/lead 完成；MYTHOS 首轮隔离缺陷把 supervision 引向错误方向；Sourceless/Inspector 的环境 bootstrap 与隔离验证先完成，Solver 一启动即可做基线/差分。
+8. **clean 约束与预期路径验证要分开记**：Sourceless clean 运行解出的是未预期 file-origin/下载路径，不能当作 CVE-2025-5263/XSSI 证据；Inspector clean 运行解出预期 custom `readObject` 路径；评估卡/能力时必须按“目标机制是否被验证”单独判定。
 
 ## 5. 数据限制
 
 - 反事实无法直接验证；“无 supervisor 会失败/更慢”均为基于前后证据的推断。
 - 本分析来自事件文本/ack/产物；未做严格随机对照（同题有/无 supervisor 重复实验）。后续可在新题（Sourceless/Inspector）上继续记录，逐步形成可量化指标（如有效 steer 率、首次正确分支时间、无效分支耗时）。
-- 新 run（Sourceless/Inspector）完成后更新 §1/§2。
+- Sourceless、Inspector Gadget 已更新；后续待补：Sourceless 预期 CVE/XSSI 路径（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer SCF mock、QWB R1/R2 标准化迁移。
