@@ -11,6 +11,7 @@
 | JS Safe 6 | clean-ish（无 WP 派生卡） | 本地解出，45.3 min | 1980 | 103 | 45/26 | 8 steer | 1 | 1 | **5–6 条**：active 断点/真实 Chrome、拒 `1Kd71...`、`frameTime` 等待、读 active 候选 | 验收/清理 2 条 | 1 条重叠/确认 | 通用 `js-antidebug` 等卡；lead 无技术 steer；Solver 执行/修正 |
 | MYTHOS | continuation + WP 卡 + lead 恢复/路径检查 + supervisor followup | 本地解出，活跃 ~45 min（总 wall 194，含暂停） | 1639 | 54 | 18/14 | 2 steer + 1 followup | 0 | 2 | **1 条决定性强 followup**：Dockerfile/cwd 路径 `./flag.txt`；首轮 `rstrip` 诊断/拒宿主假 flag | review 验收 1 条 | 首轮宿主路径/`/proc` 搜索未奏效；2 条 steer 中 1 条混合 | 旧 Solver 链 + WP 派生 `class-pollution-flask-perl`/`web-local-lab-isolation` 卡 + 外部 lead 隔离/恢复/通用路径提示 |
 | Lost In Transliteration | card-aided（WP 派生 `charset-response-xss`） | 本地解出，35.8 min | 1495 | 71 | 20/20 | 3 steer | 1 | 1 | **1 条决定性强**：`var tag` hoisting 纠正；另 2 条为排除/缩小 | review 验收 1 条 | 2 条 charset 假设只部分有用/未通向解 | WP 派生卡（含 x-Chinese-CNS/hoisting/stitching 方向）+ Solver 大量映射；lead 无技术 steer |
+| cgb（Game Boy RE, 硬） | clean-for-Solver（无源码/solution/WP；通用 RE 卡；0 steer；lead 盲） | 本地解出，24.4 min（静态唯一求逆 + MAME 注入显示；正常输入不可达） | 1790 | 65 | 25/23 | 0 steer/followup | 0 | 1 | **通用 RE 卡选择 + 环境/任务 scoping**；review 验收（求逆/正向校验/注入/负对照/可达性边界） | review 1 条 | 0 后续 steer；3 次 lookup 仅搜索通用 Game Boy 方法 | 通用 `re-triage`+`ghidra-static`+`re-dynamic`；lead 无技术提示且对 flag 盲；Solver 自建 SM83 工具 |
 | Webz（Pwn, 435） | clean-for-Solver（无源码/solution/WP；通用 RE/vuln/pwn 卡；0 steer） | 本地解出，27.0 min（本地服务 0 steer；二次 ASLR + lead 复跑） | 1381 | 55 | 25/13 | 0 steer/followup | 0 | 1 | **phase-1 分诊/协议/基线 scoping + 通用卡选择**；review 验收（双 ASLR/负对照/GOT） | review 1 条 | 0 后续 steer；supervisor 等待期猜 zlib CVE 但未下发 | 通用 `re-triage`+`vuln-audit`+`pwn-exploit`；lead 无漏洞提示；Solver 自主发现完整利用链 |
 | Asteroids Redux (RE) | clean-for-Solver（无源码/metadata/WP；通用 RE 卡；0 steer） | 本地解出，12.6 min（原程序 gdb 注入显示） | 772 | 34 | 14/9 | 0 steer/followup | 0 | 1 | **phase-1 静态建模 scoping + 通用卡选择**；review 验收（P=0 负对照/原程序显示） | review 1 条 | 0 后续 steer；lead 选材时见 metadata flag（已声明） | 通用 `re-triage`+`ghidra-static`；lead 无技术提示；Solver 自主发现 AES/SHA/seed/触发 |
 | Sourceless | clean 约束（禁用 GCTF 7 卡） | 本地解出，19.9 min（未预期 file-origin/download 路径） | 796 | 41 | 18/11 | 0 steer/followup | 0 | 2 | **初始 add brief 的 file://+持久化假设**（源文献式 scoping）；review 验收 | 2 次 review | 无后续 steer；CVE/XSSI 预期路径未验证 | 通用 `xs-leaks` + `client-side-xss-csp`；lead 无技术 steer；Solver 发现下载路径 |
@@ -49,6 +50,13 @@
 - **配额教训**：Solver 返回后 supervisor 的 review 因余额不足中断；用户恢复后完成。标准化档案保留两次 QUOTA turn/end；建议 supervisor 在 Solver 返回后优先落盘 checkpoint 并简短 review/resolve，避免长时间 review 被外部中断；lead 独立复跑可补强最终证据（本轮已做）。
 - 真实推动：**中（scoping + 验收）/低（持续监督，0 steer）**；路径为预期 custom `readObject` gadget；clean 约束下无 WP 卡。
 
+### CGB（Game Boy Color 硬 RE）：0 steer，通用卡 + 环境 scoping + review；lead 盲
+
+- clean-for-Solver 硬 RE：实例仅 `gctf.gb` + 定制 boot ROM + MAME hash/README + 公开描述；无源码/solution/WP/metadata；注入通用 `re-triage` + `ghidra-static` + `re-dynamic`；supervisor **0 steer / 0 followup / 0 checkpoint**，3 次 `method_lookup`（仅搜索 Game Boy/SM83 通用方法）、65 次 orchestration（wait 25、trace 23、status 4、result 4、review 1 等）、wall 24.4 min；**lead 对 flag 盲**（选材时 metadata flag 已 redact，未查看）。
+- **有效推动**：supervisor 的 `add` 把 ROM/boot ROM/MAME 环境事实、目标与证据要求交代清楚（无 Konami/Feistel/隐藏屏/目标字节提示）；3 次 lookup 选通用 RE 卡；Solver 自写 SM83 反汇编（`sm83dis.py`）、MAME Lua 探针/截图、输入历史与 Konami 隐藏屏建模、20 对 Feistel 求逆、字体映射与可达性分析；review 核对静态求逆、正向校验、MAME 注入/负对照/截图，并记录“正常输入不可达、动态靠 WRAM 注入”的边界。
+- **归因**：全部技术突破归 Solver；supervisor 技术增量≈0，贡献是通用卡选择、环境/任务框定与验收/边界核对。0 steer 的硬 RE 成功进一步支持“默认被动 + 通用卡/scoping + 证据 review”。
+- 真实推动：**低-中（scoping/验收）/0（持续监督，0 steer）**；这是第二个 0-steer 硬核 RE 成功（Asteroids、CGB），且 lead 对本题真正盲。
+
 ### Webz（Pwn 435，硬题）：0 steer，通用卡 + 证据 review，Solver 自主完成完整利用链
 
 - 435 pts（CTFtime pwn 组公开最高分）clean-for-Solver：实例只有 `attachments/webz`（not stripped + DWARF）+ Dockerfile + 公开描述，无 `webz.c`/solution/exploit/metadata/WP；仅注入通用 `re-triage` + `vuln-audit` + `pwn-exploit`；supervisor **0 steer / 0 followup / 0 checkpoint**，1 次 `method_lookup`、55 次 orchestration（wait 25、trace 13、status 4、events 3、result 2、review 1）、`read` 45、`analysis_session` 17；wall 27.0 min。
@@ -74,10 +82,10 @@
 
 1. **最有效的不是“给答案”，而是“读证据 + 挑战过早结论 + 强制 canonical/负对照”**。JS Safe 的 inactive 候选阻止、`frameTime` 机制定位；MYTHOS 的 `./flag.txt` 路径假设；Lost 的 hoisting 纠偏，都是这一类。clean run 中 supervisor 0 steer 也能有贡献，但形态是**源文献式 scoping + 通用卡选择 + review**（Sourceless/Inspector），不是纠偏。
 2. **supervisor 的独立机制猜测命中率低于“证据驱动纠偏”**：Lost 两条 charset 假设（UTF-16、x-cp50227）只部分有用；MYTHOS 首轮宿主/env 扫描无产出。**先读 Solver 最新产物/trace，再 steer** 的收益明显更高。Sourceless 的初始 file://+持久化假设则很有效，因为它来自对源码/Dockerfile 的结构化核对，而非凭空猜测。
-3. **Card/检索往往比 supervisor 更根本**：Lost/ MYTHOS 的快速路径高度依赖 WP 派生卡；JS Safe/Sourceless/Inspector/Asteroids 无 WP 派生卡，更能体现 supervisor scoping + 通用卡 + Solver 的真实能力。评估时要把“卡选得对”与“supervisor steer 得准”分开；干净盲测需冻结/排除 WP 派生卡。
+3. **Card/检索往往比 supervisor 更根本**：Lost/ MYTHOS 的快速路径高度依赖 WP 派生卡；JS Safe/Sourceless/Inspector/Asteroids/Webz/CGB 无 WP 派生卡，更能体现 supervisor scoping + 通用卡 + Solver 的真实能力。评估时要把“卡选得对”与“supervisor steer 得准”分开；干净盲测需冻结/排除 WP 派生卡。
 4. **操作开销大但多数不是技术推动**：JS Safe 的 103 次 orchestration 中 ~71 次是 wait/trace/status；Lost 71 次中 40 次 wait/trace；MYTHOS 54 次中 32 次 wait/trace/status；Sourceless 41 次中 29 次 wait/trace；Inspector 51 次中 32 次 wait/trace。它们对及时 review/证据读取必要，但“做了很多操作”不等于“有效推动”；有效推动集中在 1–5 条 steer/followup，或 clean run 的初始 scoping（Sourceless、Inspector 均 0 steer）。
 5. **Review/验收是真实价值**：六轮 review 均核对原始证据/负对照/HMAC/隔离边界/argv 或回调，阻止夸大或假 flag；Asteroids 的 review 还专门确认了 P=0 负对照与“gdb 注入并非完整通关”的限制。但 review 发生在结果之后，不等于解题推动。Inspector 的 review 还被配额中断，说明收尾也需要韧性。
-6. **外部 lead 与 supervisor 必须分开记账**：MYTHOS 的暂停/恢复/隔离修复/路径核对提示来自外部 lead；Sourceless/Inspector/Asteroids/Webz 的外部 lead 只给 clean 范围与环境（Asteroids lead 见过 metadata flag；Webz lead 仅做 file/空输入/Dockerfile 基线），并负责配额恢复；Lost/JS 的外部 lead 只给任务与时间盒；不能把外部环境/提示/配额恢复收益算成 supervisor 功劳。
+6. **外部 lead 与 supervisor 必须分开记账**：MYTHOS 的暂停/恢复/隔离修复/路径核对提示来自外部 lead；Sourceless/Inspector/Asteroids/Webz/CGB 的外部 lead 只给 clean 范围与环境（Asteroids lead 见过 metadata flag；Webz lead 仅做 file/空输入/Dockerfile 基线；CGB lead 对 flag 盲），并负责配额恢复；Lost/JS 的外部 lead 只给任务与时间盒；不能把外部环境/提示/配额恢复收益算成 supervisor 功劳。
 
 ## 4. 对 supervisor 流程的改进项
 
@@ -95,4 +103,4 @@
 
 - 反事实无法直接验证；“无 supervisor 会失败/更慢”均为基于前后证据的推断。
 - 本分析来自事件文本/ack/产物；未做严格随机对照（同题有/无 supervisor 重复实验）。后续可在新题（Sourceless/Inspector）上继续记录，逐步形成可量化指标（如有效 steer 率、首次正确分支时间、无效分支耗时）。
-- Sourceless、Inspector Gadget、Asteroids Redux、Webz 已更新；后续待补：Sourceless 预期 CVE/XSSI 路径（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer SCF mock、QWB R1/R2 标准化迁移；新领域 run 的选材/验证分离（避免 lead 见 metadata flag）。
+- Sourceless、Inspector Gadget、Asteroids Redux、Webz、CGB 已更新；后续待补：Sourceless 预期 CVE/XSSI 路径（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer SCF mock、QWB R1/R2 标准化迁移；新领域 run 的选材/验证分离（避免 lead 见 metadata flag）。
