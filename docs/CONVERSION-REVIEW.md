@@ -53,11 +53,11 @@
 
 ## 3. 复核后结果与验证
 
-- 新增补遗后：12 张新卡 **61,569 B（约 60.1 KB）**；全库 **299 methods / 325 md / 234 injectable / 65 root**；`ctf-crypto` 16 injectable（79.4 KB）+19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+14 root（248.1 KB）；canonical 32 / legacy 267；catalog 89；manifest 482。
+- 新增补遗后：12 张新卡 **61,569 B（约 60.1 KB）**；全库 **301 methods / 327 md / 236 injectable / 65 root**（含转化后 Rev 盲测新增的 2 张 license 复盘卡）；`ctf-crypto` 16 injectable（79.4 KB）+19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+14 root（248.1 KB）；canonical 32 / legacy 269；catalog 89；manifest 484。
 - 链接：新卡与 crypto/misc SKILL 0 broken；docs 相对链接检查通过。
 - 检索：12 个主题查询 top-1 全部命中；既有 `rsa-known-bits-fault`、`traffic tunnels`、Web lookalikes 等未误路由。
 - `tests/method-library.mjs`、`tests/knowledge-library.mjs`、`tests/run.py`（24 组）、`ctf-preset.py`（5 项）通过；cdistill lint 0 errors；build plan 空；Web eval 36/36 正例、0/34 负例误报。
-- 最终 `catalog_hash`：`6f965da18109219554b3f5b5133e8e77a42e508fb62ca69bf611958ae343b115`。
+- 最终 `catalog_hash`：`5287e9d10b1824bbcd59198d19e7e12ea56bcc07ab560f58e795a3403e9ed456`。
 
 ## 4. 结论
 

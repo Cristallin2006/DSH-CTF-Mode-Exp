@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-22T17:55:07.897872+00:00",
+  "generatedAt": "2026-12-23T02:09:26.779670+00:00",
   "wpRoot": "/root/src/qwb2026-wp-repo",
   "caseLibraries": [
     {
@@ -755,7 +755,9 @@
       "files": 6,
       "status": "writeup-present",
       "method_links": [
-        "re-dynamic/references/trap-trace-instruction-decrypt"
+        "re-dynamic/references/trap-trace-instruction-decrypt",
+        "re-dynamic/references/unicorn-sigtrap-trace-gates",
+        "re-dynamic/references/whitebox-cipher-vm-hybrid"
       ],
       "method_scope": [
         "re-triage",

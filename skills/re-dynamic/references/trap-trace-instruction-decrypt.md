@@ -192,6 +192,11 @@ y_i=\bigoplus_{j:M_{ij}=1}x_j
 4. 分段恢复后从头重放；不要拼接不同路径的候选字节，也不要把一个门的局部匹配当成整段输入。
 5. 记录每个门的输入偏移、状态依赖、候选数、失败症状和确认证据；最后与最终约束合并，送回未修改原程序验证。
 
+### 2.10 组合题扩展（失败复盘补充）
+
+- 当需要**从 SIGTRAP/TF 自修改 VM 提取完整明文轨迹、环境/syscall 语义、输入相关解密门，并闭合最终数学约束**时，按 [unicorn-sigtrap-trace-gates.md](unicorn-sigtrap-trace-gates.md) 的 trace-first 流程执行；不要长期停留在 ptrace/LD_PRELOAD/procmem 注入或 fast 副本。
+- 当同时存在**白盒/查表密码层（T-box/S-box/大表）与全局状态门（g_acc/session/fold/完整性）**时，按 [whitebox-cipher-vm-hybrid.md](whitebox-cipher-vm-hybrid.md) 先分层、用原生 oracle 校准等价模型，再联立 VM/最终化；注入/强制路径只作假设，不能作为接受证据。
+
 ## 3. 验证与失败边界
 
 ### 3.1 证据要求

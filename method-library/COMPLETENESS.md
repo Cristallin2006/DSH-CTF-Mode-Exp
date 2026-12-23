@@ -1,12 +1,12 @@
 # Experimental CTF method library: completeness report
 
-- Generated: 2026-12-22T17:55:07.897872+00:00
-- Skills markdown files: 325 (method entries 299, skill entries 18, case libraries 8, unclassified 0)
+- Generated: 2026-12-23T02:09:26.779670+00:00
+- Skills markdown files: 327 (method entries 301, skill entries 18, case libraries 8, unclassified 0)
 - WP writeups: 41 (PWN 17), all PWN WPs mapped: True
 - Non-PWN WP writeups: 24, all mapped: True
 - No-substantive-WP cases (unsolved/trivial; mapped to generic base methods): Crypto6_crp-11741, Misc6_问卷调查, Web1_BlindReview
 - PWN method-card references: 66 (17 original cards preserved: True; new 3 cards present: True)
-- Injects with skill_plan references/*.md: 234; non-injectable root files (retained in catalog for discovery): 65
+- Injects with skill_plan references/*.md: 236; non-injectable root files (retained in catalog for discovery): 65
 - Duplicate method IDs: 0; dangling method paths: 0
 
 ## Method/case boundary
@@ -73,7 +73,7 @@ Case-library files (excluded from method_lookup):
 | `Misc6_问卷调查` | `ctf-misc/quick-reference` |
 | `Reverse1_ELFStudy` | `ghidra-static/references/elf-loader-slack-iframe` |
 | `Reverse2_firmware` | `re-triage/references/firmware-keymat-ota` |
-| `Reverse3_license` | `re-dynamic/references/trap-trace-instruction-decrypt` |
+| `Reverse3_license` | `re-dynamic/references/trap-trace-instruction-decrypt`, `re-dynamic/references/unicorn-sigtrap-trace-gates`, `re-dynamic/references/whitebox-cipher-vm-hybrid` |
 
 ## All WP cases
 
@@ -87,7 +87,7 @@ Case-library files (excluded from method_lookup):
 
 ## Notes
 
-- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), the reverse cross-cut verification-decoy triage card, the Web B1-B4 injectable conversion cards (auth/access, JWT/JWE, OAuth/SAML/CORS, SQLi/NoSQL; SSTI, XXE, LFI/path traversal, GraphQL; client-side XSS/CSP, cache/smuggling, Java/Python/.NET deserialization, Node prototype pollution, language code execution, multi-stage auth chain, CVE patterns, Web3), the Wave A external high-difficulty cards (HTTP desync/HTTP2-3, XS-Leaks, framework cache chains, ORM leaks, error-based SSTI, parser/Unicode differentials), the Wave B external high-difficulty cards (OAuth/SAML advanced, single-packet race, account takeover/business logic, .NET/SOAP, DB protocol/JDBC/Cypher, client signing/WebAuthn), the Wave C realtime/cloud/supply-chain/extension cards (WebSocket/SSE, cloud SSRF/internal chains, dependency confusion/CI supply chain, browser extension reverse), and the crypto/misc conversion cards (RSA, ECC/isogeny, lattice/LWE/PQ, PRNG/LFSR/stream, block/hash, classic/DH/exotic, ZKP/solvers, encodings/media, Python/Bash jails, games/VMs, DNS/Linux privesc, RF/SDR/tooling), all other skill references, and the analysis/engineering references.
+- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), the reverse cross-cut verification-decoy triage card, the Web B1-B4 injectable conversion cards (auth/access, JWT/JWE, OAuth/SAML/CORS, SQLi/NoSQL; SSTI, XXE, LFI/path traversal, GraphQL; client-side XSS/CSP, cache/smuggling, Java/Python/.NET deserialization, Node prototype pollution, language code execution, multi-stage auth chain, CVE patterns, Web3), the Wave A external high-difficulty cards (HTTP desync/HTTP2-3, XS-Leaks, framework cache chains, ORM leaks, error-based SSTI, parser/Unicode differentials), the Wave B external high-difficulty cards (OAuth/SAML advanced, single-packet race, account takeover/business logic, .NET/SOAP, DB protocol/JDBC/Cypher, client signing/WebAuthn), the Wave C realtime/cloud/supply-chain/extension cards (WebSocket/SSE, cloud SSRF/internal chains, dependency confusion/CI supply chain, browser extension reverse), the crypto/misc conversion cards (RSA, ECC/isogeny, lattice/LWE/PQ, PRNG/LFSR/stream, block/hash, classic/DH/exotic, ZKP/solvers, encodings/media, Python/Bash jails, games/VMs, DNS/Linux privesc, RF/SDR/tooling), and the license-failure postmortem cards (Unicorn SIGTRAP trace/gates; whitebox cipher + protected VM hybrid), all other skill references, and the analysis/engineering references.
 - WP entries store paths and hashes, not WP content; no WP flag or writeup is returned by method_lookup.
 - The 17 original PWN card bodies are preserved unchanged; the WP pass adds 24 WP method cards plus reverse cross-cut triage, and the catalog/audit rather than rewriting existing methods. Web B1-B4 add curated injectable references from root legacy material; Wave A adds modern external-research cards with version/applicability boundaries; root legacy files remain non-injectable discovery/case sources.
 - Web1/Crypto6 have no solved writeup content and Misc6 is a survey; they remain ledger entries with generic top-level method links (no fabricated WP method).

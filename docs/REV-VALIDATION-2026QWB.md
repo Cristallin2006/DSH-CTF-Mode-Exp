@@ -1,6 +1,6 @@
 # 强网杯 2026 Reverse 盲测记录（2026-12-22/23）
 
-目标：用当前 Rev 卡片与 supervised CTF 工作流，对强网杯 2026 三道 Reverse 做**可见、隔离、不使用 WP/答案/联网**的盲测；记录解出情况、时间、卡点与工具问题。详细私有记录（含 flag/会话 ID/证据路径）在仓库外。
+目标：用当前 Rev 卡片与 supervised CTF 工作流，对强网杯 2026 三道 Reverse 做**可见、隔离、不使用 WP/答案/联网**的盲测；记录解出情况、时间、卡点与工具问题。详细私有记录（含 flag/会话 ID/证据路径）在仓库外。**`license` 失败复盘与补卡见 [REV-LICENSE-POSTMORTEM.md](REV-LICENSE-POSTMORTEM.md)。**
 
 ## 1. 测试协议
 
@@ -33,8 +33,8 @@
 
 ## 4. 下一步
 
-1. **重跑 license**：用更新后的路由/监督规则，把 `trap-trace-instruction-decrypt` + `runtime-dependent-verifier` 一起注入；给更长或更聚焦的时间盒；测“卡选择修复”能否缩短时间/解出。
-2. **失败驱动补卡**：Chow 白盒 AES 提取/等价模型、SIGTRAP/TF 单步 VM 的 gate/keystream/约束闭合、`/proc/pid/mem` + LD_PRELOAD 动态观测的边界卡；把本次 license 的已验证事实/失败假设纳入 Rev 卡（不含 flag/题名）。
+1. **重跑 license**：用更新后的路由/监督规则，把 `unicorn-sigtrap-trace-gates` + `whitebox-cipher-vm-hybrid`（必要时 + `trap-trace-instruction-decrypt` + `runtime-dependent-verifier`）一起注入；给更长或更聚焦的时间盒；测“卡选择/路线修复”能否缩短时间/解出。
+2. **失败驱动补卡（已完成，见 [REV-LICENSE-POSTMORTEM.md](REV-LICENSE-POSTMORTEM.md)）**：新增 `re-dynamic/unicorn-sigtrap-trace-gates.md`（Unicorn SIGTRAP/TF 轨迹 + 环境/syscall 语义 + 输入门 + Feistel/线性/8→4 降维/查表枚举）与 `re-dynamic/whitebox-cipher-vm-hybrid.md`（Chow/T-box 白盒 + 受保护 VM + 全局状态/验收边界）；补强 `trap-trace`、`verification-decoy` 与路由/监督规则；Ghidra RPC venv 已修复。
 3. **工具 preflight**：Ghidra RPC daemon、headless、z3/angr、Unicorn、pwndbg/gdb、strace、Frida 等纳入开题检查；RPC 修复后做一次真实 daemon 健康验证。
 4. **扩大基准**：QWB 2023–2025 Reverse、其他高难赛事；记录“是否解出/活跃时间/卡点/人工/卡选择”；把 E2 证据绑定到具体卡（如 `firmware-keymat-ota`、`trap-trace-instruction-decrypt`、`elf-loader-slack-iframe`）。
 5. **公平对比**：如需“单发”成绩，关闭 supervisor guidance 或记录 steer 次数；保持“不读 WP/不联网/原程序验证”不变。

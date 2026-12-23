@@ -2,7 +2,7 @@
 
 日期：2026-12-22/23。基于当前 `method-index.json`（转化收尾后 299 methods / 234 injectable；Rev 部分不变）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录；**2026 强网杯三题已做可见盲测，结果见 §2.1 与 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md)**。结论先说：
 
-- **方法卡转化**：Rev 技术方法卡已基本全部为 injectable（63 张 / 约 320.5 KB）；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
+- **方法卡转化**：Rev 技术方法卡已全部为 injectable（**65 张 / 约 342.0 KB**）；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
 - **强网杯逆向“游刃有余”**：**目前仍不能承诺**。2026 强网杯 3 题盲测 **2/3 解出**（ELFStudy 17.3 分钟；firmware 活跃约 18–20 分钟；license 白盒+反调试+SIGTRAP/TF 自修改 VM 在 95 分钟时间盒内未解出），见 §2.1。对加载期 ELF/IFUNC 与多架构固件/OTA 已有实战证据；对最高组合难度（白盒密码 + 异常驱动 VM + 反调试）仍缺深度与更优卡选择。
 
 ## 1. 当前逆向卡片库存
@@ -15,10 +15,10 @@
 | `ghidra-core` | 8 | 42.0 | 10 | 45.2 | 87.2 | injectable：headless、RPC commands、scripting、PyGhidra、Windows PowerShell、evidence/ledger（含 2 张 125B 入口卡）；root：ghidra-rpc README/docs/flows/install/internals/quickstart/troubleshooting/VENDOR |
 | `re-unpack` | 2 | 4.7 | 0 | 0 | 4.7 | unpack playbook、工具入口 |
 | `android-re` | 4 | 15.8 | 0 | 0 | 15.8 | APK triage、DEX 索引、smali、tools |
-| **Rev 合计** | **63** | **320.5** | **10** | **45.2** | **365.7** | 另有 PWN 66 张、Web 等跨域卡可辅助（如 kernel/windows/JS） |
+| **Rev 合计** | **65** | **342.0** | **10** | **45.2** | **387.2** | 另有 PWN 66 张、Web 等跨域卡可辅助（如 kernel/windows/JS）；65 injectable 含本次失败复盘新增 2 张 |
 
 - `ghidra-core` 的 10 张 root 是 **ghidra-rpc 引擎文档**（VENDOR、README、install、internals、quickstart、troubleshooting、android-apk/patch-analysis/binary-audit/vulnerability-research flows），用于工具执行/运维，刻意保留为按需读，不属于“遗漏的逆向方法卡”。其中 patch-analysis/Android/binary-audit flow 可在对应任务按需读取；若需要完全注入化，可将其提炼为短工具卡，但不是当前主要瓶颈。
-- 63 张 Rev 方法卡平均约 5.1 KB；最大的 `ghidra-static/ctf-patterns` 约 26.8 KB，其次 `re-dynamic/trap-trace-instruction-decrypt` 约 13.6 KB、`ghidra-core/rpc-commands` 约 13.1 KB、`re-triage/firmware-keymat-ota` 约 11.4 KB；整体单题加载不会接近 128 KiB 上限（Rev 两三大卡通常 20–40 KB）。
+- 65 张 Rev 技术方法卡平均约 5.3 KB；最大的 `ghidra-static/ctf-patterns` 约 26.8 KB，其次 `re-dynamic/trap-trace-instruction-decrypt` 约 13.6 KB、`ghidra-core/rpc-commands` 约 13.1 KB、`re-triage/firmware-keymat-ota` 约 11.4 KB；整体单题加载不会接近 128 KiB 上限（Rev 两三大卡通常 20–40 KB）。
 
 ## 2. 2026 强网杯 Reverse 覆盖对照
 
@@ -28,7 +28,7 @@
 |---|---|---|
 | `Reverse1_ELFStudy` | 程序伪装成 ELF 查看器；真正的校验函数加密藏在 **LOAD 段尾页 slack**；用 `Elf64_Rela` + COPY + `STT_GNU_IFUNC` 在 `ld.so` 加载期执行自解密 stub；静态恢复校验 / 输入语义 | `ghidra-static/references/elf-loader-slack-iframe`；辅助 `re-dynamic`/`ghidra-static` 常规静态、`x86-edge-semantics`、`pcode-width-contracts`、`decompiler-pitfalls` 等 |
 | `Reverse2_firmware` | x86-64 主程序 + RISC-V 固件 + OTA 包的双固件信任链；keymat 提取、OTA 分段、SM4-CTR/SM3 派生与 flag 解密 | `re-triage/references/firmware-keymat-ota`；辅助 `re-triage/firmware`、`ghidra-static/classic-crypto`、`crypto-ident` |
-| `Reverse3_license` | SIGTRAP/单步异常逐条解密隐藏指令；环境/系统调用/输入混入解密状态；Unicorn 轨迹；Feistel/线性混合 + 约束枚举/查表 | `re-dynamic/references/trap-trace-instruction-decrypt`；辅助 `unicorn-harness`、`vm-state-inversion`、`transform-pipelines`、`state-fingerprint-oracle`、`symbolic-model-checks` |
+| `Reverse3_license` | SIGTRAP/单步异常逐条解密隐藏指令；环境/系统调用/输入混入解密状态；Unicorn 轨迹；Feistel/线性混合 + 约束枚举/查表 | `re-dynamic/references/trap-trace-instruction-decrypt`、`unicorn-sigtrap-trace-gates`、`whitebox-cipher-vm-hybrid`；辅助 `unicorn-harness`、`vm-state-inversion`、`transform-pipelines`、`state-fingerprint-oracle`、`symbolic-model-checks` |
 
 结论：**2026 强网杯已出现的 3 类高难逆向（加载期壳/IFUNC、跨架构固件+OTA+国密、异常驱动自修改+约束恢复）在方法卡层面都有明确对应的专门卡片**，不是只有泛泛的“ELF 逆向/固件逆向”。这说明 Rev 卡片并非停留在入门/训练数据级，而是已经针对 QWB 难题做过 WP 蒸馏。
 
@@ -42,7 +42,7 @@
 | Reverse2 firmware | **解出** | 活跃约 18–20 分钟（triage ~2 min + 恢复后 ~16–18 min）；墙钟 137 min 因 host 排队/pause | 原 `fw_a` 输出 `twin-fw: verification ok`；30B OTA 载荷独立 SM4-CTR 解密；注入 `firmware-keymat-ota` |
 | Reverse3 license | **未解出（95 分钟时间盒）** | solver 活跃 ~96 分钟 | 白盒 AES + anti-debug + SIGTRAP/TF 单步自修改 VM；未取得/验证 flag，如实 blocked；阶段二未注入 `trap-trace-instruction-decrypt` |
 
-**结论**：2/3 解出；加载期/多架构固件类已达到“有实战证据”的水平；`license` 组合难度在 95 分钟内未解出，**不能称游刃有余**。测试同时暴露并已处理：① `trap-trace-instruction-decrypt` 映射卡未被阶段二计划选中（已加 `re-dynamic` 路由与 `ctf-supervisor` 规则）；② Ghidra RPC venv 缺 `ghidra_rpc` 模块（已从本地 engine editable 安装修复，headless 回退有效）；③ host `maxParallel=1` 导致多题排队开销，benchmark 应显式串行或独立并发 host；④ supervised 内部 guidance 存在，E2 证据需注明非纯单发。
+**结论**：2/3 解出；加载期/多架构固件类已达到“有实战证据”的水平；`license` 组合难度在 95 分钟内未解出，**不能称游刃有余**。测试同时暴露并已处理：① `trap-trace-instruction-decrypt` 映射卡未被阶段二计划选中（已加 `re-dynamic` 路由与 `ctf-supervisor` 规则）；② Ghidra RPC venv 缺 `ghidra_rpc` 模块（已从本地 engine editable 安装修复，headless 回退有效）；③ host `maxParallel=1` 导致多题排队开销，benchmark 应显式串行或独立并发 host；④ supervised 内部 guidance 存在，E2 证据需注明非纯单发。**失败复盘后已补 2 张 Rev 卡**：`re-dynamic/unicorn-sigtrap-trace-gates`（Unicorn 轨迹/环境语义/输入门/Feistel-8→4 降维/查表枚举）与 `re-dynamic/whitebox-cipher-vm-hybrid`（Chow/T-box + 保护 VM + g_acc/session/fold 验收边界），并把 `Reverse3_license` WP 映射、路由与监督规则更新；详见 [REV-LICENSE-POSTMORTEM.md](REV-LICENSE-POSTMORTEM.md)。
 
 ## 3. 为什么还不能说“游刃有余”
 

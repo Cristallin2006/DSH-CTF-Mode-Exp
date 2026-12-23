@@ -48,6 +48,8 @@ GDB 用于断点、内存与控制流；Frida 用于真实进程插桩；Qiling 
 | [进程与结果观察](references/process-observation.md) | 同名/fork worker、模块 load bias、现存输出及动态结果的来源/接受边界 |
 | [Windows 调试通道](references/windows-debug-channel.md) | **用户态** PE 原生异常、寄存器、栈快照、进程缓解查询或后端语义差异；内核驱动/KD/PDB 走 pwn-exploit 的 Windows 内核实验卡 |
 | [异常驱动的自修改代码分析与分层校验建模](references/trap-trace-instruction-decrypt.md) | 观察到 SIGTRAP/TF/单步异常/异常驱动自修改代码、VM/JIT 与校验耦合、反调试/白盒组合时；与 re-triage/anti-analysis、ghidra-static/runtime-dependent-verifier 配合 |
+| [SIGTRAP/TF 自修改 VM：Unicorn 轨迹提取与输入门恢复](references/unicorn-sigtrap-trace-gates.md) | 需要从异常驱动 VM 提取完整明文轨迹、校准环境/syscall/TF 语义、枚举输入相关解密门并闭合 Feistel/线性/枚举约束时；与 trap-trace、unicorn-harness 配合 |
+| [白盒密码与受保护 VM 混合题：分层建模、等价 oracle 与验收边界](references/whitebox-cipher-vm-hybrid.md) | 出现白盒 T-box/S 盒/大表 + g_acc/session/fold/完整性哈希 + 受保护 VM/输入门多层验收时；先分层并用原生 oracle 校准 |
 | [符号模型与反例](references/symbolic-model-checks.md) | 局部符号执行、状态初始化、分支/等价性查询与求解结果解释 |
 | `references/js-antidebug.md` | CTF web/misc 遇到混淆 JS / 浏览器反调试时（混淆分类、反调试四件套中和模板、Node vm 沙箱脱 eval 链） |
 | `references/js-env-rebuild.md` | JS 肯跑之后的下一步：补环境最小 stub、webpack 抠模块、Node 本地复现并对照浏览器输出 |

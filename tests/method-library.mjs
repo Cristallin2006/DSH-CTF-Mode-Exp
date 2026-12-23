@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 299, 'method count');
+check(index.methods.length === 301, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 325, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 327, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 234, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 236, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('325 skill markdown files classified (299 methods, 18 skill entries, 8 case libraries)');
-checks.push('234 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('327 skill markdown files classified (301 methods, 18 skill entries, 8 case libraries)');
+checks.push('236 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -67,6 +67,8 @@ check(webWaveBCards.every(name => methods.get('ctf-web/references/' + name)?.inj
 const webWaveCCards = ['websocket-realtime-protocols','cloud-ssrf-internal-chains','dependency-confusion-ci-supply-chain','browser-extension-reverse'];
 check(webWaveCCards.every(name => methods.has('ctf-web/references/' + name)), 'Wave C realtime/cloud/supply-chain/extension cards indexed');
 check(webWaveCCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave C cards are injectable');
+const revPostmortemRefs = ['unicorn-sigtrap-trace-gates','whitebox-cipher-vm-hybrid'];
+check(revPostmortemRefs.every(name => methods.has('re-dynamic/references/' + name) && methods.get('re-dynamic/references/' + name)?.injectable === true), 'license postmortem Rev cards indexed and injectable');
 const cryptoRefs = ['rsa-attacks','ecc-and-isogeny','lattice-lwe-pq','prng-lfsr-stream','block-modes-and-hash','classic-dh-exotic','zkp-and-solvers'];
 const miscRefs = ['encodings-media','python-bash-jails','games-vms-constraints','dns-linux-privesc','rf-sdr-and-tooling'];
 check(cryptoRefs.every(name => methods.has('ctf-crypto/references/' + name) && methods.get('ctf-crypto/references/' + name)?.injectable === true), 'crypto conversion cards indexed and injectable');
@@ -158,7 +160,8 @@ const casesQueries = [
   ['SSRF PHP session deserialization Redis POP chain', 'ctf-web/references/php-ssrf-session-pop'],
   ['Falcon tree bit flip least squares recovery', 'ctf-crypto/references/falcon-tree-noisy-ls'],
   ['kiosk TOTP component manifest build boundary', 'ctf-misc/references/kiosk-totp-component-build'],
-  ['trap instruction decryption Unicorn execution trace', 're-dynamic/references/trap-trace-instruction-decrypt'],
+  ['trap instruction decryption Unicorn execution trace', 're-dynamic/references/unicorn-sigtrap-trace-gates'],
+  ['SIGTRAP TF 单步异常 自修改代码 反调试 VM', 're-dynamic/references/trap-trace-instruction-decrypt'],
   ['verification success whitebox VM payload decoy', 're-dynamic/references/verification-decoy-triage'],
   ['SQL 注入 盲注 布尔 二阶注入', 'ctf-web/references/sql-injection'],
   ['JWT 算法混淆 none 弱密钥 kid 注入', 'ctf-web/references/auth-jwt'],
@@ -205,6 +208,8 @@ const casesQueries = [
   ['pyjail bash jail 绕过 受限 shell', 'ctf-misc/references/python-bash-jails'],
   ['WASM 游戏 Z3 约束 De Bruijn Brainfuck', 'ctf-misc/references/games-vms-constraints'],
   ['DNS IXFR NSEC 重绑定 Linux 提权 sudo monit', 'ctf-misc/references/dns-linux-privesc'],
+  ['Unicorn SIGTRAP 轨迹 输入相关解密门 浮点常量 -EBADF TF syscall 8 降 4 查表枚举', 're-dynamic/references/unicorn-sigtrap-trace-gates'],
+  ['Chow 白盒 AES T-box g_acc wb_tgt session_state 保护 VM 混合', 're-dynamic/references/whitebox-cipher-vm-hybrid'],
   ['RF SDR IQ QAM CyberChef CTFd API', 'ctf-misc/references/rf-sdr-and-tooling'],
 ];
 for (const [query, expected] of casesQueries) {

@@ -6,7 +6,7 @@
 
 - 审计基线（B1 前）：`method-library/method-index.json`，`catalog_hash = a831dce330bd5f3d74e1726a6a4d3f506766871ff5c75cb15621452e9a71c770`（255 methods / 281 md / 190 injectable / 65 root）。
 - B1–B4 后（2026-12-22）：271 methods / 297 md / **206 injectable** / 65 root；catalog 73；manifest 454；`catalog_hash = 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee`（method-index 哈希，含生成时间）。
-- 转化收尾后（2026-12-22）：**299 methods / 325 md / 234 injectable / 65 root**；catalog 89；manifest 482；`catalog_hash = 6f965da18109219554b3f5b5133e8e77a42e508fb62ca69bf611958ae343b115`；`ctf-web` 47 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md)、[CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md) 与 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
+- 转化收尾后（2026-12-22）：**301 methods / 327 md / 236 injectable / 65 root**；catalog 89；manifest 484；`catalog_hash = 5287e9d10b1824bbcd59198d19e7e12ea56bcc07ab560f58e795a3403e9ed456`；`ctf-web` 47 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md)、[CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md) 与 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要

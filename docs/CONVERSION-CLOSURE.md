@@ -24,7 +24,7 @@
 | `analysis-session` | 4 | 0 | 已全 injectable |
 | `ctf-supervisor` | 0 | 0 | 入口/路由类，无方法卡 |
 | `ctf-mode` | 0 | 0 | 入口/路由类，无方法卡 |
-| **合计** | **234** | **65** | 299 methods / 325 md |
+| **合计** | **236** | **65** | 301 methods / 327 md（含后续 license 复盘 +2 卡） |
 
 > `ctf-forensics` 不在本仓库内，是 profile/全局可用 skill；其磁盘/内存/时间线取证不在本轮 CTF skill 转化范围；本仓库的 pcap 取证由 `traffic-analysis` 承担。
 
@@ -65,7 +65,7 @@
 | `ctf-misc` legacy | 14 | 保留 root 深度模板；5 张新卡覆盖全部主题；`quick-reference` 速查 | 详细配方体量大（248 KB）；同上 |
 | `ghidra-core` engine/vendor | 10 | 保留 root（ghidra-rpc README/docs/flows/install/internals/quickstart/troubleshooting/VENDOR） | 工具实现/运维文档，不是逆向方法卡；按需读；不进入 `skill_plan` |
 
-**结论**：所有**技术方法主题**现在都有可注入方法卡（234 injectable / 299 methods）；剩余 65 root 是“legacy 深度来源/速查索引/vendor 引擎文档”，不是未转化的技术空白。若未来要求“method root 归零”，可把 Web legacy 迁为 case library、crypto/misc 模板移到 docs、ghidra vendor 文档移出 skill；当前不建议，以免丢失深度细节/破坏索引。
+**结论**：所有**技术方法主题**现在都有可注入方法卡（**236 injectable / 301 methods**，含 2 张 license 失败复盘卡）；剩余 65 root 是“legacy 深度来源/速查索引/vendor 引擎文档”，不是未转化的技术空白。若未来要求“method root 归零”，可把 Web legacy 迁为 case library、crypto/misc 模板移到 docs、ghidra vendor 文档移出 skill；当前不建议，以免丢失深度细节/破坏索引。
 
 ## 4. 关于流量分析等其它 skill
 
@@ -77,7 +77,7 @@
 
 ## 5. 验证与计数
 
-- 全库：**299 methods / 325 md / 234 injectable / 65 root**；canonical 32 / legacy 267；catalog 89；manifest 482；`method-index` hash `6f965da18109219554b3f5b5133e8e77a42e508fb62ca69bf611958ae343b115`。
+- 全库：**301 methods / 327 md / 236 injectable / 65 root**；canonical 32 / legacy 269；catalog 89；manifest 484；`method-index` hash `5287e9d10b1824bbcd59198d19e7e12ea56bcc07ab560f58e795a3403e9ed456`。
 - 新卡：12 张、61,569 B（约 60.1 KB）；`ctf-crypto` 16 injectable（79.4 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+ 14 root（248.1 KB）。
 - 私有 eval：36 positive / 34 negative，0 误报（Web 评测集未被 crypto/misc 新卡干扰）。
 - `tests/method-library.mjs`、`tests/knowledge-library.mjs`、`tests/run.py`（24 组）、`tests/ctf-preset.py`（5 项）通过；`cdistill lint` 0 errors；build plan 为空（manifest 已补 12 路径）。
