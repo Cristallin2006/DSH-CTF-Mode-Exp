@@ -132,3 +132,22 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
   6. 用户主攻 steer 到达晚且在停止前未执行；15/30–45 分钟路线检查缺失；题目本身高难（493 块 VM + 加密 WASM + 改造 AES + 3941 步反推）。
 - **已沉淀**：新增 `re-triage/ue-game-route-decoy`（E1）；`ctf-supervisor` 硬规则 22 + 反模式修订；`ctf-mode` 路线检查；`pwn-exploit/decoy-triage`/`re-dynamic/verification-decoy-triage`/`re-triage/SKILL` 交叉链接；eval 路线正/负例；私有 postmortem 与 `src-ue-game-route-postmortem` 台账；运行产物保留。
 - **边界**：新增卡为公开复盘+postmortem 级 E1，未本地复现；不写题名/WP/flag/key/地址/偏移；不把本次失败外推成“所有 UE 题都不看资源”；不把用户提示后的路线修正算作 Solver 能力证据。
+
+## 12. 路线卡验证 run（2026-12-24 21:39–22:57）：方向修正了，但仍无果
+
+- **运行**：用户在新能力（route-decoy 卡 + supervisor 路线闸门）后再次以 clean-room 跑同一 UE5 Android 目标；Solver 活跃约 77 分钟；主会话 311 次调用（177 orchestration、41 read、35 glob、28 grep、16 read_image、5 method_lookup），Solver 158 次（132 bash、14 feedback、6 write、5 read、1 skill）；用户导出并叫停，Solver 已 cancel；无 flag/候选；产物保留在 `triage-8f5c84b1-20261224`。
+- **路线卡确实生效**：主会话读取 `ue-game-route-decoy`，第二阶段 followup 将该卡交给 Solver，明确否决“资产提取优先”，Solver 把 `p.bin`/PuerTS 作为主线（p.bin 44 处、XTEA 26、WASM 15、AES 10、decrypt 14 次）；不再主要是 tile/资源提取。**所以这次不是方向错，而是执行能力/环境不足。**
+- **实际卡点**：
+  1. `p.bin` 结构已确认（16B 头+8B 候选 IV+1408B 密文；8 字节分组/CBC 强拟合），但用 101 个可见元数据派生 key/404 次、769 个去重 key/3076 次 XTEA/TEA/Blowfish CBC/ECB 试解均 0 命中；又试了完成/初始打乱状态派生 key，仍无命中。硬编码 key/loader 不在可见元数据/明文字符串里。
+  2. 原生 `PuzzleScriptHost`/`FlagPanelWidget` 在两 ABI 的 ASCII/UTF-16/UTF-32 字面量 0 命中；`global.ucas` 有 UClass/UFunction 元数据但无函数体；运行中 **Ghidra 不在 PATH**，未做 native 字节码 VM/loader 逆向；于是只能围绕 key 猜测试错。
+  3. 运行态不可用：多种 AVD GPU 后端 guest GLES 最高 3.1（应用要求 3.2），无法观察 p.bin 访问/成功面板。
+  4. UE 工具缺失：无 repak/retoc/FModel/UnrealPak/Oodle；获准下载后拿到 repak v0.2.3/retoc v0.1.5/OodleUE，解出全部 24 文件/11 个 stock PuerTS JS/upbject/WBP/MainMap/tiles/atlas，但其中均无 p.bin/key/XTEA/flag；16 tile 已按序成图，atlas 是成功动画。下载+AVD+资源解码消耗大量预算。
+  5. 真实解法是 493 块 native 字节码 VM + 加密 WASM + 3941 步反推 + 改造 AES 的高难链；没有本地 lab/已验证 recipe，77 分钟 clean-room 无法到达。
+- **根因（与第一次对比）**：第一次是**路线/诱饵失败**；第二次路线已纠正，暴露出**执行层缺口**：native VM/loader/key 逆向、UE 工具链与 ES3.2 运行环境、以及把“知道 p.bin→XTEA→WASM→VM”变成“找到 loader/key、建 VM/WASM 回放与求逆”的具体配方。E1 路线卡能指方向，不能替代这些能力。
+- **教训**：
+  - 不要把“路线卡/闸门”当作解题能力；不要继续用加通用卡来回应高难执行缺口；
+  - 运行前必须先做**环境/工具预检**（Ghidra/RPC、UE/Oodle 工具缓存、ES3.2 设备/模拟器、WASM/Unicorn 工具）；不满足则先补环境或明说 blocked，不要开跑 77 分钟；
+  - key 无依据枚举应早停；预算应集中在 native 加载器/VM 的静态定位/回放，或用真机动态观察；
+  - 主会话 177 次 orchestration/大量 read/glob/read_image 与多轮技术 steer 可能分散；监督应做目标证据/能力闸门而非代猜 key；
+  - 该题属于极难 RE；在没有真机/原生 VM 工具与实战配方前，不建议把它当作日常 clean-room 能力验收题。
+
