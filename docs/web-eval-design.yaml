@@ -98,6 +98,11 @@ existing_injectable_positives:
     expect: ctf-web/references/web-auth-config-ci-cache
     baseline_top1: ctf-web/references/web-auth-config-ci-cache
     baseline_status: pass
+  - id: web-decoy-truth
+    query: "诱饵 假旗 空壳端点 staging token 错误响应 副作用 真值"
+    expect: ctf-web/references/web-decoy-identification
+    baseline_top1: ctf-web/references/web-decoy-identification
+    baseline_status: pass
   - id: web-login-evidence
     query: "登录受阻 密码候选 响应同质 成功判据"
     expect: ctf-web/references/login-evidence

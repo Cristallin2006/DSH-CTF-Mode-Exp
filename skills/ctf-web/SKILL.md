@@ -34,6 +34,7 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 |---|---|
 | SQL/NoSQL 注入（盲注、时间/布尔 oracle、二阶、方言、WAF/解析差异） | `references/sql-injection.md` |
 | WAF / 过滤器 / 白名单 / 401/403 解析差异 | `references/waf-allowlist-differentials.md` |
+| 假旗 / 诱饵 / 空壳端点 / staging 凭据 / 错误响应但已副作用 / flag 载体与权限 / 验收真值 | `references/web-decoy-identification.md` |
 | Elixir/Phoenix/Plug、BEAM 制品、ETS 与调试输出 | `references/elixir-beam-web.md`；已保存制品按需交 re-triage，明确 CRC 参数问题交 ctf-crypto |
 | SSTI 模板注入（Jinja2/Twig/Mako/EJS/ERB/Go/Pongo2 等） | `references/ssti-template-injection.md` |
 | SSRF / URL 解析 / gopher / 云元数据 / PHP Session 链 | `references/url-parse-ssrf.md`、`references/php-ssrf-session-pop.md`、`references/web-proxy-internal-binary.md` |
@@ -150,6 +151,7 @@ bash skills/ctf-web/scripts/web_lab_sandbox.sh --check \
 - [Web 鉴权、动态配置与 CI 缓存信任链安全审计](references/web-auth-config-ci-cache.md)
 - [URL 解析差异导致的 SSRF 风险审计](references/url-parse-ssrf.md)
 - [多层网关解析一致性与权限边界验证](references/gateway-session-boundary.md)
+- [Web 诱饵与假旗识别：来源、权限与真值验证](references/web-decoy-identification.md)
 - [本地 Web 靶场隔离与验证](references/web-local-lab-isolation.md)
 - [Python 类污染与 Perl 符号表污染：跨服务属性复制链](references/class-pollution-flask-perl.md)
 - [浏览器 JS Safe / DevTools 反调试与密码校验恢复](references/client-side-js-safe-devtools.md)

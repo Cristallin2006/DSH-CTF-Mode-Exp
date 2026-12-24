@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T10:55:04.083379+00:00",
+  "generatedAt": "2026-12-24T09:25:03.904923+00:00",
   "wpRoot": "/root/src/qwb2026-wp-repo",
   "caseLibraries": [
     {
@@ -390,7 +390,8 @@
       "files": 3,
       "status": "writeup-present",
       "method_links": [
-        "ctf-web/references/php-ssrf-session-pop"
+        "ctf-web/references/php-ssrf-session-pop",
+        "ctf-web/references/web-decoy-identification"
       ],
       "method_scope": [
         "ctf-web"
@@ -424,7 +425,8 @@
       "files": 3,
       "status": "writeup-present",
       "method_links": [
-        "ctf-web/references/web-parser-trust-and-upload"
+        "ctf-web/references/web-parser-trust-and-upload",
+        "ctf-web/references/web-decoy-identification"
       ],
       "method_scope": [
         "ctf-web"
@@ -441,7 +443,8 @@
       "files": 3,
       "status": "writeup-present",
       "method_links": [
-        "ctf-web/references/php-unserialize-lifecycle"
+        "ctf-web/references/php-unserialize-lifecycle",
+        "ctf-web/references/web-decoy-identification"
       ],
       "method_scope": [
         "ctf-web"
@@ -458,7 +461,8 @@
       "files": 3,
       "status": "writeup-present",
       "method_links": [
-        "ctf-web/references/web-auth-config-ci-cache"
+        "ctf-web/references/web-auth-config-ci-cache",
+        "ctf-web/references/web-decoy-identification"
       ],
       "method_scope": [
         "ctf-web"
@@ -475,7 +479,8 @@
       "files": 3,
       "status": "writeup-present",
       "method_links": [
-        "ctf-web/references/url-parse-ssrf"
+        "ctf-web/references/url-parse-ssrf",
+        "ctf-web/references/web-decoy-identification"
       ],
       "method_scope": [
         "ctf-web"
@@ -492,7 +497,8 @@
       "files": 3,
       "status": "writeup-present",
       "method_links": [
-        "ctf-web/references/gateway-session-boundary"
+        "ctf-web/references/gateway-session-boundary",
+        "ctf-web/references/web-decoy-identification"
       ],
       "method_scope": [
         "ctf-web"

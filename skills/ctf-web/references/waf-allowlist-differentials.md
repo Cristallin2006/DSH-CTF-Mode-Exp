@@ -4,6 +4,8 @@
 
 同一思路也适用于非 HTTP 的表达式/配置/文件解析器：若校验与执行是两遍不同解析实现，见 [两遍解析/校验差异](../../pwn-exploit/references/two-pass-parser-validator-desync.md)。
 
+诱饵、假旗、空壳端点与“错误响应但已产生副作用”的真值判断见 [web-decoy-identification.md](web-decoy-identification.md)。
+
 ## 1. 先定位拒绝发生在哪一层
 
 状态码不是层名。保留一个合法请求和当前失败请求，核对目标代次、网络视角、会话、Host、路径、方法、Content-Type、响应头、重定向和正文。响应需脱敏，凭据用受保护引用。
@@ -79,6 +81,25 @@
 ### SQL、命令、模板与通用字符串过滤器
 
 确定过滤发生在拼接/调用之前还是之后，是拒绝、删除、转义还是规范化；识别是否只执行一次。先用本地函数或无害回显恢复转换函数，再选语法等价形式。禁止词消失不等于最终语义存在，最终语义存在也要回到原目标验证。按入口进入 `../sql-injection.md`、`../server-side-2.md` 或 `../server-side-exec.md`。
+
+### 常见绕过类别速查（按“校验者 vs 最终消费者”）
+
+以下为公开 Web 复盘归纳的通用形态；不写题名/实例/flag。每类先建正常/异常基线，命中判据是原目标上的新能力或状态变化，不是状态码变化。
+
+| 类别 | 校验者看到的 | 最终消费者使用的 | 常见形态与最小验证 | 专题 |
+|---|---|---|---|---|
+| URL authority | host 被非法字符/反斜杠截断后命中白名单 | 按 userinfo 规则从最后一个 `@` 切分，实际连向另一主机/端口 | 白名单域名 + `\` + `@` 内网目标；HTTP 与 WebSocket 升级分别对照；以实际连接目标/回显证明 | [url-parse-ssrf.md](url-parse-ssrf.md)、[gateway-session-boundary.md](gateway-session-boundary.md) |
+| 静态资源后缀放行 | 路径/后缀命中静态白名单（常见 `.js`/图片等） | 路由仍把请求交给受保护 API，且方法/前缀未受约束 | 受保护路径尾部加静态后缀；换方法/加查询参数；验证是否进入业务处理器而非静态 404 | [web-auth-config-ci-cache.md](web-auth-config-ci-cache.md) |
+| 空白/控制字符规范化 | 网关按原始帧或未规范化字节做命令前缀/黑名单检查 | 后端先 strip/split/Unicode 空白归一化再分派命令 | `\x0b` 等控制空白、制表/换行/不换行空格；同一命令换空白位置/分段；后端须独立鉴权 | [gateway-session-boundary.md](gateway-session-boundary.md) |
+| SQL 引号/关键字 | 应用只做单引号翻倍或词级黑名单 | 数据库按方言把反斜杠/E-string 当转义，或按表达式语法求值 | 应用 `'`→`''` 与 DB `E'...'` 反斜杠冲突；关键字被禁时用比较、`IS NOT NULL`、字符串函数、`$$...$$`、`OFFSET` 组成谓词；注意 HTTP 编码层是否把反斜杠丢了 | [sql-injection.md](sql-injection.md)、[web-parser-trust-and-upload.md](web-parser-trust-and-upload.md) |
+| 上传多解析器 | 只按 MIME、后缀或图片解码结果校验 | 按落盘名/扩展名交给模板/脚本引擎，或另一组件读取全部字节 | 显式 `Content-Type` 与 `filename` 不一致；PNG+JSP 等 polyglot（图片解析器在 IEND 停止、脚本引擎读全文）；检查落盘内容、访问路径、解释器 | [web-parser-trust-and-upload.md](web-parser-trust-and-upload.md)、[code-exec-language-specific.md](code-exec-language-specific.md) |
+| 命令包装/过滤 | 只过滤 `..`/少数危险词，或只看命令前段 | `sh -c` 包装器先解析整行再 `exec`；命令替换在 exec 前求值 | `exec cp ... %s` 中 `;` 被 exec 吞掉，`$()` 在提权后先求值；用无害身份/标记命令验证，注意 `exec` 语义与有效 uid | [web-parser-trust-and-upload.md](web-parser-trust-and-upload.md)、[code-exec-language-specific.md](code-exec-language-specific.md) |
+| 批量索引/类型分支 | 构建/校验阶段与执行阶段使用不同数组或类型处理 | 执行仍按原始下标取 handler；数组分支安全、字符串分支拼接 | 用可失败操作让数组错位；嵌套批量放大；用只读接口/回显确认参数落到哪个 handler | [web-batch-trust-boundaries.md](web-batch-trust-boundaries.md) |
+| 状态/缓存 | 校验时状态干净或只看当前请求 | 写后缓存未失效、空密钥/换行注入会话、规范化路径缓存键冲突、恢复脚本被信任 | 写后立即读的旧快照；规范形式相同的不同目录串触发重新解析；缓存恢复执行归档脚本；用状态前后对照 | [web-batch-trust-boundaries.md](web-batch-trust-boundaries.md)、[web-auth-config-ci-cache.md](web-auth-config-ci-cache.md) |
+| 表达式/反射 | 语法黑名单禁 `.`、函数名或标识符 | 下标/属性访问与返回值调用仍可触达运行时对象图 | 字符串键属性、类型→基类→子类→模块全局；先核对名称/下标再取能力；按实际求值器能力矩阵验证 | [gateway-session-boundary.md](gateway-session-boundary.md) |
+| 响应与副作用时序 | 应用返回业务错误/类型错误/500 | 副作用（析构、Hook、写文件、重放、命令）已在此前发生 | 错误响应后检查文件/缓存/状态变化；无害输入负对照；不要以错误类型判断“未进入危险路径” | [php-unserialize-lifecycle.md](php-unserialize-lifecycle.md)、[web-decoy-identification.md](web-decoy-identification.md) |
+
+绕过只证明“存在差异”；仍需证明到达目标能力、权限边界与原程序/平台验收。不要因 403 消失、200、500、无回显或单次 payload 失败就下结论；失败要归因到语法/上下文/时序/清理/修复。
 
 ## 5. 请求成本与停止条件
 

@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 308, 'method count');
+check(index.methods.length === 309, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 334, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 335, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 243, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 244, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('334 skill markdown files classified (308 methods, 18 skill entries, 8 case libraries)');
-checks.push('243 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('335 skill markdown files classified (309 methods, 18 skill entries, 8 case libraries)');
+checks.push('244 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -91,6 +91,7 @@ const nonPwn = [
   'ctf-web/references/web-parser-trust-and-upload',
   'ctf-web/references/php-unserialize-lifecycle',
   'ctf-web/references/web-auth-config-ci-cache',
+  'ctf-web/references/web-decoy-identification',
   'ctf-web/references/url-parse-ssrf',
   'ctf-web/references/gateway-session-boundary',
   'ctf-crypto/references/falcon-tree-noisy-ls',
@@ -107,10 +108,12 @@ const nonPwn = [
   're-triage/references/firmware-keymat-ota',
   're-dynamic/references/trap-trace-instruction-decrypt',
 ];
-check(nonPwn.every(id => methods.has(id)), '21 non-PWN cards indexed');
+check(nonPwn.every(id => methods.has(id)), '22 non-PWN/cross-cut Web cards indexed');
 checks.push('24 new WP method cards indexed across web/crypto/misc/reverse plus 3 PWN cards');
 check(methods.has('re-dynamic/references/verification-decoy-triage'), 'reverse cross-cut decoy card indexed');
 checks.push('reverse cross-cut verification-decoy card indexed');
+check(methods.has('ctf-web/references/web-decoy-identification') && methods.get('ctf-web/references/web-decoy-identification')?.injectable === true, 'web cross-cut decoy/ground-truth card indexed and injectable');
+checks.push('web cross-cut decoy/ground-truth card indexed and injectable');
 
 const original = [
   'tls-callback-psk','big-endian-uclibc','blind-oracle','gc-managed-runtime','js-engine-bytecode','protocol-data-only','decoy-triage','jit-sandbox','kvm-ioctl','kernel-no-attachment','heap-nibble','blind-forgery','qemu-device','threaded-queue','two-stage-service','leak-finding','browser-pwn',
@@ -432,6 +435,29 @@ for (const [query, expected] of gctfWebLookalikes) {
 }
 checks.push('GCTF2025 Web cards rank first for representative class-pollution/JS-safe/XSSI/SCF-race/charset/readObject/isolation queries; base XSS/deserialization/prototype/XS-Leaks/encodings/parser/WAF/signing queries keep intended top-1');
 checks.push('Web B1-B4 cards rank first for representative auth/JWT/OAuth/SQLi/SSTI/XXE/LFI/GraphQL/XSS/cache/deser/prototype/code-exec/multistage/CVE/Web3 queries; WAF/SQLi/OAuth/auth-access/SAML/PHP-deser/format-shell/QEMU/multistage/Next.js/proxy/Windows lookalikes respect cross-domain exclusions');
+const webDecoyQueries = [
+  ['诱饵 假旗 空壳端点 staging token 错误响应 副作用 flag 载体 真值', 'ctf-web/references/web-decoy-identification'],
+  ['red herring fake flag build-time decoy runtime flag ground truth', 'ctf-web/references/web-decoy-identification'],
+  ['decoy flag carrier permission env metadata pod spec error response side effect', 'ctf-web/references/web-decoy-identification'],
+  ['假 flag HTML comment staging token 空壳端点 404 诱饵 真值', 'ctf-web/references/web-decoy-identification'],
+];
+for (const [query, expected] of webDecoyQueries) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'QWB decoy/ground-truth top result for: ' + query);
+}
+const webDecoyLookalikes = [
+  ['verification success whitebox VM payload decoy', 're-dynamic/references/verification-decoy-triage'],
+  ['PHP 反序列化 对象生命周期 POP 链', 'ctf-web/references/php-unserialize-lifecycle'],
+  ['SSRF 云元数据 IMDSv2 gopher Redis Docker K8s 内网', 'ctf-web/references/cloud-ssrf-internal-chains'],
+  ['WAF 白名单 解析差异 401 403', 'ctf-web/references/waf-allowlist-differentials'],
+  ['SQL 注入 盲注 布尔 二阶注入', 'ctf-web/references/sql-injection'],
+  ['批量执行器 错位 高权限 服务 信任边界', 'ctf-web/references/web-batch-trust-boundaries'],
+];
+for (const [query, expected] of webDecoyLookalikes) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'QWB decoy lookalike top result for: ' + query);
+}
+checks.push('Web decoy/ground-truth card ranks first for decoy/fake-flag/staging/error-side-effect/carrier queries; reverse decoy-triage, PHP lifecycle, cloud SSRF, WAF, SQLi and batch-boundary queries keep intended top-1');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');
 check(!restricted.matches.some(match => match.id.includes('/advanced-exploits')), 'case libraries excluded from restricted search');

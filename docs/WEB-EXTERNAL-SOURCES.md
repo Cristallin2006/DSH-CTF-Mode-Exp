@@ -146,9 +146,17 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 - 本轮属于**源码/会话/WP 复盘补卡**，不复制 WP 原文、题目叙述、flag 或 payload；卡片为 E1/session-or-WP-derived；无题名、WP、flag、实例地址。
 - 许可：challenge 与公开 WP 为 Apache-2.0；仅作机制对照与本地验证，卡片为原创综合；私有 `capability-sources/web/gctf2025-source-ledger.yaml` 记录来源/hash/commit。
 - 重要工程教训：本地复现时若只隔离题面实例、不隔离 Web 进程，`static_folder`/任意文件读等会读到宿主 `/flag` 或私有 runtime，制造假解；加入 `web_lab_sandbox.sh` 与“捷径回归”流程，并先按部署源码确认 flag 路径（MYTHOS 为后端 cwd `./flag.txt`，不是 `/flag`）。
-- 当前全库：308 methods / 334 md / 243 injectable / 65 root；catalog 89；manifest 492；ctf-web 54 injectable + 22 root。
+- 当前全库（QWB 2026 Web WP 二次审计后）：309 methods / 335 md / 244 injectable / 65 root；catalog 89；manifest 493；ctf-web 55 injectable + 22 root。
 
 ## 10. 2026-12-23 短板资料补强（Gap Sources）
 
 针对 GCTF 2025 Web 评估暴露的短板（客户端 SCF/salt/PRNG 竞态、浏览器 CVE/XSSI/`file://`、Java 自定义 `readObject` + 离线构建），已新增 [WEB-GAP-SOURCES.md](WEB-GAP-SOURCES.md)：按许可分层整理官方 WP/公告/Bugzilla/白皮书/研究工具/浏览器归档与 Maven 构建可用性，并记录本地复现前置（SCF 主机/通配 HTTPS、Firefox 138.0.4、Chrome for Testing、CoreNLP Maven jar/models）、许可边界（CoreNLP GPLv3；无 license/CC BY-NC 仅参考）与关闭顺序。同步深化 `client-side-scf-salt-race`、`xssi-error-prototype-file`、`java-custom-readobject-gadget` 三张已有卡（补资料/版本边界/工具链/负对照），不新增题名/WP/flag，不复制外部代码。私有 pin/commit/可用性见 `capability-sources/web/gap-sources-2026-12-23.yaml`。
+
+## 11. QWB 2026 Web WP 二次审计（2026-12-24）
+
+来源：[ThanatosXingYu/qwb2026s10_writeups](https://github.com/ThanatosXingYu/qwb2026s10_writeups)（本地 `/root/src/qwb2026-wp-repo` @ `aa15e7b`；无显式 LICENSE，仅参考不复制）及交叉核对 [aihaiqi/helium-ctf](https://github.com/aihaiqi/helium-ctf)（license NOASSERTION）、[chizuru666/qwb2026-writeups](https://github.com/chizuru666/qwb2026-writeups)、[ruidexiaomi/qwb2026-ctf-writeups](https://github.com/ruidexiaomi/qwb2026-ctf-writeups)、[CTF-Archives/2026-qwbs10-quals](https://github.com/CTF-Archives/2026-qwbs10-quals)、[先知社区 93394](https://xz.aliyun.com/news/93394)、[CN-SEC 5548848](https://cn-sec.com/archives/5548848.html)（版权文章，仅参考）。8/9 Web 有公开 WP；Web1 BlindReview（12 队解出）未找到可靠公开 WP，不臆测。
+
+- 既有 2026-12-18 WP pass（commit `2d8388b`）已将 8 道 Web 主链映射到 8 张卡；本轮二次审计新增跨题 `web-decoy-identification`（诱饵/假旗/空壳端点/staging 凭据/错误响应与副作用/载体权限/验收真值），把“绕过类别速查”补入 `waf-allowlist-differentials`，并给 `url-parse-ssrf`、`cloud-ssrf-internal-chains`、`gateway-session-boundary`、`web-auth-config-ci-cache`、`web-parser-trust-and-upload`、`php-unserialize-lifecycle`、`php-ssrf-session-pop`、`web-batch-trust-boundaries`、`web-proxy-internal-binary` 补具体形态；`ctf-web/SKILL.md` 路由行与 `ctf-supervisor` 规则 21 同步。
+- 学习地图与逐题链/绕过/诱饵表见 [WEB-QWB2026-WP-ANALYSIS.md](WEB-QWB2026-WP-ANALYSIS.md)；私有来源/许可/覆盖与 BlindReview 缺口见 `capability-sources/web/qwb2026-wp-sources.yaml`。
+- 当前全库：309 methods / 335 md / 244 injectable / 65 root；manifest 493；`catalog_hash = 310e577fff6048831d33858bda5e0c1c5428cf9dc421cc9691951c01788f2ff2`；`ctf-web` 55 injectable + 22 root。
 

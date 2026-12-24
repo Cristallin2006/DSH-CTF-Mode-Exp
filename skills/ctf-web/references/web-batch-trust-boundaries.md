@@ -2,6 +2,8 @@
 
 **适用场景：** 适用于带有批量请求、动态路由、参数白名单、缓存/快照、副作用 Hook、后台文件编辑器及内网管理服务的 PHP/脚本类 Web 应用安全评估。
 
+相关：诱饵/假旗、空壳端点与“错误响应但已副作用”的真值判断见 [web-decoy-identification.md](web-decoy-identification.md)；绕过差异的通用诊断见 [waf-allowlist-differentials.md](waf-allowlist-differentials.md)。
+
 ## 1. 识别信号/前提
 
 - **批量执行器存在多阶段处理：**

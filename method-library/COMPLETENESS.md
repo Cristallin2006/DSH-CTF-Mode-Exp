@@ -1,12 +1,12 @@
 # Experimental CTF method library: completeness report
 
-- Generated: 2026-12-23T10:55:04.083379+00:00
-- Skills markdown files: 334 (method entries 308, skill entries 18, case libraries 8, unclassified 0)
+- Generated: 2026-12-24T09:25:03.904923+00:00
+- Skills markdown files: 335 (method entries 309, skill entries 18, case libraries 8, unclassified 0)
 - WP writeups: 41 (PWN 17), all PWN WPs mapped: True
 - Non-PWN WP writeups: 24, all mapped: True
 - No-substantive-WP cases (unsolved/trivial; mapped to generic base methods): Crypto6_crp-11741, Misc6_问卷调查, Web1_BlindReview
 - PWN method-card references: 66 (17 original cards preserved: True; new 3 cards present: True)
-- Injects with skill_plan references/*.md: 243; non-injectable root files (retained in catalog for discovery): 65
+- Injects with skill_plan references/*.md: 244; non-injectable root files (retained in catalog for discovery): 65
 - Duplicate method IDs: 0; dangling method paths: 0
 
 ## Method/case boundary
@@ -52,13 +52,13 @@ Case-library files (excluded from method_lookup):
 |---|---|
 | `Web1_BlindReview` | `ctf-web/references/core-observations`, `ctf-web/references/differential-diagnostics` |
 | `Web2_cwp` | `ctf-web/references/web-batch-trust-boundaries` |
-| `Web3_ezphp` | `ctf-web/references/php-ssrf-session-pop` |
+| `Web3_ezphp` | `ctf-web/references/php-ssrf-session-pop`, `ctf-web/references/web-decoy-identification` |
 | `Web4_ezstar` | `ctf-web/references/web-proxy-internal-binary` |
-| `Web5_ezcms` | `ctf-web/references/web-parser-trust-and-upload` |
-| `Web6_Crack a Little Smile` | `ctf-web/references/php-unserialize-lifecycle` |
-| `Web7_fault_web_and_fault_hash` | `ctf-web/references/web-auth-config-ci-cache` |
-| `Web8_vaultlink` | `ctf-web/references/url-parse-ssrf` |
-| `Web9_vaultlink_revenge` | `ctf-web/references/gateway-session-boundary` |
+| `Web5_ezcms` | `ctf-web/references/web-parser-trust-and-upload`, `ctf-web/references/web-decoy-identification` |
+| `Web6_Crack a Little Smile` | `ctf-web/references/php-unserialize-lifecycle`, `ctf-web/references/web-decoy-identification` |
+| `Web7_fault_web_and_fault_hash` | `ctf-web/references/web-auth-config-ci-cache`, `ctf-web/references/web-decoy-identification` |
+| `Web8_vaultlink` | `ctf-web/references/url-parse-ssrf`, `ctf-web/references/web-decoy-identification` |
+| `Web9_vaultlink_revenge` | `ctf-web/references/gateway-session-boundary`, `ctf-web/references/web-decoy-identification` |
 | `Crypto1_frozen` | `ctf-crypto/references/falcon-tree-noisy-ls` |
 | `Crypto2_vmshare` | `ctf-crypto/references/custom-cipher-lane-mitm` |
 | `Crypto3_hoRRibleRing` | `ctf-crypto/references/ring-lwe-search` |
@@ -87,7 +87,8 @@ Case-library files (excluded from method_lookup):
 
 ## Notes
 
-- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), the reverse cross-cut verification-decoy triage card, the Web B1-B4 injectable conversion cards (auth/access, JWT/JWE, OAuth/SAML/CORS, SQLi/NoSQL; SSTI, XXE, LFI/path traversal, GraphQL; client-side XSS/CSP, cache/smuggling, Java/Python/.NET deserialization, Node prototype pollution, language code execution, multi-stage auth chain, CVE patterns, Web3), the Wave A external high-difficulty cards (HTTP desync/HTTP2-3, XS-Leaks, framework cache chains, ORM leaks, error-based SSTI, parser/Unicode differentials), the Wave B external high-difficulty cards (OAuth/SAML advanced, single-packet race, account takeover/business logic, .NET/SOAP, DB protocol/JDBC/Cypher, client signing/WebAuthn), the Wave C realtime/cloud/supply-chain/extension cards (WebSocket/SSE, cloud SSRF/internal chains, dependency confusion/CI supply chain, browser extension reverse), the crypto/misc conversion cards (RSA, ECC/isogeny, lattice/LWE/PQ, PRNG/LFSR/stream, block/hash, classic/DH/exotic, ZKP/solvers, encodings/media, Python/Bash jails, games/VMs, DNS/Linux privesc, RF/SDR/tooling), the license-failure postmortem cards (Unicorn SIGTRAP trace/gates; whitebox cipher + protected VM hybrid), the GCTF 2025 Web session/WP cards (local Web lab isolation, Python class pollution + Perl symbol table, JS safe/DevTools anti-debug, XSSI Error prototype/file://, shared secure-origin shim salt race, response charset XSS, Java custom readObject gadget), all other skill references, and the analysis/engineering references.
+- The method catalog indexes every skill markdown reference file that is not a skill entry or a private case library; this includes the 17 original PWN cards, the 24 newly added WP method cards (3 PWN + Web 8 / Crypto 5 / Misc 5 / Reverse 3), the reverse cross-cut verification-decoy triage card, the Web cross-cut decoy/ground-truth identification card (added in the 2026-12-24 QWB 2026 Web WP audit), the Web B1-B4 injectable conversion cards (auth/access, JWT/JWE, OAuth/SAML/CORS, SQLi/NoSQL; SSTI, XXE, LFI/path traversal, GraphQL; client-side XSS/CSP, cache/smuggling, Java/Python/.NET deserialization, Node prototype pollution, language code execution, multi-stage auth chain, CVE patterns, Web3), the Wave A external high-difficulty cards (HTTP desync/HTTP2-3, XS-Leaks, framework cache chains, ORM leaks, error-based SSTI, parser/Unicode differentials), the Wave B external high-difficulty cards (OAuth/SAML advanced, single-packet race, account takeover/business logic, .NET/SOAP, DB protocol/JDBC/Cypher, client signing/WebAuthn), the Wave C realtime/cloud/supply-chain/extension cards (WebSocket/SSE, cloud SSRF/internal chains, dependency confusion/CI supply chain, browser extension reverse), the crypto/misc conversion cards (RSA, ECC/isogeny, lattice/LWE/PQ, PRNG/LFSR/stream, block/hash, classic/DH/exotic, ZKP/solvers, encodings/media, Python/Bash jails, games/VMs, DNS/Linux privesc, RF/SDR/tooling), the license-failure postmortem cards (Unicorn SIGTRAP trace/gates; whitebox cipher + protected VM hybrid), the GCTF 2025 Web session/WP cards (local Web lab isolation, Python class pollution + Perl symbol table, JS safe/DevTools anti-debug, XSSI Error prototype/file://, shared secure-origin shim salt race, response charset XSS, Java custom readObject gadget), all other skill references, and the analysis/engineering references.
 - WP entries store paths and hashes, not WP content; no WP flag or writeup is returned by method_lookup.
 - The 17 original PWN card bodies are preserved unchanged; the WP pass adds 24 WP method cards plus reverse cross-cut triage, and the catalog/audit rather than rewriting existing methods. Web B1-B4 add curated injectable references from root legacy material; Wave A adds modern external-research cards with version/applicability boundaries; root legacy files remain non-injectable discovery/case sources.
 - Web1/Crypto6 have no solved writeup content and Misc6 is a survey; they remain ledger entries with generic top-level method links (no fabricated WP method).
+- The 2026-12-24 QWB 2026 Web WP audit adds one cross-cut decoy/ground-truth card plus concrete bypass/decoy refinements to existing Web cards; Web3/5/6/7/8/9 map to it as a secondary card. Web1 BlindReview still has no public WP; it is not fabricated.

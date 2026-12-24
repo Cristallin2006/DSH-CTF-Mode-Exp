@@ -8,6 +8,7 @@
 - B1–B4 后（2026-12-22）：271 methods / 297 md / **206 injectable** / 65 root；catalog 73；manifest 454；`catalog_hash = 345bcae03191ef6833101371bc9732e0450707552f6415ae84e17a267c3965ee`（method-index 哈希，含生成时间）。
 - 转化收尾后（2026-12-22）：**301 methods / 327 md / 236 injectable / 65 root**；catalog 89；manifest 484；`catalog_hash = 5287e9d10b1824bbcd59198d19e7e12ea56bcc07ab560f58e795a3403e9ed456`；`ctf-web` 47 injectable + 22 root。见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md)、[WEB-VERSION-POLICY.md](WEB-VERSION-POLICY.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md)、[CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md) 与 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。
 - GCTF 2025 Web 复盘后（2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；catalog 89；manifest 492；`catalog_hash = 48a0bdaf09f87a4e6d2dd7c4df8d0a46cea22b4e629e1da1399117d4188ac459`；`ctf-web` **54 injectable + 22 root**；新增 7 张会话/WP 复盘卡（48,436 B）+ 本地隔离工具；见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。
+- QWB 2026 Web WP 二次审计后（2026-12-24）：**309 methods / 335 md / 244 injectable / 65 root**；catalog 89；manifest 493；`catalog_hash = 310e577fff6048831d33858bda5e0c1c5428cf9dc421cc9691951c01788f2ff2`；`ctf-web` **55 injectable + 22 root**；新增跨题 `web-decoy-identification` 卡（诱饵/假旗/真值/错误响应时序），深化 10 张既有绕过/链路卡的 QWB 具体形态，并新增 QWB 2026 Web WP 学习地图 [WEB-QWB2026-WP-ANALYSIS.md](WEB-QWB2026-WP-ANALYSIS.md)；Web1 BlindReview 无公开 WP，未臆测。
 - 可复现基线原始结果（top-5 / injectable / why_matched）保存在本地工作区；本文只保留结论与摘要。
 
 ## 1. 结论摘要
@@ -257,4 +258,4 @@ B1–B4 的 16 张卡与对应正/负例已接入 `tests/method-library.mjs`；`
 
 ---
 
-本轮状态：**B1–B4 + Wave A/B/C + GCTF 2025 Web 7 张复盘卡 + 标准运行档案 + Sourceless/Inspector clean 运行**（累计 39 张 Web 新 injectable；未改 host 运行架构、未引入多题调度，未扩 skill 脚本库）。新卡仍为 E1/session-or-WP-derived；GCTF 2025 7 题已完成 5 题本地运行（JS Safe/Sourceless/Inspector 为 clean-ish，MYTHOS/Lost 有卡/续跑辅助；Postviewer 待 SCF mock；Sourceless 预期 CVE/XSSI 路径未验证）。总重量见 [SKILL-WEIGHT.md](SKILL-WEIGHT.md)；GCTF 2025 详见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)，运行档案见 [docs/runs/README.md](runs/README.md)。
+本轮状态：**B1–B4 + Wave A/B/C + GCTF 2025 Web 7 张复盘卡 + QWB 2026 Web 诱饵/绕过审计 + 标准运行档案 + Sourceless/Inspector/Asteroids/Webz/CGB 本地运行**（累计 40 张 Web 新 injectable；未改 host 运行架构、未引入多题调度，未扩 skill 脚本库）。新卡仍为 E1/session-or-WP-derived；GCTF 2025 7 题已完成 5 题本地运行（JS Safe/Sourceless/Inspector 为 clean-ish，MYTHOS/Lost 有卡/续跑辅助；Postviewer 待 SCF mock；Sourceless 预期 CVE/XSSI 路径未验证）。总重量见 [SKILL-WEIGHT.md](SKILL-WEIGHT.md)；GCTF 2025 详见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)，运行档案见 [docs/runs/README.md](runs/README.md)。

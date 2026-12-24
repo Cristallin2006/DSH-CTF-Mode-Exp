@@ -61,6 +61,7 @@
 
 | 卡片 | 研究/版本窗口 | 受影响/修复/边界 | 验证状态 | review_after |
 |---|---|---|---|---|
+| `web-decoy-identification` | 非版本敏感；2026 QWB Web 公开 WP 二次归纳 | 方法对象是来源/载体权限/任务验收/副作用时序；不绑定具体 CVE；动态靶机细节/环境以题面与实例为准；WP 来源许可不明确，仅作参考 | 公开 WP 审计；未本地重放 QWB 动态靶机 | 2027-06-22 |
 | `web-local-lab-isolation` | 本地靶场工程；bubblewrap/setpriv/非特权用户 | 依赖 Linux bwrap/setpriv；只隔离 Web 进程不隔离 root Solver shell；loopback 网络共享；procfs/权限/硬链接需回归 | 已本地回归（MYTHOS 隔离修复；`--check` PASS） | 2027-06-22 |
 | `class-pollution-flask-perl` | Python 递归 copy/Flask itsdangerous；Perl 符号表/UNIVERSAL::can | 依赖具体 copy 实现、Flask config/secret_key、session 签名格式、Perl strict/no strict refs、后端 one-shot 方法污染；本地 flag 路径按 cwd | 会话链+WP 对照；MYTHOS 暂停未取本地 flag | 2027-04-22 |
 | `client-side-js-safe-devtools` | Chrome DevTools Console `debug`/条件断点/原型 instrumentation；Chrome 153 实测 | DevTools-only API 与 headless/CDP 差异；断点活跃/停用、frameTime 时序与 `Function.call` tag 语义改变候选；Node 复刻不等价 | 真实 Chrome canonical 验证 + 负对照（JS Safe 6 解出） | 2027-03-22 |

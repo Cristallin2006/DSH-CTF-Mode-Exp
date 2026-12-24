@@ -87,3 +87,7 @@
 2. 用标准运行档案（`docs/runs/`）继续记录后续每题/每次会话；将 QWB R1/R2 旧记录迁移到同模板；保持 supervisor 干预逐条分类与归因。
 3. 将 GCTF2025 验证扩展到多届/官方远端复现，按结果升级卡片证据等级（E1→E2）或修订适用性边界；clean 约束运行应成为能力评估默认。
 4. 保持本地靶场默认使用 `web_lab_sandbox.sh --check`；新卡进入 canonical 时补 sidecar/eval；不扩通用脚本库（规则见运行档案/此前讨论）。
+
+## 7. 后续：QWB 2026 Web WP 二次审计（2026-12-24）
+
+QWB 2026 Web 公开 WP 的二次审计新增跨题 `web-decoy-identification` 卡、补齐既有绕过卡的具体形态与学习地图（[WEB-QWB2026-WP-ANALYSIS.md](WEB-QWB2026-WP-ANALYSIS.md)）；`method-index` hash 更新为 `310e577fff6048831d33858bda5e0c1c5428cf9dc421cc9691951c01788f2ff2`，全库 **309 methods / 335 md / 244 injectable / 65 root**，manifest 493，`ctf-web` 55 injectable + 22 root。GCTF 2025 相关结论与 hash 历史记录保持不变。

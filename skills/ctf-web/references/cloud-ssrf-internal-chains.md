@@ -25,7 +25,7 @@
 
 ## 3. 利用链
 
-- **云元数据**：按目标云/版本尝试 IMDSv1/SQL token/头；若获临时凭证，只在题面/授权范围内证明身份/权限/flag，不外传/滥用；不要读取无关账号数据；确认目标是否为真实云/模拟环境。
+- **云元数据**：按目标云/版本尝试 IMDSv1/SQL token/头；不同云/容器环境的地址、header、认证与数据格式不同，**常见默认地址不可达不等于没有元数据**；除临时凭证外，user-data/Pod spec 可能编码启动环境变量（常需 base64/gzip 解码），可能直接包含运行期 flag 或配置；按实际环境证据换地址与载体。若获临时凭证，只在题面/授权范围内证明身份/权限/flag，不外传/滥用；不要读取无关账号数据；确认目标是否为真实云/模拟环境。`/flag` 权限受限时检查同服务的合法环境/元数据载体，不把“文件不可读”当“flag 不可得”（见 [web-decoy-identification.md](web-decoy-identification.md)）。
 - **Docker/容器**：Docker socket/API `/_ping`/容器/exec/挂载；需可达/权限/镜像/挂载；可导致文件读/宿主命令；只在授权隔离环境；与 [web-batch-trust-boundaries.md](web-batch-trust-boundaries.md)、[web-proxy-internal-binary.md](web-proxy-internal-binary.md) 衔接。
 - **Redis/gopher**：确认 SSRF 支持 gopher/原始 TCP、内网 Redis 可达/认证状态；用 `CONFIG SET dir/dbfilename`+`SAVE` 写 cron/SSH key/webshell（仅授权、隔离、可清理；不写真实系统文件）；工具（Gopherus 等）生成编码，需核对；或 Redis Lua/模块/主从复制链按版本/权限。
 - **K8s/etcd/内部 API**：service account token、API server 权限、etcd/内部管理 API；用最小读/动作证明；不要横向无关集群；与多阶段链配合。
@@ -46,6 +46,7 @@
 
 - 强制 IMDSv2/无 PUT/自定义头限制、网络策略/出站 allowlist、DNS 固定、禁 gopher/重定向、无内网可达 → 云/内网链不成立；云厂商/版本/配置敏感。
 - URL 解析器可能归一化/拒绝混合表示；白名单/正则/重定向次数/协议限制会阻断；DNS rebinding 可能被缓存/固定解析/多 IP 击败。
+- **单地址/单载体失败**：只试常见元数据地址或只看 `/flag` 文件，会漏掉环境专用地址、user-data/Pod spec、进程 env 等载体；用环境指纹/配置/文档核对，区分“不可达/权限拒绝”与“数据不存在”。
 - Redis/Docker/K8s 可能需要认证/权限/特定版本；端口开放/响应 200 不等于可读/可写/可执行。
 - 无回显/盲请求可能来自其他组件/重试；单次 timeout/错误/回调不证明 SSRF；需来源与协议证据。
 - file:///gopher:// 支持因客户端而异（requests/curl/httpx/浏览器/渲染器/库）；不要假设所有 SSRF 都是 gopher-capable。
