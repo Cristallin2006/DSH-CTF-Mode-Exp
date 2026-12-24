@@ -82,6 +82,10 @@
 
 首批 24 张卡（16 Web + 3 张 GCTF 高难会话蒸馏 + 5 张 QWB Pwn/Rev）的 sidecar 记录 `evidence_level`（E1/E2）、`scope`（untested/verified-local/host-only/version-bound）、`verification`、`last_reviewed=2026-12-24`、`review_after=2027-06-22` 与 `status=active`；这些字段随 catalog 投影到 `dsh_knowledge`。WP/资料级卡为 E1、untested/version-bound；有本地 run 证据的卡为 E2、verified-local/host-only/version-bound，且无平台验收；`qa`/`kb` 升级仍需按 §4 复核并重跑本地/负对照。catalog 中其余 57 条旧 legacy 卡无证据字段（不表示已验证）；256 张未 canonize 卡仍按 legacy/inferred 处理。当前 eval 为 60 正 / 47 负（Web 48 张 + Pwn/Rev 8 张），详见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md) §12。
 
+### 3.6 非 Web 域级评测（2026-12-24 Step 3）
+
+Step 3 未新增或修改卡片的版本窗口；为 7 个非 Web 域新增检索正/负例（最终 eval 125 正 / 107 负，覆盖 111 张卡）。该评测只约束词法检索的误路由，不提升任何卡的 `evidence_level` 或 `scope`；Crypto/Misc/Traffic/Android/Attack-chain 多数仍为 legacy/E1，未做本地题验证。详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
+
 ## 4. 多久复核、如何更新/退役
 
 - **到 `review_after` 或触发 `recheck_when` 时**：核对来源/公告/版本（advisory、CVE、浏览器发布、框架版本、CDN 配置），重跑本地验证与检索/负例；更新 `last_reviewed`、`review_after`、版本窗口与适用性；必要时把状态改 `needs_recheck`/`retired` 或降级结论。

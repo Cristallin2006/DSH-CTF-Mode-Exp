@@ -59,7 +59,7 @@
 - [x] 正式 eval 扩至 **60 正 / 47 负**（0 FP）：第一批 24 张均有正例；Web 覆盖 32→48 张；旧 36/34 无回归；`cdistill eval` 通过。
 - [x] 未 canonize 的 256 张卡明确列 legacy/后续批次（Web 仅 `web-tools` 工具入口未入 catalog）；不静默遗漏。
 
-**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `165aafe34efc96b57676dd6d039719c6832776db5cbcece383900580089407b9`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
+**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `6a239d69ffdcff808580b5eaf9ef1d32c9c0f5bdd72ebf02f33c45322464f614`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
 
 **边界**：不要为了数量批量复制旧卡；有 WP 派生/未本地验证的卡必须标 E1/untested/version-bound。
 
@@ -69,7 +69,7 @@
 
 ---
 
-## Step 3（P0）非 Web 正式评测集 `[ ]`
+## Step 3（P0）非 Web 正式评测集 `[x]`
 
 **目标**：让 Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 的检索质量有正/负例约束，而不是只靠零散测试。
 
@@ -85,9 +85,13 @@
 3. 对失败项修正 aliases/tags/卡标题或加 anti-signals，不靠硬编码 query 特判。
 
 **验收标准**
-- [ ] 每个域至少 6 正 + 6 负；全过；不回归现有测试。
-- [ ] 失败用例有归因（命中哪张错卡/为什么），并修正后复测。
-- [ ] 写明正式 eval 的覆盖边界（未覆盖卡/域）。
+- [x] 每个域至少 6 正 + 6 负：新增 Pwn 12/10、Rev 12/10、Crypto 12/10、Misc 11/9、Traffic 6/7、Android 6/7、Attack 6/7；正式 eval **125 正 / 107 负**全过、0 FP；旧 60/47 无回归；`tests/method-library.mjs` 加域级守卫。
+- [x] 首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 失败均有归因（旧卡 tags 稀疏/近邻词重叠）并用 `ALIASES` 修正后复测；无 query 特判。
+- [x] 覆盖边界写入 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md): forensics 无仓库卡、iOS/Flutter/ARM64 无专卡、Android 仅 4 卡、多数非 Web 卡仍 legacy、词法检索不等于本地验证/平台接受。
+
+**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `6a239d69ffdcff808580b5eaf9ef1d32c9c0f5bdd72ebf02f33c45322464f614`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
+
+**下一步（Step 4）**：做机制验证与 E2——Sourceless 预期 CVE/XSSI（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer/SCF mock 可行性；不把域级检索 eval 通过当本地解题证据。
 
 ---
 

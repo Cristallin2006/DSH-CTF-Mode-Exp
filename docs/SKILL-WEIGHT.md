@@ -1,6 +1,6 @@
-# Skill 重量清单（2026-12-24，QWB 2026 Web WP 审计 + 知识库/评测对齐 Step 2 后）
+# Skill 重量清单（2026-12-24，QWB 2026 Web WP 审计 + 知识库/评测对齐 + 非 Web 域级评测 Step 3 后）
 
-本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（QWB 2026 Web WP 审计 + 知识库/评测对齐 Step 2 后）。统计基于 `method-index.json`（`catalog_hash = 165aafe34efc96b57676dd6d039719c6832776db5cbcece383900580089407b9`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
+本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（QWB 2026 Web WP 审计 + 知识库/评测对齐 + 非 Web 域级评测 Step 3 后）。统计基于 `method-index.json`（`catalog_hash = 6a239d69ffdcff808580b5eaf9ef1d32c9c0f5bdd72ebf02f33c45322464f614`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
 
 ## 1. 总量
 
@@ -15,13 +15,13 @@
 | ├ 技能入口 SKILL.md（skill entries） | 18 | 142,192 | 138.9 KiB |
 | └ 案例库（case libraries，不进 method_lookup） | 8 | 205,567 | 200.8 KiB |
 | `skills/` 非 Markdown 文件（脚本/工具/资源） | 156 | 1,667,881 | 1.59 MiB |
-| `method-index.json`（含全文，供检索/回执） | 1 | 3,489,816 | 3.33 MiB |
+| `method-index.json`（含全文，供检索/回执） | 1 | 3,490,555 | 3.33 MiB |
 | `knowledge-catalog.json`（方法检索元数据；113 条，其中 56 条带 evidence/scope/verification/review） | 1 | 166,232 | 162.3 KiB |
 | `install-manifest.json` 文件条目 | 508 | — | — |
-| 仓库 tracked 文件合计（含文档/工具/测试/技能；统计时点约值） | 约 729 | 约 13.4 MB | **约 12.8 MiB** |
+| 仓库 tracked 文件合计（含文档/工具/测试/技能；统计时点约值） | 约 730 | 约 13.4 MB | **约 12.8 MiB** |
 
 - 方法卡中 **247/312（79.2%）可注入**；root 旧卡 65 张保持不可注入（22 张 `ctf-web`、19 张 `ctf-crypto`、14 张 `ctf-misc`、10 张 `ghidra-core` vendor 文档），不进入 `skill_plan`；root 均为有意保留的深度模板/索引/vendor 文档（见 [CONVERSION-CLOSURE.md](CONVERSION-CLOSURE.md)）。
-- canonical sidecar 覆盖 **32 张**（B1–B4 16 张 + Wave A 6 张 + Wave B 6 张 + Wave C 4 张）；其余 **256 张**为 legacy 推断元数据（未补 sidecar）；canonical 56 张 = Web B1–B4/Wave A–C 32 张 + 2026-12-24 第一批 24 张（16 Web、3 张 GCTF 高难会话蒸馏、5 张 QWB Pwn/Rev）。知识库 catalog 共 **113 张**（56 张带 evidence/scope/verification/review/status 投影，57 张旧 legacy 无这些字段）；正式 eval **60 正例 / 47 负例**，覆盖 56 张卡（Web 48 张）。
+- canonical sidecar 覆盖 **32 张**（B1–B4 16 张 + Wave A 6 张 + Wave B 6 张 + Wave C 4 张）；其余 **256 张**为 legacy 推断元数据（未补 sidecar）；canonical 56 张 = Web B1–B4/Wave A–C 32 张 + 2026-12-24 第一批 24 张（16 Web、3 张 GCTF 高难会话蒸馏、5 张 QWB Pwn/Rev）。知识库 catalog 共 **113 张**（56 张带 evidence/scope/verification/review/status 投影，57 张旧 legacy 无这些字段）；正式 eval **125 正例 / 107 负例**，覆盖 111 张卡（Web 48；非 Web 63）；Step 3 域级评测见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
 - `method-index.json` 与 Markdown 全文有重复（检索/回执需要），但**只有被选中的 SKILL + required refs + `skill_plan` 卡片会加载给 Solver**，不是整个 library 注入。
 
 ## 2. 按 skill 分布
@@ -117,7 +117,7 @@
 
 ## 7. 与开源 skill/知识库规模对比（2026-12-22 抓取）
 
-统计口径：GitHub 仓库工作树 blob 字节（不含 `.git` 历史；仓库 `size` API 含历史/对象，可能更大）；课程/题库存放图片、实验二进制、challenge 文件，故“全部文件”和“Markdown 文本”差异很大。我们的对应值：仓库文件约 729 个/12.8 MiB（统计时点），`skills/` 约 4.94 MiB（tracked/可安装，已清缓存），Markdown 3.35 MiB。
+统计口径：GitHub 仓库工作树 blob 字节（不含 `.git` 历史；仓库 `size` API 含历史/对象，可能更大）；课程/题库存放图片、实验二进制、challenge 文件，故“全部文件”和“Markdown 文本”差异很大。我们的对应值：仓库文件约 730 个/12.8 MiB（统计时点），`skills/` 约 4.94 MiB（tracked/可安装，已清缓存），Markdown 3.35 MiB。
 
 | 项目 | 类型/许可 | 工作树 | Markdown | 说明 |
 |---|---|---:|---:|---|

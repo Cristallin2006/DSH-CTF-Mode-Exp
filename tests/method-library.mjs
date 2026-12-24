@@ -485,6 +485,33 @@ for (const [query, forbidden] of gctf2025HardNegatives) {
   check(!result.matches.slice(0, 3).some(match => gctf2025HardSolves.includes(match.id)), 'GCTF2025 hard-solve negative top-3 excludes new cards: ' + query);
 }
 checks.push('GCTF2025 hard-solve cards rank first for inflate stale-table/Game Boy/SM83 MAME/state-derived encrypted-flag queries; NES/Unity/WASM/whitebox lookalikes keep intended top-1; generic Pwn heap/kernel/Dirty-Pipe queries exclude new cards from top-3');
+const domainQueries = [
+  ['Windows WDM KMDF IOCTL METHOD_NEITHER MDL IRP', 'pwn-exploit/references/windows-kernel-wdm-ioctl'],
+  ['固件 OTA 多架构 校验链 密钥派生', 're-triage/references/firmware-keymat-ota'],
+  ['RSA 小指数 共模 Wiener Boneh-Durfee', 'ctf-crypto/references/rsa-attacks'],
+  ['Python pyjail 沙箱 builtins 逃逸', 'ctf-misc/references/python-bash-jails'],
+  ['WPA TLS SMB3 解密', 'traffic-analysis/references/wifi-tls'],
+  ['APK 分诊 AXML 签名 多 dex', 'android-re/references/apk-triage'],
+  ['目标侦察 入口 路由 观察', 'ctf-attack-chain/references/recon-target'],
+  ['游戏状态 派生 seed SHA256 AES 加密 flag gdb 注入', 're-dynamic/references/state-derived-encrypted-flag'],
+];
+for (const [query, expected] of domainQueries) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'domain query top result for: ' + query);
+}
+const domainNegatives = [
+  ['Linux 内核栈溢出 KPTI ROP commit_creds', 'pwn-exploit/references/df-backward-copy-stack-rop'],
+  ['Web JWT 算法混淆 none 弱密钥', 'ctf-crypto/references/rsa-attacks'],
+  ['NES iNES 6502 状态注入 画面', 're-dynamic/references/gameboy-sm83-mame'],
+  ['TLS 回调 外部 PSK fork oracle', 'traffic-analysis/references/wifi-tls'],
+  ['Web SQL 注入 盲注 二阶', 'ctf-attack-chain/references/linux-privesc'],
+];
+for (const [query, forbidden] of domainNegatives) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.notEqual(result.matches[0]?.id, forbidden, 'domain negative top-1 must not be wrong card: ' + query);
+}
+checks.push('Domain retrieval guards cover Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain positives and cross-domain negatives (Web JWT vs RSA, NES vs Game Boy, TLS callback vs traffic TLS, Web SQLi vs Linux privesc, kernel ROP vs DF stack)');
+
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');
 check(!restricted.matches.some(match => match.id.includes('/advanced-exploits')), 'case libraries excluded from restricted search');

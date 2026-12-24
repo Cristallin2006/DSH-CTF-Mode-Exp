@@ -98,4 +98,8 @@ QWB 2026 Web 公开 WP 的二次审计新增跨题 `web-decoy-identification` �
 
 ## 9. 后续：知识库/评测对齐 Step 2（2026-12-24）
 
-第一批 24 张卡（QWB Web 8、web-decoy、GCTF Web 7、Step 1 三张高难蒸馏卡、QWB Pwn/Rev 5）已补 sidecar 并进入 knowledge-catalog（113 条；56 条带 evidence/scope/verification/review/status）；GCTF 7 卡的 E1/E2/scope 已记录（JS Safe/local-lab 为 E2，其余 E1 未本地复现；Sourceless 预期机制仍标 E1/未验证）。eval 扩至 60 正 / 47 负、0 FP；manifest 补齐至 508；`method-index` hash `165aafe34efc96b57676dd6d039719c6832776db5cbcece383900580089407b9`；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。
+第一批 24 张卡（QWB Web 8、web-decoy、GCTF Web 7、Step 1 三张高难蒸馏卡、QWB Pwn/Rev 5）已补 sidecar 并进入 knowledge-catalog（113 条；56 条带 evidence/scope/verification/review/status）；GCTF 7 卡的 E1/E2/scope 已记录（JS Safe/local-lab 为 E2，其余 E1 未本地复现；Sourceless 预期机制仍标 E1/未验证）。eval 扩至 60 正 / 47 负、0 FP；manifest 补齐至 508；`method-index` hash `6a239d69ffdcff808580b5eaf9ef1d32c9c0f5bdd72ebf02f33c45322464f614`；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。
+
+## 10. 后续：非 Web 域级评测 Step 3（2026-12-24）
+
+新增 Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 域级正负例（最终新增 65 正/60 负）；正式 eval 达 **125 正 / 107 负**，0 FP，覆盖 111 张卡；GCTF 7 卡与 Step 1/2 卡无回归。首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 检索失败已用 aliases 修正；`tests/method-library.mjs` 加域级守卫；`method-index` hash `6a239d69ffdcff808580b5eaf9ef1d32c9c0f5bdd72ebf02f33c45322464f614`；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。Sourceless 预期 CVE/XSSI、Postviewer/SCF 仍未做机制验证（Step 4）。
