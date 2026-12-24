@@ -209,7 +209,8 @@ python3 tests/run.py --native
 | 非 Web 域级检索评测 | [2026-12-24 非 Web 域级评测（Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain）](docs/NONWEB-EVAL-2026-12-24.md) |
 | 关键机制验证与 E2 记录 | [2026-12-24 机制验证（CVE-2025-5263 / SCF 可行性）](docs/MECHANISM-VALIDATION-2026-12-24.md) |
 | 领域广度探针与卡片治理 | [2026-12-24 Step 5 广度/治理](docs/STEP5-BREADTH-GOVERNANCE-2026-12-24.md) |
-| 游戏 RE 与 Pwn 深化方案 | [2026-12-24 游戏 RE/Pwn 深化（Phase A）](docs/GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md) |
+| 游戏 RE 与 Pwn 深化方案 | [2026-12-24 游戏 RE/Pwn 深化](docs/GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md) |
+| 工具层注册与下一步方案 | [2026-12-24 工具层补齐/注册与下一步](docs/TOOLCHAIN-REGISTRATION-AND-NEXT-PLAN-2026-12-24.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

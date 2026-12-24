@@ -1,21 +1,21 @@
 # Skill 重量清单（2026-12-24，QWB 2026 Web WP 审计 + 知识库/评测对齐 + 域级评测 + 机制验证 + 领域广度/治理 + 游戏 RE/Pwn 深化 Phase A 后）
 
-本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（QWB 2026 Web WP 审计 + 知识库/评测对齐 + 域级评测 + 机制验证 + 领域广度/治理 + 游戏 RE/Pwn 深化 Phase A 后）。统计基于 `method-index.json`（`catalog_hash = 08911e129a0ed7bf0189c95e7c5fb72a59090fb730e3b2896be32e84d2aff723`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
+本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（QWB 2026 Web WP 审计 + 知识库/评测对齐 + 域级评测 + 机制验证 + 领域广度/治理 + 游戏 RE/Pwn 深化 Phase A 后）。统计基于 `method-index.json`（`catalog_hash = 405d614d22b3df531c5c76571a188d9556faad4480e50dfbd333a55edd4fa9be`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
 
 ## 1. 总量
 
 | 维度 | 数量 | 字节 | 约 |
 |---|---:|---:|---:|
 | Skill 目录 | 18 个 | — | — |
-| `skills/` 全部文件（tracked/可安装，清理生成缓存后） | 495 | 5,214,778 | **4.97 MiB** |
-| `skills/` Markdown（技能/方法/案例） | 339 | 3,546,897 | **3.39 MiB** |
+| `skills/` 全部文件（tracked/可安装，清理生成缓存后） | 495 | 5,220,471 | **4.98 MiB** |
+| `skills/` Markdown（技能/方法/案例） | 339 | 3,549,671 | **3.39 MiB** |
 | ├ 方法卡（methods） | 313 | 3,194,956 | 3.05 MiB |
 | │ ├ **可注入方法卡（injectable）** | **248** | **1,859,673** | **1.77 MiB** |
 | │ └ root 旧卡（non-injectable，仅案例/发现） | 65 | 1,335,283 | 1.27 MiB |
 | ├ 技能入口 SKILL.md（skill entries） | 18 | 142,192 | 138.9 KiB |
 | └ 案例库（case libraries，不进 method_lookup） | 8 | 205,567 | 200.8 KiB |
 | `skills/` 非 Markdown 文件（脚本/工具/资源） | 156 | 1,667,881 | 1.59 MiB |
-| `method-index.json`（含全文，供检索/回执） | 1 | 3,524,390 | 3.37 MiB |
+| `method-index.json`（含全文，供检索/回执） | 1 | 3,527,013 | 3.37 MiB |
 | `knowledge-catalog.json`（方法检索元数据；125 条，其中 68 条带 evidence/scope/verification/review：E2 10 / E1 58） | 1 | 186,066 | 181.7 KiB |
 | `install-manifest.json` 文件条目 | 515 | — | — |
 | 仓库 tracked 文件合计（含文档/工具/测试/技能；统计时点约值） | 约 734 | 约 13.6 MB | **约 13.0 MiB** |
