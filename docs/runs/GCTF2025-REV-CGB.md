@@ -74,7 +74,7 @@
 
 - 正常输入不可达（H 的 4 个字节落在 C051 像集补集）；未做正常通关（也不可能）；动态胜利为 WRAM 注入。
 - 无平台/远端提交；boot ROM 为定制版本；MAME 版本固定 0.264；若换普通 boot ROM/其他模拟器结果可能不同。
-- 未新增方法卡/脚本；Game Boy/SM83/Feistel 求逆可作后续方法卡候选（需独立复核）。
+- 未新增脚本；Game Boy/SM83/Feistel 求逆已于 2026-12-24 Step 1 蒸馏为 [gameboy-sm83-mame.md](../../skills/re-dynamic/references/gameboy-sm83-mame.md)；状态派生加密通用形态见 [state-derived-encrypted-flag.md](../../skills/re-dynamic/references/state-derived-encrypted-flag.md)。
 
 ## 8. 归档索引
 
@@ -82,7 +82,7 @@
 - 工作区：`/root/src/gctf2025-rev/rev-cgb/`（`attachments/`、`BRIEF.md`、`work/final/REPORT.md`、`flag.txt`、`verify_flag.py`/`out`、`static_evidence.txt`、`mame_inject_win.lua`、`negative_control.lua`、`screenshots/`、`work/sm83dis.py`、`work/logs/`）。
 - 会话/task/work：`session-ba66c1a2...`、`task ec8f4c93...`、`solver-70bd525b...`；事件 seq 1–1789；私有 `supervisor_audit.json`。
 - 工具/环境：MAME 0.264（`/usr/games/mame`）、Xvfb/llvmpipe、mgba 0.10.2（对照，ROM 头替换导致拒绝）、Ghidra（SM83 支持有限）。
-- 卡/提交：`re-triage`、`ghidra-static`、`re-dynamic`；未新增卡/脚本；commit 待本次提交。
+- 卡/提交：`re-triage`、`ghidra-static`、`re-dynamic`；未新增脚本；2026-12-24 Step 1 已蒸馏为 `re-dynamic/references/gameboy-sm83-mame.md`。
 
 ## 9. 教训与后续
 

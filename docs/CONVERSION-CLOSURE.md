@@ -79,6 +79,7 @@
 
 - 全库（GCTF 2025 Web 复盘后，2026-12-23）：**308 methods / 334 md / 243 injectable / 65 root**；canonical 32 / legacy 276；catalog 89；manifest 492；`method-index` hash `48a0bdaf09f87a4e6d2dd7c4df8d0a46cea22b4e629e1da1399117d4188ac459`。此前转化收尾时点为 301/327/236/65、manifest 484、hash `5287e9d...`。
 - 新卡：12 张、61,569 B（约 60.1 KB）；`ctf-crypto` 16 injectable（79.4 KB）+ 19 root（570.4 KB）；`ctf-misc` 11 injectable（49.5 KB）+ 14 root（248.1 KB）。
+- 高难会话蒸馏 Step 1 后（2026-12-24）：**312 methods / 338 md / 247 injectable / 65 root**；canonical 32 / legacy 280；catalog 89；manifest 496；`method-index` hash `d62ae3133cbf70ae84d2b81686daf3510359b132fd279b6ae958476418f95d5c`；新增 Pwn/Rev 3 卡（webz/cgb/Asteroids 本地 run 蒸馏，26,318 B）；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。
 - QWB 2026 Web WP 二次审计后（2026-12-24）：**309 methods / 335 md / 244 injectable / 65 root**；canonical 32 / legacy 277；catalog 89；manifest 493；`method-index` hash `310e577fff6048831d33858bda5e0c1c5428cf9dc421cc9691951c01788f2ff2`；新增跨题诱饵/真值卡 1 张（15,423 B），既有 10 张 Web 卡补 QWB 绕过/诱饵具体形态；详见 [WEB-QWB2026-WP-ANALYSIS.md](WEB-QWB2026-WP-ANALYSIS.md)。
 - GCTF 2025 Web 复盘新增 7 张（48,436 B）+ 隔离脚本：`ctf-web` 54 injectable（385.4 KB）+ 22 root（440.3 KB）；JS Safe 6 解出并有 Chrome canonical 验证；MYTHOS 暂停待隔离重跑；详见 [WEB-VALIDATION-GCTF2025.md](WEB-VALIDATION-GCTF2025.md)。
 - 私有 eval：36 positive / 34 negative，0 误报（Web 评测集未被 crypto/misc 新卡干扰）。

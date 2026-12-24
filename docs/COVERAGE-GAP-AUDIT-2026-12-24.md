@@ -2,6 +2,8 @@
 
 审计对象：当前 `method-library/method-index.json`（**309 methods / 244 injectable / 65 root**）、`plugins/analysis-memory/knowledge-catalog.json`（**89 cards**）、`capability-sources/web/evals.yaml`、`metadata/` sidecars、`skills/*/references`、`tools/install-manifest.json`，以及近期运行/验证记录（[docs/runs/](./runs/README.md)、[WEB-CAPABILITY-GAP.md](WEB-CAPABILITY-GAP.md)、[REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)、[EVALUATION-ANALYSIS-2026-12-23.md](runs/EVALUATION-ANALYSIS-2026-12-23.md)）。只读审计；本轮未改卡/知识库。
 
+> 后续（2026-12-24）：补齐方案见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)；Step 1 已完成（新增 3 张 Pwn/Rev 卡，当前为 312 methods / 338 md / 247 injectable / 65 root；本审计的 309/244 数字为 Step 1 前基线）。
+
 ## 0. 结论摘要
 
 - **卡片层覆盖较广**：244 张 injectable 卡覆盖 Web/Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 等主要方向；Web、Pwn、Rev 库存最厚。**没有发现“整个方向完全无卡”的主干空白**（但 `ctf-forensics` 不在仓库 `skills/`，见 §2.3）。

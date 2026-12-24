@@ -70,6 +70,14 @@
 | `charset-response-xss` | .NET CodePagesEncodingProvider/自定义 charset；浏览器回退 windows-1252 | 依赖服务端编码表、浏览器支持/回退、X-Content-Type-Options、CSP、可用码点与 JS 语法；.NET/运行时/浏览器版本相关 | E1；WP 对照，未本地复现 | 2027-04-22 |
 | `java-custom-readobject-gadget` | Java 原生反序列化 + 库补丁/readObject；CoreNLP 4.5.8 类补丁案例 | JDK、classpath/库版本、补丁、JEP 290/白名单、serialVersionUID、环境命令/egress；只作机制方法 | E1；WP/solution 对照，未本地复现 | 2027-04-22 |
 
+### 3.4 GCTF 2025 高难会话蒸馏卡（2026-12-24 Step 1）
+
+| 卡片 | 研究/版本窗口 | 受影响/修复/边界 | 验证状态 | review_after |
+|---|---|---|---|---|
+| `inflate-huffman-stale-table` | zlib 风格 inflate 的校验缺失/stale 表/快路径；不绑定单一版本 | 依赖具体补丁、结构大小、表清零/复用、`inflate_fast`/`avail_out`、libc/部署；必须按当前二进制重算 | 本地解出（原 binary+DWARF，两次 ASLR+负对照；本地 libc，非远端） | 2027-06-22 |
+| `gameboy-sm83-mame` | Game Boy/Color + 定制 boot ROM + MAME 0.264 环境 | 指定 boot ROM/palette/VBK1、MAME 版本、ROM 头/校验、隐藏屏/输入可达性、WRAM 注入；换通用 boot/模拟器行为不同 | 本地解出（原 ROM 静态求逆+MAME 注入显示+负对照；正常输入不可达，无平台） | 2027-06-22 |
+| `state-derived-encrypted-flag` | 游戏/状态机由统计/seed 派生 AES/SHA 加密 flag；不绑定单一版本 | seed 输入字段、物理可达性、KDF/AES 模式、终局绘制、ASLR/偏移；gdb 注入需标注非自然通关 | 本地解出（原二进制离线解密+gdb 注入显示+P=0 负对照；无平台） | 2027-06-22 |
+
 ## 4. 多久复核、如何更新/退役
 
 - **到 `review_after` 或触发 `recheck_when` 时**：核对来源/公告/版本（advisory、CVE、浏览器发布、框架版本、CDN 配置），重跑本地验证与检索/负例；更新 `last_reviewed`、`review_after`、版本窗口与适用性；必要时把状态改 `needs_recheck`/`retired` 或降级结论。

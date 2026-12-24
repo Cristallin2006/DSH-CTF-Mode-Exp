@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 309, 'method count');
+check(index.methods.length === 312, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 335, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 338, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 244, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 247, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('335 skill markdown files classified (309 methods, 18 skill entries, 8 case libraries)');
-checks.push('244 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('338 skill markdown files classified (312 methods, 18 skill entries, 8 case libraries)');
+checks.push('247 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -69,6 +69,9 @@ check(webWaveCCards.every(name => methods.has('ctf-web/references/' + name)), 'W
 check(webWaveCCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave C cards are injectable');
 const revPostmortemRefs = ['unicorn-sigtrap-trace-gates','whitebox-cipher-vm-hybrid'];
 check(revPostmortemRefs.every(name => methods.has('re-dynamic/references/' + name) && methods.get('re-dynamic/references/' + name)?.injectable === true), 'license postmortem Rev cards indexed and injectable');
+const gctf2025HardSolves = ['pwn-exploit/references/inflate-huffman-stale-table','re-dynamic/references/gameboy-sm83-mame','re-dynamic/references/state-derived-encrypted-flag'];
+check(gctf2025HardSolves.every(id => methods.has(id) && methods.get(id)?.injectable === true), 'GCTF2025 hard-solve cards indexed and injectable');
+checks.push('3 GCTF2025 hard-solve cards indexed/injectable (inflate stale-table, Game Boy/SM83+MAME, state-derived encrypted flag)');
 const gctfWeb2025Cards = ['web-local-lab-isolation','class-pollution-flask-perl','client-side-js-safe-devtools','xssi-error-prototype-file','client-side-scf-salt-race','charset-response-xss','java-custom-readobject-gadget'];
 check(gctfWeb2025Cards.every(name => methods.has('ctf-web/references/' + name)), 'GCTF2025 Web session/WP cards indexed');
 check(gctfWeb2025Cards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'GCTF2025 Web cards are injectable');
@@ -218,6 +221,9 @@ const casesQueries = [
   ['Unicorn SIGTRAP 轨迹 输入相关解密门 浮点常量 -EBADF TF syscall 8 降 4 查表枚举', 're-dynamic/references/unicorn-sigtrap-trace-gates'],
   ['Chow 白盒 AES T-box g_acc wb_tgt session_state 保护 VM 混合', 're-dynamic/references/whitebox-cipher-vm-hybrid'],
   ['RF SDR IQ QAM CyberChef CTFd API', 'ctf-misc/references/rf-sdr-and-tooling'],
+  ['zlib inflate Huffman stale table inflate_fast OOB z_stream zfree', 'pwn-exploit/references/inflate-huffman-stale-table'],
+  ['Game Boy Color SM83 MAME Lua boot ROM palette Feistel WRAM 注入', 're-dynamic/references/gameboy-sm83-mame'],
+  ['游戏状态 派生 seed SHA256 AES 加密 flag gdb 注入 原程序显示', 're-dynamic/references/state-derived-encrypted-flag'],
 ];
 for (const [query, expected] of casesQueries) {
   const result = searchMethods({observations: query, limit: 5});
@@ -458,6 +464,27 @@ for (const [query, expected] of webDecoyLookalikes) {
   assert.equal(result.matches[0]?.id, expected, 'QWB decoy lookalike top result for: ' + query);
 }
 checks.push('Web decoy/ground-truth card ranks first for decoy/fake-flag/staging/error-side-effect/carrier queries; reverse decoy-triage, PHP lifecycle, cloud SSRF, WAF, SQLi and batch-boundary queries keep intended top-1');
+const gctf2025HardLookalikes = [
+  ['WASM 游戏 Z3 约束 De Bruijn Brainfuck', 'ctf-misc/references/games-vms-constraints'],
+  ['NES iNES 6502 帧步进 状态注入', 're-triage/references/nes-state-analysis'],
+  ['Unity MonoBehaviour 程序集 实例字段 场景', 're-triage/references/unity-runtime-fields'],
+  ['白盒密码 T-box g_acc 完整性哈希 保护 VM', 're-dynamic/references/whitebox-cipher-vm-hybrid'],
+];
+for (const [query, expected] of gctf2025HardLookalikes) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.equal(result.matches[0]?.id, expected, 'GCTF2025 hard-solve lookalike top result for: ' + query);
+}
+const gctf2025HardNegatives = [
+  ['tcache poisoning heap UAF fastbin dup', 'pwn-exploit/references/inflate-huffman-stale-table'],
+  ['kernel stack overflow canary ROP commit_creds', 'pwn-exploit/references/inflate-huffman-stale-table'],
+  ['Dirty Pipe CVE-2022-0847 page cache overwrite', 'pwn-exploit/references/inflate-huffman-stale-table'],
+];
+for (const [query, forbidden] of gctf2025HardNegatives) {
+  const result = searchMethods({observations: query, limit: 5});
+  assert.notEqual(result.matches[0]?.id, forbidden, 'GCTF2025 hard-solve negative top-1: ' + query);
+  check(!result.matches.slice(0, 3).some(match => gctf2025HardSolves.includes(match.id)), 'GCTF2025 hard-solve negative top-3 excludes new cards: ' + query);
+}
+checks.push('GCTF2025 hard-solve cards rank first for inflate stale-table/Game Boy/SM83 MAME/state-derived encrypted-flag queries; NES/Unity/WASM/whitebox lookalikes keep intended top-1; generic Pwn heap/kernel/Dirty-Pipe queries exclude new cards from top-3');
 const restricted = searchMethods({observations: 'browser jit heap tls', skills: ['pwn-exploit'], limit: 12});
 check(restricted.matches.length > 0 && restricted.matches.every(match => match.skill === 'pwn-exploit'), 'skill filter');
 check(!restricted.matches.some(match => match.id.includes('/advanced-exploits')), 'case libraries excluded from restricted search');

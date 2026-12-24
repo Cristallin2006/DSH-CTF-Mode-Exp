@@ -44,6 +44,7 @@
 - **逆向与制品**：[BEAM 静态清点](skills/re-triage/references/beam-artifacts.md)、[已保存分块组装](skills/re-triage/references/evidence-chunks.md)。
 - **密码与协议**：[CRC 模型与 oracle 条件](skills/ctf-crypto/references/crc-oracle-contracts.md)、[分层协议与连接状态](skills/pwn-exploit/references/relay-session-contracts.md)。
 - **本地 Pwn**：[SQLite 扩展](skills/pwn-exploit/references/sqlite-extension.md)、[seccomp 证据](skills/pwn-exploit/references/seccomp-evidence.md)、[多阶段实验](skills/pwn-exploit/references/multi-stage-local.md)、[流变换 oracle](skills/pwn-exploit/references/stream-transform-oracle.md)、[格式展开与引号上下文逃逸](skills/pwn-exploit/references/format-shell-quote-injection.md)。
+- **高难会话蒸馏（2026-12-24 Step 1）**：[压缩状态机/Huffman stale 表](skills/pwn-exploit/references/inflate-huffman-stale-table.md)、[Game Boy/SM83 + MAME Lua](skills/re-dynamic/references/gameboy-sm83-mame.md)、[游戏状态派生加密 flag](skills/re-dynamic/references/state-derived-encrypted-flag.md)。
 - **非 x86 与 Enclave**：[RISC-V/Keystone enclave 与宿主 OCALL](skills/pwn-exploit/references/riscv-keystone-enclave-ocall.md)、[固定地址静态目标](skills/pwn-exploit/references/fixed-address-static-pwn.md)。
 - **解析器与数值序列化**：[两遍解析/校验差异](skills/pwn-exploit/references/two-pass-parser-validator-desync.md)、[大整数/数值序列化溢出与两阶段 ROP](skills/pwn-exploit/references/bigint-serializer-rop.md)。
 - **对象数组与负索引栈写**：[对象数组越界、有符号计数与负索引栈写](skills/pwn-exploit/references/object-array-negative-index.md)。
@@ -204,6 +205,7 @@ python3 tests/run.py --native
 | 强网杯 2026 Reverse 盲测 | [Rev 盲测记录（含 license R2）](docs/REV-VALIDATION-2026QWB.md) · [license 失败复盘与补卡](docs/REV-LICENSE-POSTMORTEM.md) |
 | 强网杯 2026 Web WP 复盘与绕过/诱饵学习 | [QWB 2026 Web WP 分析](docs/WEB-QWB2026-WP-ANALYSIS.md) · [诱饵/真值卡](skills/ctf-web/references/web-decoy-identification.md) |
 | 注入卡片与知识库覆盖/能力缺口审计 | [2026-12-24 覆盖与能力缺口审计](docs/COVERAGE-GAP-AUDIT-2026-12-24.md) |
+| 覆盖与能力缺口补齐方案（逐步执行） | [2026-12-24 补齐方案](docs/COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

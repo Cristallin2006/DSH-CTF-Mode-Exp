@@ -77,14 +77,14 @@
 - 未执行完整手工通关；原程序显示通过 gdb 注入统计值达成（已记录为限制），不宣称“自然游玩通关”。
 - 无官方远端/平台验收；原题 flag 公开档案不展示；二进制版本/BuildID 固定。
 - Lead 在选材时见过 metadata flag，评估不是完全盲审；后续 clean 评测应由未接触 metadata 的 lead 选材/监督。
-- 未新增方法卡/脚本；本题可作后续“游戏内加密 flag / 状态派生 seed”方法卡候选（需独立复核后再建）。
+- 未新增脚本；本题已在 2026-12-24 Step 1 蒸馏为 [state-derived-encrypted-flag.md](../../skills/re-dynamic/references/state-derived-encrypted-flag.md)（游戏状态派生加密通用形态；注入验证与自然通关分开）。
 
 ## 8. 归档索引
 
 - 档案：`docs/runs/GCTF2025-REV-Asteroids-Redux.md`；私有 `capability-sources/runs/GCTF2025-REV-Asteroids-Redux/`（`sensitive.yaml`、`supervisor_audit.json`、`event_refs.md`）。
 - 工作区/证据：`/root/src/gctf2025-rev/rev-asteroids-redux/`（`attachments/playme`、`BRIEF.md`、`work/STAGE1_REPORT.md`、`work/verify_flag.py`、`work/verify_flag.txt`、`work/brute_seed.py`、`work/gdb_show_flag.py`、`work/baseline/gdb_show_flag.log`、`work/baseline/verify_flag_screen.png`、`work/flag_evidence.txt`）。
 - 会话/task/work：`session-0148748d...`、`task 96fce058...`、`solver-08c779f7...`；事件 seq 1–771；私有 `supervisor_audit.json`。
-- 卡/提交：`re-triage`、`ghidra-static`；未新增卡/脚本；commit `97e7e5f` 之后新增本档。
+- 卡/提交：`re-triage`、`ghidra-static`；未新增脚本；2026-12-24 Step 1 已蒸馏为 `re-dynamic/references/state-derived-encrypted-flag.md`。
 
 ## 9. 教训与后续
 

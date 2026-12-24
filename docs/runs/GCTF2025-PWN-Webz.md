@@ -88,10 +88,11 @@
 - Lead 复跑：`/srv/gctf-runtimes/lead-verify-webz/`（`exploit_run.log`、`req4_exec.raw_resp`、`run.log`）。
 - 本地服务：`/srv/gctf-runtimes/webz/`（`server.py`、`home/user/webz`、测试 flag；端口 1339）。
 - 会话/task/work：`session-4758af33...`、`task 17b9a509...`、`solver-0ad266f7...`；事件 seq 1–1380；私有 `supervisor_audit.json`。
-- 卡/提交：`re-triage`、`vuln-audit`、`pwn-exploit`；未新增卡/脚本；commit 待本次提交。
+- 卡/提交：`re-triage`、`vuln-audit`、`pwn-exploit`；未新增脚本；2026-12-24 Step 1 已蒸馏为 `pwn-exploit/references/inflate-huffman-stale-table.md`。
 
 ## 9. 教训与后续
 
+- 2026-12-24 Step 1：本 run 已蒸馏为 [inflate-huffman-stale-table.md](../../skills/pwn-exploit/references/inflate-huffman-stale-table.md)（通用机制；无题名/flag/偏移）。
 - 难题 pwn 上 supervisor 0 steer 也能解出：真实推动来自通用卡、Solver 的 DWARF/静态/动态建模、以及 review 对证据/负对照的核对；这进一步支持“默认被动 + scoping/卡 + review”的监督形态。
 - 高价值环境事实：原二进制保留 DWARF/符号；协议简单；本地服务需保持单连接单进程（ASLR 跨请求稳定）；负对照与 tail 边界对可靠性关键。
 - 评估：本轮 clean-for-Solver、435 pts、27 min；可作 hard-pwn 能力证据（本地/当前 libc 范围），但不是官方远端/跨部署证据；后续可补远程/其他 libc 边界。

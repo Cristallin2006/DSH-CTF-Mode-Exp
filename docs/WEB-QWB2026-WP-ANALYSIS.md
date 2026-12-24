@@ -87,4 +87,4 @@
 - WP/卡映射：`NON_PWN_MAP` 把 `web-decoy-identification` 作为 Web3/5/6/7/8/9 的副卡（主卡不变）；`ALIASES`/检索测试新增诱饵查询与反例；`COMPLETENESS.md` 由构建脚本更新。
 - 私有来源台账：`capability-sources/web/qwb2026-wp-sources.yaml`（repo/commit/许可证/覆盖/BlindReview 缺口；不含 flag）。
 - 边界：仅对公开 WP 做静态归纳，未在本地重放 QWB 2026 动态靶机；解出队数来自第三方索引；BlindReview 无公开 WP；WP 仓许可不明确，只作参考不复制；真实 flag/凭据不落公开仓库；卡保持无题名/WP/flag/实例地址。
-- 当前计数：309 methods / 335 md / 244 injectable / 65 root；manifest 493；`ctf-web` 55 injectable + 22 root；`method-index` hash `310e577fff6048831d33858bda5e0c1c5428cf9dc421cc9691951c01788f2ff2`；构建与测试记录见 commit/CI。
+- 当前计数（后续 Step 1 已新增 3 张 Pwn/Rev 卡）：312 methods / 338 md / 247 injectable / 65 root；manifest 496；`ctf-web` 55 injectable + 22 root；`method-index` hash `d62ae3133cbf70ae84d2b81686daf3510359b132fd279b6ae958476418f95d5c`；构建与测试记录见 commit/CI。

@@ -1,0 +1,139 @@
+# 覆盖与能力缺口补齐方案（2026-12-24）
+
+依据：[COVERAGE-GAP-AUDIT-2026-12-24.md](COVERAGE-GAP-AUDIT-2026-12-24.md)。本方案把审计发现拆成**可逐步执行、可验收、可回滚**的步骤；每步单独提交/验证，不一次性大改，不批量 canonize，不转 65 张 root。
+
+**总原则**
+- 不追求卡数最大化；优先补**真实知识流失、证据缺口、知识库/评测不一致**。
+- 公开卡不写题名/WP/flag/实例地址/密钥；来源与运行敏感值只进私有归档。
+- 知识库更新分批：先“新且高价值/有本地证据”的卡（约 20–30 张），不一次把 244 张全 canonize。
+- 每步完成标准：数据/测试/链接通过 + CI 绿 + 文档计数/hash 同步；未完成项显式保留。
+- 65 root 保持 root；只在未来有真实需求证据时做 0–3 张微卡晋升。
+
+**状态：** `[ ]` 未开始；`[~]` 进行中；`[x]` 完成（在对应步骤提交后勾选）。
+
+---
+
+## Step 1（P0）蒸馏最近三个已解难题为 injectable 卡 `[x]`
+
+**目标**：把 webz（Pwn 435）、cgb（Game Boy RE）、Asteroids（RE）三个已解但未成卡的经验变成可检索、可注入的方法，防止知识流失。
+
+**交付物**
+- `skills/pwn-exploit/references/inflate-huffman-stale-table.md`：自定义 zlib/inflate 的 Huffman 表校验缺失 → stale 表项 → `inflate_fast` 越界/控制结构覆写（webz 机制；无题名/WP/flag/偏移）。
+- `skills/re-dynamic/references/gameboy-sm83-mame.md`：Game Boy/SM83 ROM 的 MAME Lua 动态、定制 boot ROM palette/VBK1 表、隐藏屏/校验求逆/WRAM 注入与原程序显示边界（cgb 机制）。
+- `skills/re-dynamic/references/state-derived-encrypted-flag.md`：游戏/状态派生 seed → SHA/AES → 终局显示、gdb 注入原程序验证/负对照/无自然通关边界（Asteroids 机制；可覆盖同类状态加密题）。
+- 更新 `pwn-exploit` / `re-dynamic` 的 SKILL 决策表与参考列表；`tools/build_method_library.py` aliases；`tests/method-library.mjs` 正例 + lookalike 负例；`tools/install-manifest.json`；方法索引/构建产物；`README`/`CHANGELOG`/`SKILL-WEIGHT`/`COMPLETENESS`/hash。
+- 私有来源：本仓库 `docs/runs/` 的 webz/cgb/Asteroids 档案与 `capability-sources/runs/...`；不新增敏感公开值。
+
+**验收标准**
+- [x] 3 张卡均为 injectable、无题名/WP/flag/实例地址/密钥；含信号、前置、可执行步骤、验证/负对照、失败边界、检查清单。
+- [x] 检索：3 张卡在代表性查询 top-1；lookalike 负例不误抢（NES/Unity/WASM/whitebox 保持原 top-1；通用 Pwn heap/kernel/Dirty Pipe 查询排除新卡 top-3）。
+- [x] 计数：**312 methods / 338 md / 247 injectable / 65 root**；manifest **496**；`ctf-web` 仍 55+22；构建/测试/链接通过；CI 绿；hash/文档同步。
+- [x] `COVERAGE-GAP-AUDIT`/本方案/`README`/运行档案/权重/版本表 的 Step 1 状态更新。
+
+**完成记录（2026-12-24）**：3 张卡已落地；`312 methods / 338 md / 247 injectable / 65 root`；manifest 496；`method-index` hash `d62ae3133cbf70ae84d2b81686daf3510359b132fd279b6ae958476418f95d5c`；`tests/method-library.mjs` 正例/lookalike/负例通过；运行档案、README、版本表、权重/计数/hash 同步；CI 与本轮提交记录见仓库历史。
+
+**边界/风险**：卡只能写通用机制与边界，不能泄漏具体 flag/seed/密文/偏移；Asteroids/CGB 的动态验证依赖注入，必须写成“注入/模拟验证 ≠ 自然通关”；webz 仅本地/libc 范围，不写成通用远程。
+
+**下一步（Step 2）**：把这三张卡纳入第一批 knowledge-catalog/sidecar/eval（与 QWB Web 8 + decoy + GCTF Web 7 一起，目标 20–30 张）；不要一次性 canonize 全部。
+
+---
+
+## Step 2（P0）知识库与评测对齐（第一批 20–30 张） `[ ]`
+
+**目标**：解决 catalog 89 vs 244 injectable、155 张未入知识库、eval 只覆盖 32 张 Web 的核心不一致。
+
+**步骤**
+1. 选第一批优先卡（按“新 + 高价值 + 有本地/新 WP 证据”）：
+   - Step 1 的 3 张新卡；
+   - QWB 2026 Web 8 张 + `web-decoy-identification` + `web-local-lab-isolation`；
+   - GCTF 2025 Web 7 张（JS Safe/MYTHOS/Lost/Sourceless/Inspector/SCF/XSSI/Java readObject 等）；
+   - 视成本追加 QWB Pwn/Rev 新卡与核心 Crypto/Misc 新卡。目标首批 20–30 张，不全量。
+2. 为每张补/复用 sidecar（`capability-sources/web/metadata` 或对应域目录）：evidence_level、scope（untested/version-bound/local-verified）、verification、last_reviewed/review_after、related、source_refs；不复制 WP/flag。
+3. 更新 `knowledge-catalog.json`；让 catalog 投影包含（或另开子字段）evidence_level/scope/verification/review 信息；保证 `dsh_knowledge` 能区分 E1/E2 与版本边界。
+4. 扩展 `capability-sources/web/evals.yaml`：为第一批卡加正例 + confusable negatives；把 `web-decoy`/QWB/GCTF 卡纳入正式 eval；目标 Web 正例覆盖 32→≥45 张，负例同步；cdistill lint/build/eval 通过。
+5. 更新 `COMPLETENESS`/权重/文档；不修改 root。
+
+**验收标准**
+- [ ] 第一批 ≥20 张卡同时出现在 `method-index`（injectable）与 `knowledge-catalog`，且 sidecar 字段完整；unmatched=0。
+- [ ] catalog 暴露/可查 evidence/verification/scope/review（至少文档化投影字段或字段扩展）。
+- [ ] 正式 eval 覆盖第一批卡与新增负例；`cdistill eval` 通过；不回归旧 36/34。
+- [ ] 未 canonize 的卡明确列为“后续批次”，不静默遗漏。
+
+**边界**：不要为了数量批量复制旧卡；有 WP 派生/未本地验证的卡必须标 E1/untested/version-bound。
+
+---
+
+## Step 3（P0）非 Web 正式评测集 `[ ]`
+
+**目标**：让 Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 的检索质量有正/负例约束，而不是只靠零散测试。
+
+**步骤**
+1. 每域先建 6–12 条正例 + 6–12 条 confusable negative（从近期 WP/卡标题/易混卡提取，不复制敏感内容）：
+   - Pwn：堆/kernel/Windows/QEMU/GC/JIT/browser/DF/FMASK 等互相区分；
+   - Rev：VM/混淆/固件/Unicorn/.NET/Android/Go/Rust/白盒/异常流；
+   - Crypto：RSA/ECC/格/PRNG/分组/ZKP/自研密码/故障；
+   - Misc：jail/games/encodings/RF/secrets/白盒；
+   - Traffic：pcap/TLS/隧道/USB/WiFi/SMB；
+   - Android/Attack-chain：APK 静态、动态、pivot/凭据/横移等。
+2. 选择承载：`tests/method-library.mjs` 全量 lookups + 新增域级 eval（cdistill adapter 或独立 `evals/`）；记录 top-1/top-3 与误报。
+3. 对失败项修正 aliases/tags/卡标题或加 anti-signals，不靠硬编码 query 特判。
+
+**验收标准**
+- [ ] 每个域至少 6 正 + 6 负；全过；不回归现有测试。
+- [ ] 失败用例有归因（命中哪张错卡/为什么），并修正后复测。
+- [ ] 写明正式 eval 的覆盖边界（未覆盖卡/域）。
+
+---
+
+## Step 4（P0）关键机制验证与 E2 证据 `[ ]`
+
+**目标**：把“有卡/有 WP”升级为“预期机制被本地验证”，补上最显眼的能力证据缺口。
+
+**步骤**
+1. **Sourceless 预期路径**：Firefox 138.0.4 Error.prototype / console error XSSI + `file://` 脚本包含/编码；匹配原题意图；同时做 Firefox 139（修复版）负对照；记录：预期路径是否成立、原未预期路径的边界；更新 `xssi-error-prototype-file` 等卡与私有台账。
+2. **Postviewer/SCF**：评估并最小搭建 SCF mock（通配 HTTPS/信任证书/协议）或找到可复现替代；固定 Chrome/Firefox/V8 版本；先验证 SCF/salt/PRNG 可观测行为，再决定是否开题；记录 go/no-go 与成本。
+3. **Web1 BlindReview**：公开 WP 仍缺；不臆测；如要做，按题面做受控差分/真值实验并归档，未解保持未验证。
+4. **E2 记录**：把已有本地验证（GCTF Web 5、QWB Rev 3/R2、Asteroids/CGB、webz）写回对应卡/sidecar 的 verification/scope；无平台验收的明确标注；不把本地当官方。
+5. 如时间允许：一次受控“有/无 supervisor / 被动/主动”对照实验（新题，预注册指标），补 supervisor 有效性证据。
+
+**验收标准**
+- [ ] Sourceless 预期机制有明确“成立/不成立/受限”结论 + 消极对照；不是仅复述 WP。
+- [ ] Postviewer 有明确环境可行性结论（可复现/暂缓及原因）。
+- [ ] 本地验证卡片的证据级别/scope 写入 sidecar/catalog；无官方验收均标注。
+
+---
+
+## Step 5（P1）领域广度与卡片治理 `[ ]`
+
+**目标**：补最薄的方向、清理质量/预算问题；按可部署题验证后再建卡。
+
+**步骤**
+1. **Traffic/Forensics/Android/Attack-chain**：
+   - 确认 `ctf-forensics` 是否入仓或 README 明确 profile 级；选 1 个可本地部署的取证/流量/Android/内网题做验证；按需加 TLS1.3/QUIC、加密 C2、ICS/OT、内存/磁盘时间线、Flutter/Dart、JNI、Frida、AD/云/K8s 链的卡。
+2. **Pwn/Rev 特定缺口**：
+   - 评估/尝试 `pwn-multiarch-2`、`pwn-the-classic-notes-app`、`rev-circo`、`rev-puzzlepuzzle`、`rev-fluffy`、`misc-bpfbox` 等（先环境可行性，再决定是否开题/建卡）；
+   - 需要时补 ARM64/MIPS/PPC、macOS/iOS/WASM/Swift/Flutter/游戏机/现代 VM/混淆/符号执行等卡（以真实题证据为准）。
+3. **卡片治理**：
+   - 拆分/瘦身 >20KB 旧卡（format-string/kernel/rop/heap/ctf-patterns 等）或明确“仅按需读取”；建立 `max_injectable_bytes` 对 legacy 的告警/注入策略；
+   - 补实质卡的验证/失败边界段；处理 2 张 125B 占位卡；legacy 抽查/严格检查；
+   - 同步 `REVERSE-CAPABILITY-GAP` 旧计数（299/234）与 `WEB-CAPABILITY-GAP` 历史计数，统一当前 hash/计数。
+4. **root**：维持 65 root；不为归零转换；只有真实需求证据才做 0–3 张微卡。
+
+**验收标准**
+- [ ] 至少 1 个此前空白/薄领域完成“环境/验证记录 + 必要时卡”；其余有明确 go/no-go。
+- [ ] 超大/占位/缺失边界卡有清单与处置；文档计数与当前构建一致。
+- [ ] 无题名/WP/flag/地址泄漏；CI 绿。
+
+---
+
+## Step 6（P2）可选广度 `[ ]`
+
+AI/ML、硬件/FPGA/BPF、ICS/OT、云原生/K8s、OSINT、Web3 深化等，按备赛方向、题目出现频率与可验证性择机补；不设“全领域覆盖”目标，不用无证据的卡填充。
+
+---
+
+## 依赖、顺序与停损
+
+- Step 1 独立可做；Step 2 依赖 Step 1 的新卡（先有卡再 canonize）；Step 3 可与 Step 2 并行但先做 Web/新卡；Step 4 是证据主线，可与 2/3 交错；Step 5 在 P0 稳定后做。
+- 停损：若某环境（Postviewer SCF mock、Flutter/Android、硬件）成本明显超出时间盒，记录 go/no-go 与边界，不无限投入；不降低证据标准。
+- 每次只推进一个 Step 的可验收切片，完成即提交并更新本页状态与计数/hash，避免大爆炸式改动。
