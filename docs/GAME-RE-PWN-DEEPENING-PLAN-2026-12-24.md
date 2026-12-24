@@ -69,8 +69,8 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 
 | 阶段 | 内容 | 验收 |
 |---|---|---|
-| **Phase A（本轮完成）** | 加深 NES/Unity/game-pwn 卡；8 张 Pwn 卡 canonical（E1，含边界/负对照）；5 张超大 Pwn 卡延后并记录原因；Pwn/Game eval 扩展；MAME NES load 探针、multiarch/puzzlepuzzle go/no-go；方案/治理/旧计数同步 | 新增 11 canonical（67/124；E2 9/E1 58）；eval 129/112、0 FP；无题名/WP/flag/地址泄漏；CI 绿；见 §6 |
-| **Phase B（下一步，优先）** | NES 状态注入本地 E2（画面/负对照）；`pwn-multiarch-2` clean-room 时间盒；glibc 格式化串/堆/FSOP 本地 lab；Unity 真实样本（若取到）；puzzlepuzzle 静态可行性 | ≥1 个游戏 RE 本地 E2 + ≥1 个 Pwn 本地 lab/E2；有证据/负对照/版本/失败边界；未解出也交付归因 |
+| **Phase A（本轮完成）** | 加深 NES/Unity/game-pwn 卡；8 张 Pwn 卡 canonical（E1，含边界/负对照）；5 张超大 Pwn 卡延后并记录原因；Pwn/Game eval 扩展；MAME NES load 探针、multiarch/puzzlepuzzle go/no-go；方案/治理/旧计数同步 | 新增 11 canonical（67/124；E2 10/E1 57）；eval 129/112、0 FP；无题名/WP/flag/地址泄漏；CI 绿；见 §6 |
+| **Phase B（进行中）** | **NES 状态注入本地 E2（已完成，见 §8）**；`pwn-multiarch-2` clean-room 时间盒；glibc 格式化串/堆/FSOP 本地 lab；Unity 真实样本（若取到）；puzzlepuzzle 静态可行性 | ≥1 个游戏 RE 本地 E2（NES 已满足） + ≥1 个 Pwn 本地 lab/E2（待做）；有证据/负对照/版本/失败边界；未解出也交付归因 |
 | **Phase C** | 两段服务、TLS/fork oracle、QEMU 设备、Linux 内核 lab；拆分 5 张超大 Pwn 卡并重新 canonical；Windows 内核实验台评估 | 每家族 1 个本地 lab 或明确环境 go/no-go；大卡数量下降；catalog 覆盖提升 |
 | **Phase D** | 游戏/模拟器 与 Pwn 交叉（multiarch/guest pwn）；真实新题 clean-room；按备赛方向扩展（AI/ML、硬件、云原生） | 至少 1 个跨家族 clean-room 验证；无 WP/历史脚本；证据可复核 |
 
@@ -82,9 +82,27 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **Pwn**：8 张进 catalog（E1/untested/version-bound）：`heap-fsop`、`qemu-device`、`browser-pwn`、`blind-oracle`、`tls-callback-psk`、`leak-finding`、`two-stage-service`、`game-pwn`；Pwn catalog 35→43 / 67。`heap-fsop` 清理 WP URL 后通过严格隐私检查；`game-pwn`/NES/Unity 修交叉链接。`format-string`/`heap-techniques`/`kernel`/`kernel-bypass`/`rop-advanced` 仍 >20 KB 或含 WP 引用，本轮不 canonical（延后拆分/清理）。
 - **检索/评测**：catalog 124（canonical 67 / legacy 245）；manifest 514；eval **129 正 / 112 负（115 张唯一 expect，0 FP）**；新增 game/Pwn 正例与混淆负例（Game Boy↔NES、Unity runtime↔scene、盲读↔leak、TLS↔两段式等）。
 - **探针**：MAME 0.264 headless 可运行 iNES（`snake.nes` 24 KB，环境可用）；`pwn-multiarch-2` 为 x86-64 自定义多架构模拟器（需 `.masm`/`$FLAG`，环境具备但延后）；`rev-puzzlepuzzle` 需 `arcade==3.1.0`（未装/GUI，延后）；`rev-circo`/`rev-fluffy`/iOS 无资产。
-- **计数/hash**：312 methods / 338 md / 247 injectable / 65 root（不变）；catalog 124；manifest 514；eval 129/112；`method-index` hash `f46344d5fd884c38415c4934a440a1e66f3eeeb427829cbaa05248ed45f794fd`；无平台验收；root 不转。
+- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `f6e4cf3f1a5e2feab991cb04904fe1f1378bf107e0c777ae970e2d73ba101c90`；无平台验收；root 不转。
 - **未决**：NES 本地状态注入 E2；Unity 真实样本；5 张超大 Pwn 卡拆分；Pwn 24 张未 canonical（含超大/隐私/待清理）；QEMU/内核/Windows/browser 本地 lab。
 
 ## 7. 相关
 
 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)、[MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)、[REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md)、[COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)
+
+## 8. Phase B 记录：NES 状态注入本地 E2（2026-12-24）
+
+- **环境**：MAME 0.264 + 未修改 iNES ROM（ROM 标识/哈希留私有）+ MAME Lua 帧脚本 + Xvfb/`-video soft` + `-aviwrite` → ffmpeg 抽帧；固定 480 帧、同一基线/启动序列。
+- **基线**：无输入/无注入=标题画面（PRESS START）；Start 输入后在 4s 出现正常贪吃蛇画面（蛇/苹果），7s 黑屏（game-over/转场），无结局画面。
+- **注入**：在固定帧只写一个状态字节（地址/值留私有；静态反汇编确认是原 ROM 进度计数→标志值→结局分支）；不修改 ROM、不改输入。原游戏进入**结局/隐藏画面**并稳定停留 3–7s；PC 进入原结局循环；原 ROM 自身渲染目标文本（目标值留私有）。
+- **负对照**：不注入（Start 后正常游戏）、相邻两个错误值 EF/F1（正常游戏，不进入结局）、无开始基线（标题）均不出现结局画面；未开始直接注入同样出现结局，说明检查位于公共循环路径。
+- **边界**：仅**注入验证**，未证明自然输入可达/合法通关；启动输入注入本身只用于建立正常游戏基线；ROM/题名/地址/目标值不写入公开卡；无平台/远端验收。
+- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `f6e4cf3f1a5e2feab991cb04904fe1f1378bf107e0c777ae970e2d73ba101c90`。
+- **未决**：自然可达性（`$25` 计数/`$27` 关卡循环/`$26` 标志）仍需正常输入路径或玩家轨迹证明；不得把本次注入写成自然通关。
+
+## 9. Phase B 记录：Pwn 受控格式化串 lab（2026-12-24）
+
+- **环境/构建**：gcc 13.3.0，x86-64 SysV，`-O0 -no-pie -fno-stack-protector`；合成二进制 `fmtlab`（`printf(buf)` + 全局 target + `if(target==1) LAB_WIN`）；不涉及原题/真实 flag/远端。
+- **正例**：发现缓冲区在 printf 可变参数第 7 位（`%7$p` 指向 buffer+8）；载荷 `A%7$hhn\0` + 目标地址 → 字节计数为 1 时 `%hhn` 单字节写目标；target 从 0 变 1，原程序输出 `LAB_WIN`。
+- **负对照**：普通输入 → target=0/LOSE；错误位置索引 → 非法写崩溃（不能算成功）；错误地址/相邻地址 → target 不变/LOSE；无格式串写 → LOSE。
+- **边界**：仅**合成 lab 方法验证**，不是原题 E2；参数位置依赖 ABI/编译选项/栈布局，不能照搬偏移；`format-string` 卡（34 KB legacy）尚未拆分/清理，故不升 E2；后续拆分该卡时可将此 lab 作为 `%n` 写原语正/负例证据。
+- **证据**：私有 `capability-sources/runs/step6b-pwn-lab/`（`fmtlab.c`、`fmtlab-evidence.json`、构建与输入/输出）；无平台验收。

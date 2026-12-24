@@ -90,4 +90,4 @@
 ## 附：2026-12-24 游戏 RE/Pwn 深化 Phase A（计数/证据同步）
 
 - `re-triage` NES/Unity 三卡已扩写并 canonical（E1；MAME headless iNES 探针只作环境，未做状态注入）；`pwn-exploit/game-pwn` 扩写并 canonical（E1）；Pwn × Game 交叉边界见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。
-- Pwn catalog **43/67**（8 张新增：heap-fsop、qemu-device、browser-pwn、blind-oracle、tls-callback-psk、leak-finding、two-stage-service、game-pwn）；5 张 >20KB 卡（format-string、heap-techniques、kernel、kernel-bypass、rop-advanced）延后拆分/清理；全库 catalog 124（canonical 67 / legacy 245）；manifest 514；eval 129/112；hash `f46344d5fd884c38415c4934a440a1e66f3eeeb427829cbaa05248ed45f794fd`。
+- Pwn catalog **43/67**（8 张新增：heap-fsop、qemu-device、browser-pwn、blind-oracle、tls-callback-psk、leak-finding、two-stage-service、game-pwn）；5 张 >20KB 卡（format-string、heap-techniques、kernel、kernel-bypass、rop-advanced）延后拆分/清理；全库 catalog 124（canonical 67 / legacy 245）；manifest 514；eval 129/112；hash `f6e4cf3f1a5e2feab991cb04904fe1f1378bf107e0c777ae970e2d73ba101c90`。

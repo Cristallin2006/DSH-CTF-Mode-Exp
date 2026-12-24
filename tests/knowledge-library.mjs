@@ -128,7 +128,7 @@ try{
  }
  checks.push('Step 4 evidence levels projected: xssi/charset/java E2; client-side-scf-salt-race E1 (feasibility only)');
  for(const [id,query,evidence] of [
-  ['nes-state-analysis','NES iNES 6502 状态注入 画面 帧步进','E1'],
+  ['nes-state-analysis','NES iNES 6502 状态注入 画面 帧步进','E2'],
   ['unity-runtime-fields','Unity Mono IL2CPP 运行态字段 赋值链','E1'],
   ['unity-scene-exploration','Unity 场景 探索 坐标 视点 截图 碎片','E1'],
   ['game-pwn','文字冒险 游戏壳 商店 整数溢出 道具 指针','E1'],

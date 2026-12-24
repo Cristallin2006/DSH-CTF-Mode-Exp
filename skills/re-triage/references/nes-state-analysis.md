@@ -53,3 +53,9 @@
 ## 7. 相关卡
 
 [Game Boy/SM83 动态分析](../../re-dynamic/references/gameboy-sm83-mame.md)、[游戏状态派生加密 flag](../../re-dynamic/references/state-derived-encrypted-flag.md)、[Unity 运行态字段](unity-runtime-fields.md)、[Unity 场景探索](unity-scene-exploration.md)、[游戏/VM/约束](../../ctf-misc/references/games-vms-constraints.md)、[游戏壳 pwn](../../pwn-exploit/references/game-pwn.md)、[验证/诱饵 triage](../../re-dynamic/references/verification-decoy-triage.md)、[固件与 OTA 校验链](firmware-keymat-ota.md)
+
+## 8. 本地验证记录（E2，本地/版本绑定）
+
+- 2026-12-24：MAME 0.264 + 未修改 iNES ROM + Lua 帧脚本（Xvfb/AVI 取证）验证。原 ROM 基线为标题画面；只写一个 RAM 状态字节后，原游戏自身进入**结局/隐藏画面**并稳定停留，PC 进入原结局循环；不注入、相邻值（两个不同错误值）与未开始基线都不进入结局；未开始直接注入同样触发，说明检查位于公共循环路径。
+- 静态反汇编核对：原 ROM 的状态计数/比较分支 → 标志值 → 结局画面；注入只写 RAM、不修改 ROM。相邻值不触发，说明不是“任意改内存/全 RAM 写常数靠偶然画面”。
+- **仅注入验证**：未证明正常输入可达/自然通关；ROM 标识、地址、目标文本与值留私有证据，不写进公开卡；模拟器/ROM/PPU 版本变化需重测；无平台/远端验收。
