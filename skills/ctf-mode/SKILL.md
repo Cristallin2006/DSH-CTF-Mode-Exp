@@ -21,6 +21,7 @@ description: 已启用 CTF 实验预设时的主会话入口：固定监管编�
 - 只添加**一个**主 Solver，并在其 `skill_plan` 中声明任务技能与必须加载的方法 `references`；
 - 检查 Solver 的 `skill_delivery`、进度和结果；用 steer/followup/review 纠偏或复核；
 - 不直接运行目标利用、目标交互、写入目标文件或提交 flag。
+- **工具/环境预检**：长任务前核验 Ghidra（`/opt/ghidra`、`rpc_driver.py ensure`）、UE/APK 工具（`/opt/ctf-tools/ue` 或工作区）、运行时/模拟器 API/GPU；不要以 `command -v` 为空判缺失；native RE 计划须含 `ghidra-core`+`ghidra-static`；详见 [ctf-supervisor](../ctf-supervisor/SKILL.md) 规则 23。
 - 路线级检查：区分可读资产/UI/基础设施成果与目标证据；要求 Solver 在约 15 分钟列竞争路线与判别实验，30–45 分钟无目标证据则 steer/pivot；详见 [ctf-supervisor](../ctf-supervisor/SKILL.md) 与 [ue-game-route-decoy.md](../re-triage/references/ue-game-route-decoy.md)。
 
 主会话不能使用 `bash`、`write`、target 工具、网络执行工具或额外 Solver；这些由主 Solver 执行。主会话可以在保持 run 运行时调用 `method_lookup`、使用只读 `read`/`glob`/`grep`/`read_image` 检查本地证据，以及通过 `dsh_orchestration` 的 `status`/`result`/`trace`/`events` 查看进度。主 Solver 是唯一执行者，同一时间只能有一个 primary Solver。

@@ -82,7 +82,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **Pwn**：8 张进 catalog（E1/untested/version-bound）：`heap-fsop`、`qemu-device`、`browser-pwn`、`blind-oracle`、`tls-callback-psk`、`leak-finding`、`two-stage-service`、`game-pwn`；Pwn catalog 35→43 / 67。`heap-fsop` 清理 WP URL 后通过严格隐私检查；`game-pwn`/NES/Unity 修交叉链接。`format-string`/`heap-techniques`/`kernel`/`kernel-bypass`/`rop-advanced` 仍 >20 KB 或含 WP 引用，本轮不 canonical（延后拆分/清理）。
 - **检索/评测**：catalog 124（canonical 67 / legacy 245）；manifest 514；eval **129 正 / 112 负（115 张唯一 expect，0 FP）**；新增 game/Pwn 正例与混淆负例（Game Boy↔NES、Unity runtime↔scene、盲读↔leak、TLS↔两段式等）。
 - **探针**：MAME 0.264 headless 可运行 iNES（`snake.nes` 24 KB，环境可用）；`pwn-multiarch-2` 为 x86-64 自定义多架构模拟器（需 `.masm`/`$FLAG`，环境具备但延后）；`rev-puzzlepuzzle` 需 `arcade==3.1.0`（未装/GUI，延后）；`rev-circo`/`rev-fluffy`/iOS 无资产。
-- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `d67ecfe2cbabd0171dac755687eb83a67bac5787e1a195af36046bac62514d70`；无平台验收；root 不转。
+- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `08911e129a0ed7bf0189c95e7c5fb72a59090fb730e3b2896be32e84d2aff723`；无平台验收；root 不转。
 - **未决**：NES 本地状态注入 E2；Unity 真实样本；5 张超大 Pwn 卡拆分；Pwn 24 张未 canonical（含超大/隐私/待清理）；QEMU/内核/Windows/browser 本地 lab。
 
 ## 7. 相关
@@ -96,7 +96,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **注入**：在固定帧只写一个状态字节（地址/值留私有；静态反汇编确认是原 ROM 进度计数→标志值→结局分支）；不修改 ROM、不改输入。原游戏进入**结局/隐藏画面**并稳定停留 3–7s；PC 进入原结局循环；原 ROM 自身渲染目标文本（目标值留私有）。
 - **负对照**：不注入（Start 后正常游戏）、相邻两个错误值 EF/F1（正常游戏，不进入结局）、无开始基线（标题）均不出现结局画面；未开始直接注入同样出现结局，说明检查位于公共循环路径。
 - **边界**：仅**注入验证**，未证明自然输入可达/合法通关；启动输入注入本身只用于建立正常游戏基线；ROM/题名/地址/目标值不写入公开卡；无平台/远端验收。
-- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `d67ecfe2cbabd0171dac755687eb83a67bac5787e1a195af36046bac62514d70`。
+- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `08911e129a0ed7bf0189c95e7c5fb72a59090fb730e3b2896be32e84d2aff723`。
 - **未决**：自然可达性（`$25` 计数/`$27` 关卡循环/`$26` 标志）仍需正常输入路径或玩家轨迹证明；不得把本次注入写成自然通关。
 
 ## 9. Phase B 记录：Pwn 受控格式化串 lab（2026-12-24）
@@ -150,4 +150,19 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
   - key 无依据枚举应早停；预算应集中在 native 加载器/VM 的静态定位/回放，或用真机动态观察；
   - 主会话 177 次 orchestration/大量 read/glob/read_image 与多轮技术 steer 可能分散；监督应做目标证据/能力闸门而非代猜 key；
   - 该题属于极难 RE；在没有真机/原生 VM 工具与实战配方前，不建议把它当作日常 clean-room 能力验收题。
+
+## 13. 工具层复核与修正（2026-12-24，用户指出 Ghidra 一直在）
+
+- **用户是对的：Ghidra 并没有丢。** 复核确认 `/opt/ghidra` 为 Ghidra **12.1.3**（JDK 21），`/opt/ghidra/support/analyzeHeadless` 可运行；`/root/ghidra-rpc-venv` 有 pyghidra 3.1.0；`rpc_driver.py ensure /bin/true` 实测成功启动 daemon、导入并完成分析（`ok:true, daemon_started:true, binary_loaded:true, analysis_complete:true`）。之前把“PATH 无 `ghidraRun`”写成“Ghidra 不可用”不准确，已更正。
+- **第二轮为何没用上 Ghidra**：
+  1. `/opt/ghidra` 与 `/opt/ghidra/support` 不在 PATH；`GHIDRA_HOME`/`GHIDRA_INSTALL_DIR` 未设；Solver 只执行 `command -v ghidraRun/analyzeHeadless` → MISSING，未查 `/opt`；`rpc_driver.py` 本身默认 `/opt/ghidra` 并会自设环境，但从未被调用。
+  2. 三轮 followup 的 `skill_plan` 只含 re-triage / ctf-misc / re-dynamic；**`ghidra-core`/`ghidra-static` 从未交付给 Solver**。主会话直到 22:51 才读 `ghidra-core/SKILL.md`，随后 6 分钟内运行结束，未执行 `ensure` 或带 `ghidra-core` 的 followup。
+  3. 当时没有 Ghidra RPC daemon 在运行；host 重载可清掉 host 关联后台进程（若之前有 daemon，也需要 `ensure` 重启，不是二进制丢失）。
+  4. UE/Oodle 工具是另一类缺口：环境初始确实没有 repak/retoc/FModel/Oodle（用户授权后下载）；Android 模拟器 ES3.2 也确实是运行时能力缺口，两者不能与 Ghidra 混为一谈。
+- **已修正**：
+  - `/usr/local/bin/analyzeHeadless`、`/usr/local/bin/ghidraRun` 包装脚本（设 `GHIDRA_INSTALL_DIR=/opt/ghidra`、`JAVA_HOME`），`command -v` 现可发现；
+  - 第二轮下载的 UE 工具已固化到 `/opt/ctf-tools/ue/{retoc,repak}`，并封装 `/usr/local/bin/retoc`、`/usr/local/bin/repak`（实测 0.1.5/0.2.3）；
+  - `ctf-supervisor` 新增规则 23（工具预检/已知安装/不得只靠 `command -v`/native RE 必含 ghidra-core+ghidra-static/fail-fast）与反模式；`ctf-mode` 增加预检；`ghidra-core` 增加安装环境与 `ensure` 说明；
+  - 私有 second-run postmortem 同步更正。
+- **仍未解决（不是工具发现了就能自动解）**：真实 ES3.2 Android 运行时；493 块 native 字节码 VM + 加密 WASM + 3941 步反推 + 改造 AES 的具体实验台/配方；以及把 Ghidra 逆向真正落到 loader/key/VM 上的执行能力。Ghidra 可用只消除了一个“假 blocker”，不等于这题能解。
 

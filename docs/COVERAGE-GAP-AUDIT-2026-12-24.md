@@ -2,7 +2,7 @@
 
 审计对象：当前 `method-library/method-index.json`（**309 methods / 244 injectable / 65 root**）、`plugins/analysis-memory/knowledge-catalog.json`（**89 cards**）、`capability-sources/web/evals.yaml`、`metadata/` sidecars、`skills/*/references`、`tools/install-manifest.json`，以及近期运行/验证记录（[docs/runs/](./runs/README.md)、[WEB-CAPABILITY-GAP.md](WEB-CAPABILITY-GAP.md)、[REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)、[EVALUATION-ANALYSIS-2026-12-23.md](runs/EVALUATION-ANALYSIS-2026-12-23.md)）。只读审计；本轮未改卡/知识库。
 
-> 后续（2026-12-24）：补齐方案见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。Step 1–5 完成；Step 6 Phase A/B：NES 本地注入 E2、Pwn 受控格式化串 lab、UE5 Android clean-room 失败复盘后新增 `ue-game-route-decoy`（路线级诱饵）+ supervisor/mode 路线闸门。当前 **313 methods / 339 md / 248 injectable / 65 root**；catalog **125**（canonical 68 / legacy 245；E2 10 / E1 58）；manifest 515；eval **131/114**（116 唯一 expect，0 FP）；hash `d67ecfe2cbabd0171dac755687eb83a67bac5787e1a195af36046bac62514d70`；本审计 309/244/89 为修复前基线；剩余 Phase B+ 见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。root 保持 65 不转。
+> 后续（2026-12-24）：补齐方案见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。Step 1–5 完成；Step 6 Phase A/B：NES 本地注入 E2、Pwn 受控格式化串 lab、UE5 Android clean-room 失败复盘后新增 `ue-game-route-decoy`（路线级诱饵）+ supervisor/mode 路线闸门。当前 **313 methods / 339 md / 248 injectable / 65 root**；catalog **125**（canonical 68 / legacy 245；E2 10 / E1 58）；manifest 515；eval **131/114**（116 唯一 expect，0 FP）；hash `08911e129a0ed7bf0189c95e7c5fb72a59090fb730e3b2896be32e84d2aff723`；本审计 309/244/89 为修复前基线；剩余 Phase B+ 见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。root 保持 65 不转。
 
 ## 0. 结论摘要
 

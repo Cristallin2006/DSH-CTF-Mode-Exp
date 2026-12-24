@@ -37,6 +37,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 
 22. **路线级诱饵与目标证据闸门（基础设施 ≠ 目标）。** 可读资产/UI 名称/贴图/格子/成功面板/事件名可能是表现层或已拼好的诱饵；IoStore/Oodle 解压、asset carve、贴图解码、反射名收集是**基础设施**，不是目标证据。派发时要求 Solver 先列 2–3 条竞争路线与最便宜判别实验；约 15 分钟检查路线，30–45 分钟若只有基础设施进展、没有目标证据（谁消费载荷、如何产出答案/校验），必须 steer/pivot/停损，不能让单个提取子任务吃掉大部分预算。监督者可以做范围/路线级 steer（不提供 WP/历史解/具体解法）；用户明确的主攻/优先级指示要**立即送达并核对被执行**（未被消费的 steer 不算指导）。详见 [ue-game-route-decoy.md](../re-triage/references/ue-game-route-decoy.md)、[decoy-triage.md](../pwn-exploit/references/decoy-triage.md)、[verification-decoy-triage.md](../re-dynamic/references/verification-decoy-triage.md)。
 
+23. **工具预检与已知安装：不要只靠 `command -v` 判“工具没有”。** 派发长任务前做一次预检：native 逆向（Ghidra）、UE/APK 提取、运行时/模拟器、下载与权限、磁盘/超时。本机已知：Ghidra 在 `/opt/ghidra`（12.1.3 + JDK21 + `/root/ghidra-rpc-venv`；`/usr/local/bin/analyzeHeadless`、`ghidraRun` 已封装；`rpc_driver.py ensure` 自动设 GHIDRA_INSTALL_DIR/JAVA_HOME 并启动 daemon；host 重载后需重新 ensure）、UE 工具已放 `/opt/ctf-tools/ue` 并封装 `retoc`/`repak`（0.1.5/0.2.3）。`command -v` 为空时先查 `/opt`、skill 脚本、host 路径；仍无法确认才报 blocker。需要 native 静态/反编译时，`skill_plan` 必须包含 `ghidra-core`（工具/daemon）与 `ghidra-static`（分析方法），并在 15–30 分钟要求一次真实 `ensure`/反编译尝试；不要用“没在 PATH”结束。模拟器/设备需实测目标 API/GPU 版本，不能假设能运行。
+
 ## 推荐流程
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点（若为多题评测平台或需探查工作区才能知晓题型，先以 `{ required: [], none_reason: "..." }` 完成 `dsh_ctf select`）。
@@ -68,6 +70,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 把 Solver 自行读仓库技能源文件当作正式 skill 交付——仍以 `skill_delivery` 为准。
 - 先说“已注入方法卡”，`followup` 却没带 `skill_plan`——同一次 followup 必须同时带 `work`、`skill_plan`、`message`；`set_skills` 只用于 pending。
 - 把解包/解压/asset carve/贴图解码/反射名收集等基础设施成果当目标进展；路线选择阶段未比较竞争假设、没有 30–45 分钟目标证据闸门；用户主攻指示只排队未确认执行，或让单个资源提取任务吞掉大部分预算。
+- 只跑 `command -v ghidraRun/analyzeHeadless` 就判 Ghidra/UE 工具缺失：不查 `/opt/ghidra`、不调用 `rpc_driver.py ensure`、不把 `ghidra-core`/`ghidra-static` 放入 Solver 计划；把“PATH 没有”写成“环境没有”。
 - 对已返回/已 adopted 的 Solver 调 `set_skills` 换卡——会被拒绝并可能错过唤醒时机；用带 `skill_plan` 的 `followup`。
 - 本地 Web 靶场不隔离 Web 进程就开跑，或看到通过 `static_folder`/文件读拿到宿主 `/flag`（其他题遗留或私有台账）仍记为解出；或只跑预期链、不做捷径回归。
 - 假设 flag 必在 `/flag`，未按 Dockerfile/启动脚本/后端 cwd 确认真实读取路径；或把本地 fake flag 放题目源码/`work/`/公共 `/srv` 路径。

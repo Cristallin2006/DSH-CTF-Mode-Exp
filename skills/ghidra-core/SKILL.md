@@ -24,6 +24,12 @@ python3 "$SK/rpc_driver.py" "@/path/to/out.json" triage /path/to/sample
 
 按需用 `doctor.py --quick` 查 Ghidra 核心；跨工具环境用 analysis-session 的 discover，使用前只测当前需要的工具。路径/版本由探针获得，本机候选放在 runtime/environment.json。Ghidra 工作区路径仍遵守实际引擎的路径限制；勿改变在用项目的属主或目录。导入复用需同时核对样本哈希、处理器和分析配置。
 
+## 安装与环境（2026-12-24 实测）
+
+- 本机 Ghidra 在 `/opt/ghidra`（12.1.3，JDK 21），另装 `/root/ghidra-rpc-venv`；`/usr/local/bin/analyzeHeadless`、`ghidraRun` 已封装为指向 `/opt/ghidra` 的 PATH 入口；`rpc_driver.py` 默认 `GHIDRA_INSTALL_DIR=/opt/ghidra` 并自设 JAVA_HOME/venv。
+- **不要只凭 `command -v ghidraRun`/`analyzeHeadless` 为空判定 Ghidra 缺失**：先检查 `/opt/ghidra`、`rpc_driver.py ensure` 或 `doctor.py --quick`。host 重载可能清掉原 daemon，重新 `ensure`/按需重启即可。
+- 脚本路径以本 skill 资源给出的 Base directory 为准（如 `/root/src/DSH-CTF-Mode-Exp/skills/ghidra-core/scripts` 或 profile 安装目录），不要只猜 `$DSH_HOME/skills`；以实际存在路径为准。
+
 daemon 故障先查对应实例与日志，必要时停止并重启该实例；不宽泛 pkill。命令用法 `rpc_driver.py --help` 或 [rpc-commands.md](references/rpc-commands.md)，GUI/legacy/移植问题按下面索引读取。非 Ghidra 方法与运行能力已有独立入口，旧 scripts 路径为兼容包装。
 
 ## 会话与交接
