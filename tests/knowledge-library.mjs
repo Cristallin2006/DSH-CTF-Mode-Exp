@@ -97,6 +97,27 @@ try{
  let waf='',wafOffset=0,wafSnapshot;do{const p=await run(a,'read_reference',{id:'web-waf-allowlist',offset:wafOffset,max_bytes:2048,...wafSnapshot?{snapshot:wafSnapshot}:{}});waf+=p.text;wafOffset=p.next_offset;wafSnapshot=p.snapshot;}while(wafOffset!==null);assert.equal(waf,fs.readFileSync(base+'/skills/ctf-web/references/waf-allowlist-differentials.md','utf8'));
  assert.equal((await run(a,'search',{query:'seccomp BPF syscall',kind:'reference'})).items[0].id,'seccomp-evidence');
  checks.push('WAF reference is searchable in Chinese/English, paged exactly and hidden when Web skill is unavailable; seccomp routing remains distinct');
+ // First-batch knowledge catalog: evidence/scope/verification projection and 24 new cards searchable.
+ const decoySearch=await run(a,'search',{query:'诱饵 假旗 空壳端点 staging token 真值',kind:'reference'});
+ const decoyHit=decoySearch.items.find(v=>v.id==='web-decoy-identification');
+ assert(decoyHit,'web-decoy-identification in knowledge catalog');assert.equal(decoyHit.evidence_level,'E1');assert(decoyHit.scope.includes('untested'));assert.equal(decoyHit.status,'active');assert(decoyHit.verification.length>0);assert(decoyHit.failure_boundaries.length>0);
+ const decoyRead=await run(a,'read_reference',{id:'web-decoy-identification',max_bytes:2048});
+ assert.equal(decoyRead.evidence_level,'E1');assert(decoyRead.scope.includes('version-bound'));assert.equal(decoyRead.status,'active');assert(decoyRead.verification.length>0);
+ for(const [id,query,evidence] of [
+  ['web-batch-trust-boundaries','批量执行器 错位 高权限 信任边界','E1'],
+  ['web-local-lab-isolation','本地 Web 靶场 隔离 bubblewrap 宿主机秘密','E2'],
+  ['inflate-huffman-stale-table','zlib inflate Huffman stale table inflate_fast','E2'],
+  ['gameboy-sm83-mame','Game Boy Color SM83 MAME Lua boot ROM','E2'],
+  ['state-derived-encrypted-flag','游戏状态 派生 seed SHA256 AES 加密 flag','E2'],
+  ['constrained-polyglot','受约束输入 双语义 校验器 字节码','E1'],
+  ['firmware-keymat-ota','固件 OTA 校验链 多架构 密钥派生','E2'],
+  ['unicorn-sigtrap-trace-gates','Unicorn SIGTRAP 轨迹 输入门 Feistel','E1'],
+ ]){
+  const r=await run(a,'search',{query,kind:'reference'});
+  const hit=r.items.find(v=>v.id===id);assert(hit,'first-batch catalog card searchable: '+id);assert.equal(hit.evidence_level,evidence,'evidence level '+id);
+ }
+ checks.push('first-batch knowledge catalog cards searchable with evidence/scope/verification/status projection; search/read_reference expose evidence metadata; legacy cards without metadata still searchable');
+
  const denied=new Map(skills);denied.set('ghidra-static',{invocation:{modelInvocable:false}});assert(!(await run(a,'search',{query:'位宽'},denied)).items.some(v=>v.skill==='ghidra-static'));await assert.rejects(run(a,'read_reference',{id:'reverse-width'},denied),/unavailable/);
  let text='',offset=0,snapshot;do{const p=await run(a,'read_reference',{id:'reverse-width',offset,max_bytes:2048,...snapshot?{snapshot}:{}});text+=p.text;offset=p.next_offset;snapshot=p.snapshot;assert(Buffer.byteLength(JSON.stringify(p))<=2048);}while(offset!==null);assert.equal(text,fs.readFileSync(base+'/skills/ghidra-static/references/pcode-width-contracts.md','utf8'));
  await assert.rejects(run(a,'read_reference',{id:'../../private'}),/unavailable/);await assert.rejects(run(a,'read_reference',{id:'reverse-width',snapshot:'old'}),/snapshot changed/);

@@ -1,6 +1,6 @@
 # Experimental CTF method library: completeness report
 
-- Generated: 2026-12-24T10:49:16.124765+00:00
+- Generated: 2026-12-24T11:30:29.012693+00:00
 - Skills markdown files: 338 (method entries 312, skill entries 18, case libraries 8, unclassified 0)
 - WP writeups: 41 (PWN 17), all PWN WPs mapped: True
 - Non-PWN WP writeups: 24, all mapped: True
@@ -92,3 +92,4 @@ Case-library files (excluded from method_lookup):
 - The 17 original PWN card bodies are preserved unchanged; the WP pass adds 24 WP method cards plus reverse cross-cut triage, and the catalog/audit rather than rewriting existing methods. Web B1-B4 add curated injectable references from root legacy material; Wave A adds modern external-research cards with version/applicability boundaries; root legacy files remain non-injectable discovery/case sources.
 - Web1/Crypto6 have no solved writeup content and Misc6 is a survey; they remain ledger entries with generic top-level method links (no fabricated WP method).
 - The 2026-12-24 QWB 2026 Web WP audit adds one cross-cut decoy/ground-truth card plus concrete bypass/decoy refinements to existing Web cards; Web3/5/6/7/8/9 map to it as a secondary card. Web1 BlindReview still has no public WP; it is not fabricated.
+- 2026-12-24 remediation Step 1 added 3 GCTF 2025 hard-solve cards (inflate Huffman stale table; Game Boy/SM83+MAME; state-derived encrypted flag). Step 2 aligned the first batch of 24 cards (16 Web + 3 hard-solve + 5 QWB Pwn/Rev) with capdist sidecars, knowledge-catalog evidence/scope/verification/review projection, install-manifest paths (12 previously missing) and formal evals (60 positive/47 negative). Catalog is 113 cards (56 with evidence metadata); 256 cards remain legacy/inferred; 65 root unchanged; no bulk root conversion.

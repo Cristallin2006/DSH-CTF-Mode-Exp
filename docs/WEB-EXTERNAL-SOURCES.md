@@ -146,7 +146,7 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 - 本轮属于**源码/会话/WP 复盘补卡**，不复制 WP 原文、题目叙述、flag 或 payload；卡片为 E1/session-or-WP-derived；无题名、WP、flag、实例地址。
 - 许可：challenge 与公开 WP 为 Apache-2.0；仅作机制对照与本地验证，卡片为原创综合；私有 `capability-sources/web/gctf2025-source-ledger.yaml` 记录来源/hash/commit。
 - 重要工程教训：本地复现时若只隔离题面实例、不隔离 Web 进程，`static_folder`/任意文件读等会读到宿主 `/flag` 或私有 runtime，制造假解；加入 `web_lab_sandbox.sh` 与“捷径回归”流程，并先按部署源码确认 flag 路径（MYTHOS 为后端 cwd `./flag.txt`，不是 `/flag`）。
-- 当前全库（高难会话蒸馏 Step 1 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 89；manifest 496；ctf-web 55 injectable + 22 root。
+- 当前全库（知识库/评测对齐 Step 2 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 113（56 条带证据元数据）；manifest 508；ctf-web 55 injectable + 22 root；正式 eval 60 正 / 47 负。
 
 ## 10. 2026-12-23 短板资料补强（Gap Sources）
 
@@ -158,5 +158,12 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 
 - 既有 2026-12-18 WP pass（commit `2d8388b`）已将 8 道 Web 主链映射到 8 张卡；本轮二次审计新增跨题 `web-decoy-identification`（诱饵/假旗/空壳端点/staging 凭据/错误响应与副作用/载体权限/验收真值），把“绕过类别速查”补入 `waf-allowlist-differentials`，并给 `url-parse-ssrf`、`cloud-ssrf-internal-chains`、`gateway-session-boundary`、`web-auth-config-ci-cache`、`web-parser-trust-and-upload`、`php-unserialize-lifecycle`、`php-ssrf-session-pop`、`web-batch-trust-boundaries`、`web-proxy-internal-binary` 补具体形态；`ctf-web/SKILL.md` 路由行与 `ctf-supervisor` 规则 21 同步。
 - 学习地图与逐题链/绕过/诱饵表见 [WEB-QWB2026-WP-ANALYSIS.md](WEB-QWB2026-WP-ANALYSIS.md)；私有来源/许可/覆盖与 BlindReview 缺口见 `capability-sources/web/qwb2026-wp-sources.yaml`。
-- 当前全库（Step 1 后）：312 methods / 338 md / 247 injectable / 65 root；manifest 496；`catalog_hash = d62ae3133cbf70ae84d2b81686daf3510359b132fd279b6ae958476418f95d5c`；`ctf-web` 55 injectable + 22 root。
+- 当前全库（Step 2 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 113；manifest 508；`catalog_hash = bb9fdd0e0b60041837c00f1af8d66ff7601d7cfb59f8155e87b7479448ee9ddc`；`ctf-web` 55 injectable + 22 root；eval 60 正 / 47 负。
+
+## 12. 知识库/评测对齐 Step 2（2026-12-24）
+
+- 新增 24 张 canonical sidecar（`capability-sources/web/metadata/`，16 Web + 3 张 GCTF 高难蒸馏 + 5 张 QWB Pwn/Rev），`cdistill build --apply` 合并 catalog（89→113）与 manifest（496→508，补齐 12 张 QWB/迁移卡路径）；canonical 56 / legacy 256。
+- `knowledge-catalog.json` 新增可选字段 `evidence_level`、`scope`、`verification`、`last_reviewed`、`review_after`、`status`；`knowledge.mjs` 校验并在 `search`/`read_reference` 投影；缺失字段表示 legacy/未复核。`cdistill` adapter/测试同步（capability-distillation commit `2d93db5`）。
+- 正式 eval 扩至 **60 正 / 47 负**：Web 覆盖 48 张（32→48），另覆盖 Step 1/2 的 8 张 Pwn/Rev 卡；0 FP；`eval` 在旧 36/34 上无回归。
+- 当前 `catalog_hash = bb9fdd0e0b60041837c00f1af8d66ff7601d7cfb59f8155e87b7479448ee9ddc`；Web 仅 `web-tools` 工具入口未入 catalog（低价值，留 legacy）。
 

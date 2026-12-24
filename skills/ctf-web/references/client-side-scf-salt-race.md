@@ -68,6 +68,6 @@
 - **官方设计资料**：Google Bug Hunters 的共享安全源 shim 设计文章（Beyond Sandbox Domains）可作为威胁模型/架构背景；官方公开 WP/题源给出 salt/origin hash、cached/non-cached、one-iframe、onload/reload 竞态与进程阻塞细节；HackTricks 的 postMessage 主线程阻塞页可作 race 参考（CC BY-NC，仅参考）。方法卡只保留机制，不复制其 payload/代码。
 - **PRNG 细节（V8）**：`Math.random()` 为 xorshift128+（128-bit 状态、53-bit 输出），V8 有 64 项输出缓存；连续 4 个输出可用 z3 恢复状态（现代 V8 13.6 的 PoC），但旧公开预测器常只适用于 <64 个输出；黑盒工具可处理乘数取整后样本。预测需**匹配目标浏览器/V8 版本**：原 Dockerfile 可能未 pin Chrome，而本地 Chrome 153 与赛事时 Chrome 137/138 的 V8/cache 行为可能不同；应使用 Chrome for Testing 固定版本并在记录中写明。Firefox 侧有独立 SpiderMonkey predictor（MIT 参考），算法不同，不可混用。
 - **本地复现前置**：此类共享 shim 预览应用通常监听独立端口（如 1338），bot 访问固定页面并要求页面含特定标题文本；`safe-frame.js` 把 iframe 指向 `https://<hash>-<suffix>.scf.usercontent.goog/.../shim.html?origin=...`，即依赖真实 SCF 主机或可控通配 HTTPS 的本地 mock。没有 SCF 主机时，先判断能否安全地搭本地 mock（自签/Wildcard 证书、hash/origin 语义、shim 校验逻辑），否则不要宣称完成本地端到端复现；可先做离线 salt/PRNG/origin 计算与协议级验证。
-- **版本/验证补充**：记录 Chrome/Firefox 精确版本、V8/SpiderMonkey 版本、Puppeteer/Playwright 版本、SCF shim 来源；正对照“预测 salt → cached 文件同源 → 读目标文档”，负对照“错 salt/停用伪造/未烧盐/不同 V8 预测失败”。真实条件无法同时满足时，明确标注为离线/部分复现，不把 WP 或第三方 writeup 的结果当本地结果。
+- **版本/验证补充**：记录 Chrome/Firefox 精确版本、V8/SpiderMonkey 版本、Puppeteer/Playwright 版本、SCF shim 来源；正对照“预测 salt → cached 文件同源 → 读目标文档”，负对照“错 salt/停用伪造/未烧盐/不同 V8 预测失败”。真实条件无法同时满足时，明确标注为离线/部分复现，不把 WP 或第三方 公开复盘 的结果当本地结果。
 - **许可提示**：官方题源/WP 为 Apache-2.0；V8/SpiderMonkey/UDP 预测工具多为无 license 或 MIT，前者仅参考/独立实现；不要把 WP/第三方 exploit 原文或代码复制进方法卡。
 

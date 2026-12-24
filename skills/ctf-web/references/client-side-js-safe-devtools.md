@@ -30,14 +30,14 @@
   1. 先按页面文档的 canonical 流程做**完整真实页面**验证：全新页面、真实 `anti(debug)`、不装 probe/自定义断点、等待页面时序稳定后再 `unlock` 候选；
   2. 同时用 probe/断点 oracle 提取活跃路径上的候选序列，并记录 `window.success`、`window.password`、真实 `alert` 文案；
   3. 对“断点停用/纯 Node/step-0”得到的候选做**负对照**：在 canonical 流程中应失败/挂起；
-  4. 若 localStorage 无真实 secret，只能用合成 secret 测试真实 `store`/`unlock` 的 XOR/解密流程；最终提交的是密码/flag（题目规定的 `CTF{...}`），不是合成 secret。
+  4. 若 localStorage 无真实 secret，只能用合成 secret 测试真实 `store`/`unlock` 的 XOR/解密流程；最终提交的是密码/flag（题目规定的 flag 形格式：前缀 + 花括号），不是合成 secret。
 - 输出候选时同时保存：`candidate`、调用方式、`anti` 前后状态、`success`、`password` 长度、alert 内容、拒绝原因；不要只留最后一行 flag。
 
 ## 4. 常见恢复技巧
 
 - 用活跃断点/入口 probe 记录字符比较顺序与 `window.step`；若页面内部存在“check 的副本”（条件断点字符串把 `check` 源码当模板插入），副本可能先消费 `window.flag` 并设置 `success=true`，真实 `check` 随后跳过循环——要识别实际消费输入的是哪一份。
 - `renderFrame`/背景文本/`multiline` 可能动态 `eval`；注意每次渲染对 step 的影响与 `frameTime` 的分母/阈值。
-- 密码池解码：ROT47/ROT13 等只是表示层；最终密码是池字符在真实 PRNG 步进下的一种排列；长度、字符集与正则（如 `^CTF{[...]+}$`）可作约束。
+- 密码池解码：ROT47/ROT13 等只是表示层；最终密码是池字符在真实 PRNG 步进下的一种排列；长度、字符集与格式正则（前缀 + 花括号 + 允许字符集，如 `^<prefix>\{[...]+\}$`）可作约束。
 - 用 `Debugger.setBreakpointByUrl`/`setBreakpointsActive` 做对照实验，但把“活跃断点 canonical”与“停用断点旁路”明确分开；停用断点得到的候选仅是旁路证据。
 - devtools 下页面可能因 `debugger` 循环/断点而挂起；设置命令超时、保存 CDP 日志；headless 下真实 `unlock` 可能耗时数十秒（断点/条件求值），不要过早 kill。
 

@@ -95,3 +95,7 @@ QWB 2026 Web 公开 WP 的二次审计新增跨题 `web-decoy-identification` �
 ## 8. 后续：高难会话蒸馏 Step 1（2026-12-24）
 
 把 GCTF 2025 的三个本地已解高难 run 蒸馏为 injectable 卡：`pwn-exploit/references/inflate-huffman-stale-table.md`（webz）、`re-dynamic/references/gameboy-sm83-mame.md`（cgb）、`re-dynamic/references/state-derived-encrypted-flag.md`（Asteroids）；`method-index` hash 更新为 `d62ae3133cbf70ae84d2b81686daf3510359b132fd279b6ae958476418f95d5c`，全库 **312 methods / 338 md / 247 injectable / 65 root**，manifest 496；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。GCTF 2025 相关结论与历史 hash 记录保持不变。
+
+## 9. 后续：知识库/评测对齐 Step 2（2026-12-24）
+
+第一批 24 张卡（QWB Web 8、web-decoy、GCTF Web 7、Step 1 三张高难蒸馏卡、QWB Pwn/Rev 5）已补 sidecar 并进入 knowledge-catalog（113 条；56 条带 evidence/scope/verification/review/status）；GCTF 7 卡的 E1/E2/scope 已记录（JS Safe/local-lab 为 E2，其余 E1 未本地复现；Sourceless 预期机制仍标 E1/未验证）。eval 扩至 60 正 / 47 负、0 FP；manifest 补齐至 508；`method-index` hash `bb9fdd0e0b60041837c00f1af8d66ff7601d7cfb59f8155e87b7479448ee9ddc`；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。

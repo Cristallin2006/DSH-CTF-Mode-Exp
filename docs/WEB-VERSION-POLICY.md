@@ -78,6 +78,10 @@
 | `gameboy-sm83-mame` | Game Boy/Color + 定制 boot ROM + MAME 0.264 环境 | 指定 boot ROM/palette/VBK1、MAME 版本、ROM 头/校验、隐藏屏/输入可达性、WRAM 注入；换通用 boot/模拟器行为不同 | 本地解出（原 ROM 静态求逆+MAME 注入显示+负对照；正常输入不可达，无平台） | 2027-06-22 |
 | `state-derived-encrypted-flag` | 游戏/状态机由统计/seed 派生 AES/SHA 加密 flag；不绑定单一版本 | seed 输入字段、物理可达性、KDF/AES 模式、终局绘制、ASLR/偏移；gdb 注入需标注非自然通关 | 本地解出（原二进制离线解密+gdb 注入显示+P=0 负对照；无平台） | 2027-06-22 |
 
+### 3.5 知识库/评测对齐（2026-12-24 Step 2）
+
+首批 24 张卡（16 Web + 3 张 GCTF 高难会话蒸馏 + 5 张 QWB Pwn/Rev）的 sidecar 记录 `evidence_level`（E1/E2）、`scope`（untested/verified-local/host-only/version-bound）、`verification`、`last_reviewed=2026-12-24`、`review_after=2027-06-22` 与 `status=active`；这些字段随 catalog 投影到 `dsh_knowledge`。WP/资料级卡为 E1、untested/version-bound；有本地 run 证据的卡为 E2、verified-local/host-only/version-bound，且无平台验收；`qa`/`kb` 升级仍需按 §4 复核并重跑本地/负对照。catalog 中其余 57 条旧 legacy 卡无证据字段（不表示已验证）；256 张未 canonize 卡仍按 legacy/inferred 处理。当前 eval 为 60 正 / 47 负（Web 48 张 + Pwn/Rev 8 张），详见 [WEB-EXTERNAL-SOURCES.md](WEB-EXTERNAL-SOURCES.md) §12。
+
 ## 4. 多久复核、如何更新/退役
 
 - **到 `review_after` 或触发 `recheck_when` 时**：核对来源/公告/版本（advisory、CVE、浏览器发布、框架版本、CDN 配置），重跑本地验证与检索/负例；更新 `last_reviewed`、`review_after`、版本窗口与适用性；必要时把状态改 `needs_recheck`/`retired` 或降级结论。

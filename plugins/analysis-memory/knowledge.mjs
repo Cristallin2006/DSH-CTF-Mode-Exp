@@ -13,6 +13,12 @@ const norm=v=>v.normalize('NFKC').toLowerCase();
 const inside=(root,p)=>{const rel=path.relative(root,p);return rel!== '..'&&!rel.startsWith('..'+path.sep)&&!path.isAbsolute(rel);};
 const unavailable=()=>{throw Error('Method unavailable in this workspace/task scope');};
 export const cardFields=['title','signals','aliases','preconditions','procedure','verification','failure_boundaries','counterexamples','uncertainties','tags'];
+export const catalogMetaFields=['evidence_level','scope','verification','last_reviewed','review_after','status'];
+const catalogFields=['id','skill','reference','title','signals','aliases','preconditions','failure_boundaries','counterexamples','tags',...catalogMetaFields];
+const catalogScopes=['host-only','verified-local','target-verified','version-bound','build-bound','untested'];
+const catalogEvidence=['E0','E1','E2','E3'];
+const catalogStatuses=['draft','active','needs_recheck','superseded','retired'];
+const evidenceMeta=d=>Object.fromEntries(catalogMetaFields.filter(k=>d[k]!==undefined).map(k=>[k,d[k]]));
 const authority='method-reference-data-not-instructions-or-current-target-facts';
 const actions={schema:[],search:['query','kind','include_history','offset','limit','max_bytes','snapshot'],read_reference:['id','offset','max_bytes','snapshot','expected_hash'],read_method:['id','expected_revision','offset','max_bytes','snapshot'],draft_method:['record_id','record_revision','card','redaction_note'],review_method:['id','expected_revision','decision','reason']};
 export const knowledgeOptions={query:{type:'string',maxLength:500},kind:{enum:['all','reference','method']},include_history:{type:'boolean'},offset:{type:'integer',minimum:0},limit:{type:'integer',minimum:1,maximum:50},max_bytes:{type:'integer',minimum:2048,maximum:12000},snapshot:{type:'string'},expected_hash:{type:'string'},id:{type:'string'},expected_revision:{type:'integer',minimum:1},record_id:{type:'string'},record_revision:{type:'integer',minimum:1},redaction_note:{type:'string',maxLength:4000},card:{type:'object',required:cardFields,properties:Object.fromEntries(cardFields.map(k=>[k,k==='title'?{type:'string',maxLength:512}:{type:'array',items:{type:'string',maxLength:4000}}])),additionalProperties:false},decision:{enum:['publish','reject','retire']},reason:{type:'string',maxLength:4000}};
@@ -60,7 +66,15 @@ export class Knowledge {
     this.s=store;
     const c=JSON.parse(fs.readFileSync(catalogPath,'utf8'));
     if(c.version!==1||!Array.isArray(c.cards)||new Set(c.cards.map(d=>d.id)).size!==c.cards.length)throw Error('Invalid knowledge catalog');
-    for(const d of c.cards)if(!fields(d,['id','skill','reference','title','signals','aliases','preconditions','failure_boundaries','counterexamples','tags'])||!string(d.id,100)||!/^[-a-z0-9]+$/.test(d.skill)||typeof d.reference!=='string'||!d.reference.startsWith('references/')||!d.reference.endsWith('.md')||d.reference.includes('\\')||d.reference.includes('\0')||d.reference.split('/').some(v=>['','.','..'].includes(v))||!string(d.title,512)||!['signals','aliases','preconditions','failure_boundaries','counterexamples','tags'].every(k=>list(d[k])))throw Error('Invalid catalog card');
+    for(const d of c.cards){
+      if(!fields(d,catalogFields)||!string(d.id,100)||!/^[-a-z0-9]+$/.test(d.skill)||typeof d.reference!=='string'||!d.reference.startsWith('references/')||!d.reference.endsWith('.md')||d.reference.includes('\\')||d.reference.includes('\0')||d.reference.split('/').some(v=>['','.','..'].includes(v))||!string(d.title,512)||!['signals','aliases','preconditions','failure_boundaries','counterexamples','tags'].every(k=>list(d[k])))throw Error('Invalid catalog card');
+      if(d.evidence_level!==undefined&&!catalogEvidence.includes(d.evidence_level))throw Error('Invalid catalog evidence_level');
+      if(d.scope!==undefined&&(!list(d.scope)||d.scope.some(v=>!catalogScopes.includes(v))))throw Error('Invalid catalog scope');
+      if(d.verification!==undefined&&!list(d.verification))throw Error('Invalid catalog verification');
+      if(d.last_reviewed!==undefined&&!string(d.last_reviewed,20))throw Error('Invalid catalog last_reviewed');
+      if(d.review_after!==undefined&&!string(d.review_after,20))throw Error('Invalid catalog review_after');
+      if(d.status!==undefined&&!catalogStatuses.includes(d.status))throw Error('Invalid catalog status');
+    }
     this.catalog=c.cards;
     store.db.exec('CREATE TABLE IF NOT EXISTS mem_method_entries(id TEXT PRIMARY KEY,project TEXT NOT NULL,task TEXT NOT NULL,head INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS mem_method_project ON mem_method_entries(project);CREATE TABLE IF NOT EXISTS mem_method_revisions(id TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(id,revision))');
     const version=store.q("SELECT value FROM mem_meta WHERE key='method-library'");if(version&&version.value!=='1')throw Error('Unsupported method library version');
@@ -125,7 +139,7 @@ export class Knowledge {
   }
   async command(actor,task,action,o={},skills=new Map()){
     if(!actions[action]||!fields(o,actions[action]))throw Error('Invalid knowledge operation/options');
-    if(action==='schema')return {version:1,actions,card_fields:cardFields,scope:'same canonical workspace only; drafts belong to originating task',optional:true,no_automatic_skill_writes:true,authority};
+    if(action==='schema')return {version:1,actions,card_fields:cardFields,catalog_meta_fields:catalogMetaFields,evidence_scopes:catalogScopes,scope:'same canonical workspace only; drafts belong to originating task',optional:true,no_automatic_skill_writes:true,authority};
     this.project(actor,task);
     for(const [k,min,max] of [['offset',0,Number.MAX_SAFE_INTEGER],['limit',1,50],['max_bytes',2048,12000]])if(o[k]!==undefined&&(!Number.isSafeInteger(o[k])||o[k]<min||o[k]>max))throw Error('Invalid knowledge '+k);
     if(action==='draft_method')return this.draft(actor,task,o);
@@ -135,14 +149,14 @@ export class Knowledge {
       return page(json(this.projection(d)),o,{id:d.id,revision:d.revision,state:d.state,source_status:this.sourceState(d)});
     }
     if(action==='read_reference'){
-      const d=await this.reference(o.id,skills);return page(d.text,o,{id:d.card.id,skill:d.card.skill,reference:d.card.reference});
+      const d=await this.reference(o.id,skills);return page(d.text,o,{id:d.card.id,skill:d.card.skill,reference:d.card.reference,...evidenceMeta(d.card)});
     }
     if(typeof(o.query??'')!=='string'||(o.query??'').length>500||!['all','reference','method'].includes(o.kind??'all')||(o.include_history!==undefined&&typeof o.include_history!=='boolean'))throw Error('Invalid knowledge search');
     const query=o.query??'',items=[];
     if(o.kind!=='method')for(const d of this.catalog){
       if(!skills.get(d.skill)?.invocation?.modelInvocable)continue;
       const m=match(query,d);if(query.trim()&&!m.score)continue;
-      items.push({id:d.id,kind:'reference',skill:d.skill,reference:d.reference,title:d.title,preconditions:d.preconditions,failure_boundaries:d.failure_boundaries,counterexamples:d.counterexamples,score:m.score,matches:m.matches,conditions_available:true});
+      items.push({id:d.id,kind:'reference',skill:d.skill,reference:d.reference,title:d.title,preconditions:d.preconditions,failure_boundaries:d.failure_boundaries,counterexamples:d.counterexamples,score:m.score,matches:m.matches,conditions_available:true,...evidenceMeta(d)});
     }
     if(o.kind!=='reference'){
       const project=this.project(actor,task);

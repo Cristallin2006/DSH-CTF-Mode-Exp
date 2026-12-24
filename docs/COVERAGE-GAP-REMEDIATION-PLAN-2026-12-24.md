@@ -38,7 +38,7 @@
 
 ---
 
-## Step 2（P0）知识库与评测对齐（第一批 20–30 张） `[ ]`
+## Step 2（P0）知识库与评测对齐（第一批 20–30 张） `[x]`
 
 **目标**：解决 catalog 89 vs 244 injectable、155 张未入知识库、eval 只覆盖 32 张 Web 的核心不一致。
 
@@ -54,12 +54,16 @@
 5. 更新 `COMPLETENESS`/权重/文档；不修改 root。
 
 **验收标准**
-- [ ] 第一批 ≥20 张卡同时出现在 `method-index`（injectable）与 `knowledge-catalog`，且 sidecar 字段完整；unmatched=0。
-- [ ] catalog 暴露/可查 evidence/verification/scope/review（至少文档化投影字段或字段扩展）。
-- [ ] 正式 eval 覆盖第一批卡与新增负例；`cdistill eval` 通过；不回归旧 36/34。
-- [ ] 未 canonize 的卡明确列为“后续批次”，不静默遗漏。
+- [x] 第一批 **24** 张卡（16 Web + 3 高难蒸馏 + 5 QWB Pwn/Rev）同时出现在 `method-index`（injectable）与 `knowledge-catalog`，sidecar 字段完整；catalog 113、canonical 56 / legacy 256、unmatched=0。
+- [x] catalog 增加可选 `evidence_level/scope/verification/last_reviewed/review_after/status`，`knowledge.mjs` 校验并在 `search`/`read_reference` 投影；缺失=legacy/未复核；`cdistill` adapter/测试同步（`2d93db5`）。
+- [x] 正式 eval 扩至 **60 正 / 47 负**（0 FP）：第一批 24 张均有正例；Web 覆盖 32→48 张；旧 36/34 无回归；`cdistill eval` 通过。
+- [x] 未 canonize 的 256 张卡明确列 legacy/后续批次（Web 仅 `web-tools` 工具入口未入 catalog）；不静默遗漏。
+
+**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `bb9fdd0e0b60041837c00f1af8d66ff7601d7cfb59f8155e87b7479448ee9ddc`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
 
 **边界**：不要为了数量批量复制旧卡；有 WP 派生/未本地验证的卡必须标 E1/untested/version-bound。
+
+**下一步（Step 3）**：为 Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 建域级正/负例评测（每域先 6–12 条），把目前仅 Web+Step1/2 的 60/47 扩展为多域；不一次 canonize 剩余 256 张。
 
 ---
 

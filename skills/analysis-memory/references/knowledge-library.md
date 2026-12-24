@@ -4,13 +4,13 @@
 
 ## 找资料
 
-`search options={query:"位宽 符号扩展",kind:"all"}`；kind 可为 all/reference/method。query 省略可浏览。使用英文标识符、中文现象或同义表达；目录维护中英文别名。词法分数仅用于排序，返回匹配字段，反例中的词也可能匹配，不代表方法适用或命题成立。目录是维护的导航，不是自动理解全部正文的语义引擎。首批 12 个专题覆盖 Web、静态逆向、密码、Pwn 和负结果复用，未收录的 skill/reference 仍可照常发现和调用。
+`search options={query:"位宽 符号扩展",kind:"all"}`；kind 可为 all/reference/method。query 省略可浏览。使用英文标识符、中文现象或同义表达；目录维护中英文别名。词法分数仅用于排序，返回匹配字段，反例中的词也可能匹配，不代表方法适用或命题成立。目录是维护的导航，不是自动理解全部正文的语义引擎。当前目录含 113 条参考（Web 54、Pwn 35、逆向/Ghidra/分析等 24；其中 56 条有 canonical sidecar，256 条 legacy 卡无 sidecar）。首批 24 张高价值卡的 sidecar 已补齐并进入目录（QWB 2026 Web 8 张、诱饵/真值卡、GCTF 2025 Web 7 张、GCTF 2025 难题蒸馏 3 张、QWB Pwn/Rev 5 张）；未收录的 skill/reference 仍可照常发现和调用。
 
 结果含 total、snapshot、next_offset。用 offset、snapshot 续页；limit=1..50，max_bytes=2048..12000 默认 8192。只限制单页，库内累计方法数量无固定上限；不会只查最近 N 条。无命中不证明没知识或没做过实验。
 
 参考卡只在当前原生 skill 注册表允许模型调用时出现。`read_reference options={id:"reverse-width",offset:0}` 从该 skill 当前本地 provider 读取目录中的完整参考文件，不接受路径或 URL。返回 text、sha256、snapshot、next_offset；offset 为 Unicode 码点。继续携带 snapshot，必要时用 expected_hash 固定全文。原文件变更后需重新开始，不能混拼。每份参考文件目前支持至 1 MiB；更大的原始材料继续使用既有授权文件工具，不能通过静默裁剪迁就本接口。
 
-返回条件和反例用于判断相关性；详细方法仍以原文为准。选择必要方法时，将来源 skill 和适用 reference 放入已有 `skill_plan`，宿主维持完整交付；摘要、目录命中和已读回执都不证明正确应用。不得把目录变成每项必查清单。
+返回条件和反例用于判断相关性；详细方法仍以原文为准。目录中的 canonical 卡可带可选元数据 `evidence_level`（E0–E3）、`scope`（`verified-local`/`host-only`/`target-verified`/`version-bound`/`build-bound`/`untested`）、`verification`、`last_reviewed`、`review_after`、`status`；`search`/`read_reference` 会在存在时返回这些字段，缺失表示 legacy/未复核卡，不代表已验证或适用于当前目标。证据等级/适用性只作参考；当前任务仍需按原文条件与原始证据验证。选择必要方法时，将来源 skill 和适用 reference 放入已有 `skill_plan`，宿主维持完整交付；摘要、目录命中和已读回执都不证明正确应用。不得把目录变成每项必查清单。
 
 ## 提炼方法
 
