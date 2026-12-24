@@ -59,7 +59,7 @@
 - [x] 正式 eval 扩至 **60 正 / 47 负**（0 FP）：第一批 24 张均有正例；Web 覆盖 32→48 张；旧 36/34 无回归；`cdistill eval` 通过。
 - [x] 未 canonize 的 256 张卡明确列 legacy/后续批次（Web 仅 `web-tools` 工具入口未入 catalog）；不静默遗漏。
 
-**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `405d614d22b3df531c5c76571a188d9556faad4480e50dfbd333a55edd4fa9be`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
+**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
 
 **边界**：不要为了数量批量复制旧卡；有 WP 派生/未本地验证的卡必须标 E1/untested/version-bound。
 
@@ -89,7 +89,7 @@
 - [x] 首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 失败均有归因（旧卡 tags 稀疏/近邻词重叠）并用 `ALIASES` 修正后复测；无 query 特判。
 - [x] 覆盖边界写入 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md): forensics 无仓库卡、iOS/Flutter/ARM64 无专卡、Android 仅 4 卡、多数非 Web 卡仍 legacy、词法检索不等于本地验证/平台接受。
 
-**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `405d614d22b3df531c5c76571a188d9556faad4480e50dfbd333a55edd4fa9be`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
+**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
 
 **下一步（Step 4）**：做机制验证与 E2——Sourceless 预期 CVE/XSSI（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer/SCF mock 可行性；不把域级检索 eval 通过当本地解题证据。
 
@@ -111,7 +111,7 @@
 - [x] Postviewer：真实 SCF HTTPS 不可达；Chrome 153 + host-resolver-rules + ignore-cert + 本地通配 HTTPS mock shim 加载成功（传输可行性 GO）；完整 shim 协议/PRNG/V8 匹配未做 → 完整复现暂缓（no-go for now）。
 - [x] `xssi-error-prototype-file`、`charset-response-xss`、`java-custom-readobject-gadget` E1→E2；`client-side-scf-salt-race` 保持 E1（附带可行性）；`web-class-pollution-flask-perl` 保持 E1；catalog 56 条带证据：**E2 9 / E1 47**；全部标注本地/版本绑定/无平台。
 
-**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `405d614d22b3df531c5c76571a188d9556faad4480e50dfbd333a55edd4fa9be`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
+**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
 
 **下一步（Step 5）**：Traffic/Forensics/Android/Attack-chain 深度、Pwn/Rev 缺口（multiarch/Flutter/iOS 等）、卡片治理（>20KB 旧卡/占位卡/legacy 检查）与文档同步；不转 65 root。
 
@@ -140,7 +140,7 @@
 
 ---
 
-**完成记录（2026-12-24）**：领域探针与验证（Forensics 只读恢复、Traffic pcap、Android APK、Pwn multiarch/Rev puzzlepuzzle go-no-go）；卡片治理（8 张超大卡白名单+守卫、2 张 125B 占位扩写、5 张补边界、legacy/工具豁免）；旧文档同步；`method-index` hash `405d614d22b3df531c5c76571a188d9556faad4480e50dfbd333a55edd4fa9be`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)；目标提交见本轮历史。
+**完成记录（2026-12-24）**：领域探针与验证（Forensics 只读恢复、Traffic pcap、Android APK、Pwn multiarch/Rev puzzlepuzzle go-no-go）；卡片治理（8 张超大卡白名单+守卫、2 张 125B 占位扩写、5 张补边界、legacy/工具豁免）；旧文档同步；`method-index` hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)；目标提交见本轮历史。
 
 **下一步（Step 6 续）**：游戏 RE/Pwn 深化 Phase B+（NES 本地注入、glibc 格式化串/堆/FSOP lab、multiarch-2 clean-room、Unity 真实样本、超大 Pwn 卡拆分、内核/QEMU/浏览器实验台）；Traffic/Android/其他领域按备赛价值选做；root 保持 65 不转。
 
@@ -161,6 +161,7 @@
 - [x] NES 本地状态注入 E2：MAME 0.264 + 未修改 iNES ROM + Lua 帧脚本；基线/无注入/相邻值 EF/F1 不进入结局，单字节注入进入原游戏结局画面；静态核对原比较分支；仅注入验证（自然可达性未证明）；`nes-state-analysis` E2；详见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md) §8。
 - [~] Unity 真实样本（本地无 Unity/IL2CPP 样本，需先取样本）；puzzlepuzzle 已做可行性：解压 780MB/17268×90300 网格、arcade 未装/GUI，直接静态求解不可行，defer；pwn-multiarch-2 已做格式/环境 triage（自定义 MASM StackVM/RegVM 模拟器，需逆 VM 后手写程序，defer）。
 - [~] Pwn 本地 lab：受控 glibc 格式化串 lab 已完成（`%7$hhn` 单字节任意写正例 + 普通/错索引/错地址/相邻地址负对照；合成 lab，不升卡 E2）；multiarch-2 clean-room、堆/FSOP、两段服务/TLS、QEMU、内核、浏览器/JIT 待做。
+- [x] 第三轮 UE native VM 复盘（2026-12-25）：p.bin→WASM→host/VM→3941 完成门槛→32B→0x30B→34B→FNV 已通；缺 493 块表/后继/seed/四轮变换→3941 输入；无 flag、00:32 取消；新增 `re-triage/ue-native-vm-input-generator`（E1）与 `ctf-supervisor` 规则 24/`ctf-mode` 分层；第四轮测试暂缓；详见 [RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md](RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md)。
 - [x] 工具层补齐与注册（2026-12-24）：Ghidra 12.1.3 + wrappers/RPC ensure（doctor 全绿）；UE `retoc/repak`+Oodle 固化 `/opt/ctf-tools/ue`；Android SDK/emulator 封装（ES3.2 仍 blocked）；注册进 `doctor.py` `TOOL_REGISTRY_LINUX`、`/root/.dsh/runtime/environment.json`、PATH 包装、skill 工具文档、`ctf-supervisor` 规则 23、`tests/toolchain-registration.mjs`；下一步方案见 [TOOLCHAIN-REGISTRATION-AND-NEXT-PLAN-2026-12-24.md](TOOLCHAIN-REGISTRATION-AND-NEXT-PLAN-2026-12-24.md)（Phase 0 预检→Phase 1 native loader/key/VM→Phase 2 运行时→Phase 3 VM/WASM/AES→Phase 4 clean-room）。
 - [x] 路线级诱饵/UE 路线（2026-12-24 失败复盘后补）：新增 `re-triage/ue-game-route-decoy`（E1/公开复盘+postmortem）；`ctf-supervisor` 硬规则 22/反模式、`ctf-mode` 职责、pwn/web/verification decoy 卡交叉链接；eval 131/114（116 唯一 expect，0 FP）；`ue-game-route-decoy` 不写题名/WP/flag/key/地址；私有 postmortem + 台账。
 - [ ] 拆分 5 张超大 Pwn 卡后重新 canonical；清理剩余 24 张 Pwn 未入 catalog（超大/隐私/待证据）。

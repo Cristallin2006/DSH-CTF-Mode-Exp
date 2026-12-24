@@ -205,6 +205,17 @@ ALIASES = {
     're-dynamic/references/verification-decoy-triage': ['verification success', 'whitebox vm payload decoy', 'whitebox vm', 'payload decoy', '假成功', '验证载荷边界', '白盒 vm 旁路', '旁路线', 'verification decoy'],
 }
 
+# UE native VM input-generator aliases (2026-12-25)
+ALIASES.update({
+  "re-triage/references/ue-native-vm-input-generator": [
+    "UE 原生 VM 输入生成器 完成门槛 最终校验",
+    "native VM block table seed successor input generator",
+    "完成计数 不等于 最终校验 UI cell 语义 输入来源",
+    "WASM VM 493 块 3941 输入 FNV oracle 路线"
+  ]
+})
+
+
 # UE game route/decoy aliases (2026-12-24)
 ALIASES.update({
   "re-triage/references/ue-game-route-decoy": [

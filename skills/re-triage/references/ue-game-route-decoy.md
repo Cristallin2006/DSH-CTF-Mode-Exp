@@ -65,3 +65,8 @@
 - [ ] 不透明 blob 是否做过 crypto/格式/消费点 triage（不只压缩）？
 - [ ] 是否有 15/30–45 分钟目标证据闸门与 pivot/停损？
 - [ ] 是否把基础设施成果与目标证据分开记录、在报告中明确边界？
+
+## 7. 输入生成器是独立层（与 [ue-native-vm-input-generator.md](ue-native-vm-input-generator.md) 配套）
+
+- 拿到 WASM/VM、完成门槛或最终校验 oracle 后，仍要区分 **UI/资源语义层** 与 **输入生成器**：16 格/按钮/贴图/回调可能只负责编号表现；完成计数门槛可能对任意序列都成立；真正输入常由 native 字节码块表、加密后继、seed 枚举与可逆变换生成。
+- 若规律/全 0 序列都能“完成”但最终 FNV/哈希失败，说明缺的是输入生成器，不是 UI 顺序；不要在 WBP/按钮/贴图/模拟器上继续吞预算。按 [ue-native-vm-input-generator.md](ue-native-vm-input-generator.md) 的 L1–L5 分层、20–30 分钟 L5 闸门与最终 oracle 验收执行。

@@ -82,7 +82,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **Pwn**：8 张进 catalog（E1/untested/version-bound）：`heap-fsop`、`qemu-device`、`browser-pwn`、`blind-oracle`、`tls-callback-psk`、`leak-finding`、`two-stage-service`、`game-pwn`；Pwn catalog 35→43 / 67。`heap-fsop` 清理 WP URL 后通过严格隐私检查；`game-pwn`/NES/Unity 修交叉链接。`format-string`/`heap-techniques`/`kernel`/`kernel-bypass`/`rop-advanced` 仍 >20 KB 或含 WP 引用，本轮不 canonical（延后拆分/清理）。
 - **检索/评测**：catalog 124（canonical 67 / legacy 245）；manifest 514；eval **129 正 / 112 负（115 张唯一 expect，0 FP）**；新增 game/Pwn 正例与混淆负例（Game Boy↔NES、Unity runtime↔scene、盲读↔leak、TLS↔两段式等）。
 - **探针**：MAME 0.264 headless 可运行 iNES（`snake.nes` 24 KB，环境可用）；`pwn-multiarch-2` 为 x86-64 自定义多架构模拟器（需 `.masm`/`$FLAG`，环境具备但延后）；`rev-puzzlepuzzle` 需 `arcade==3.1.0`（未装/GUI，延后）；`rev-circo`/`rev-fluffy`/iOS 无资产。
-- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `405d614d22b3df531c5c76571a188d9556faad4480e50dfbd333a55edd4fa9be`；无平台验收；root 不转。
+- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`；无平台验收；root 不转。
 - **未决**：NES 本地状态注入 E2；Unity 真实样本；5 张超大 Pwn 卡拆分；Pwn 24 张未 canonical（含超大/隐私/待清理）；QEMU/内核/Windows/browser 本地 lab。
 
 ## 7. 相关
@@ -96,7 +96,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **注入**：在固定帧只写一个状态字节（地址/值留私有；静态反汇编确认是原 ROM 进度计数→标志值→结局分支）；不修改 ROM、不改输入。原游戏进入**结局/隐藏画面**并稳定停留 3–7s；PC 进入原结局循环；原 ROM 自身渲染目标文本（目标值留私有）。
 - **负对照**：不注入（Start 后正常游戏）、相邻两个错误值 EF/F1（正常游戏，不进入结局）、无开始基线（标题）均不出现结局画面；未开始直接注入同样出现结局，说明检查位于公共循环路径。
 - **边界**：仅**注入验证**，未证明自然输入可达/合法通关；启动输入注入本身只用于建立正常游戏基线；ROM/题名/地址/目标值不写入公开卡；无平台/远端验收。
-- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `405d614d22b3df531c5c76571a188d9556faad4480e50dfbd333a55edd4fa9be`。
+- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`。
 - **未决**：自然可达性（`$25` 计数/`$27` 关卡循环/`$26` 标志）仍需正常输入路径或玩家轨迹证明；不得把本次注入写成自然通关。
 
 ## 9. Phase B 记录：Pwn 受控格式化串 lab（2026-12-24）
@@ -172,3 +172,11 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - 注册位置：`skills/ghidra-core/scripts/doctor.py` `TOOL_REGISTRY_LINUX`、`/root/.dsh/runtime/environment.json`、`/usr/local/bin` 包装、`re-unpack`/`android-re`/`ghidra-static` 工具参考、`ctf-supervisor` 规则 23、`tests/toolchain-registration.mjs` + `run.py`、install manifest。
 - **下一步方案**见 [TOOLCHAIN-REGISTRATION-AND-NEXT-PLAN-2026-12-24.md](TOOLCHAIN-REGISTRATION-AND-NEXT-PLAN-2026-12-24.md)：Phase 0 工具/环境预检（含 Ghidra RPC ensure、retoc/repak、ES3.2 运行时、WASM）→ Phase 1 Ghidra native loader/key/VM 主攻（45–60min，无 loader/key 证据即 checkpoint/停损，禁止盲枚举 key）→ Phase 2 可选真实 ES3.2 运行时 → Phase 3 VM/WASM/AES 实验台 → Phase 4 clean-room 复测；学习性 WP 复现与 clean-room 严格分开。
 - 边界：工具注册/可用不等于解题；ES3.2 运行时与 native VM/loader/WASM/AES 执行能力仍是硬缺口；不把工具/资源/模拟器启动当目标接受；root 保持 65 不转。
+
+## 15. 第三轮（2026-12-24/25）复盘：只缺输入生成器（L5）
+
+- 详见 [RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md](RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md)；私有明细 `runs/step6b-postmortem/ue-game-route-third-run.json`。
+- 第三轮（73 分钟/315 调用，用户 00:30 截止、00:32 取消）已打通：L1 native XOR/XTEA key → p.bin→1406B WASM；L2 host q/VM/SubmitCell；L3 3941 完成门槛、c(0..31) 32B→0x30B→34B→FNV 期望；L4 16 格/按钮 identity、S-box/lazy-init 固定；**L5（493 块表×8 步/后继/seed/四轮变换→3941 输入）未完成**；所有规律序列 FNV 失败；无 flag。
+- 关键时间浪费：23:57 已知最终 oracle 后，约 30 分钟主要花在 UI 10→16 格/回调/贴图/模拟器 GPU，而非 L5；Ghidra 可用但未用于 `q(22720)/0x481b904/0x481c092` 与块表反编译。
+- 已落库：新增 `re-triage/ue-native-vm-input-generator`（E1）；`ue-game-route-decoy`/`re-triage` 交叉链接；`ctf-supervisor` 规则 24 + 反模式、`ctf-mode` 输入生成器分层；eval 133/116（117 唯一 expect，0 FP）；文档/私有 postmortem/ledger；**未进行第四轮测试或学习性续做（按用户“测试先搁置”）**。
+- 当前：314 methods / 340 md / 249 injectable / 65 root；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`；root 65 不转；无平台验收。

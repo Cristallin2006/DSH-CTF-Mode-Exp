@@ -39,6 +39,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 
 23. **工具预检与已知安装：不要只靠 `command -v` 判“工具没有”。** 派发长任务前做一次预检：native 逆向（Ghidra）、UE/APK 提取、运行时/模拟器、下载与权限、磁盘/超时。本机已知：Ghidra 在 `/opt/ghidra`（12.1.3 + JDK21 + `/root/ghidra-rpc-venv`；`/usr/local/bin/analyzeHeadless`、`ghidraRun` 已封装；`rpc_driver.py ensure` 自动设 GHIDRA_INSTALL_DIR/JAVA_HOME 并启动 daemon；host 重载后需重新 ensure）、UE 工具已放 `/opt/ctf-tools/ue` 并封装 `retoc`/`repak`（0.1.5/0.2.3）；Android SDK 在 `/root/android-sdk`，`/usr/local/bin/emulator`、`avdmanager`、`sdkmanager` 已封装（本机 AVD guest GLES 最高 3.1，ES3.2 应用需真机/其他镜像）。`command -v` 为空时先查 `/opt`、skill 脚本、host 路径；仍无法确认才报 blocker。需要 native 静态/反编译时，`skill_plan` 必须包含 `ghidra-core`（工具/daemon）与 `ghidra-static`（分析方法），并在 15–30 分钟要求一次真实 `ensure`/反编译尝试；不要用“没在 PATH”结束。模拟器/设备需实测目标 API/GPU 版本，不能假设能运行。
 
+24. **输入生成器分层：完成门槛 ≠ 最终校验，UI/语义层 ≠ 输入来源。** 拿到 WASM/VM/完成画面或最终校验 oracle 后，按 L1 载荷/密钥 → L2 host/VM/完成 → L3 最终校验 → L4 UI/语义 → L5 输入生成器分层；若规律/全 0 序列也能完成但最终 FNV/哈希失败，缺的是 L5（常为 native 块表/后继/seed/可逆变换），不是 UI 顺序。此时 20–30 分钟内主攻 L5；无块表/后继/seed 证据即 checkpoint/停损；禁止无依据 key/序列枚举、UI/回调/贴图/模拟器 GPU 矩阵继续吞预算。优先复用已有 harness/常量/排除项；Ghidra 反 VM/块表；clean-room 只允许当前 workdir（禁止 `find /root/src` 泛扫旧目录）；详见 [ue-native-vm-input-generator.md](../re-triage/references/ue-native-vm-input-generator.md)。
+
 ## 推荐流程
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点（若为多题评测平台或需探查工作区才能知晓题型，先以 `{ required: [], none_reason: "..." }` 完成 `dsh_ctf select`）。
@@ -71,6 +73,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 先说“已注入方法卡”，`followup` 却没带 `skill_plan`——同一次 followup 必须同时带 `work`、`skill_plan`、`message`；`set_skills` 只用于 pending。
 - 把解包/解压/asset carve/贴图解码/反射名收集等基础设施成果当目标进展；路线选择阶段未比较竞争假设、没有 30–45 分钟目标证据闸门；用户主攻指示只排队未确认执行，或让单个资源提取任务吞掉大部分预算。
 - 只跑 `command -v ghidraRun/analyzeHeadless` 就判 Ghidra/UE 工具缺失：不查 `/opt/ghidra`、不调用 `rpc_driver.py ensure`、不把 `ghidra-core`/`ghidra-static` 放入 Solver 计划；把“PATH 没有”写成“环境没有”。
+- 把“完成画面/完成计数门槛/UI 16 格映射/资源解出”当输入来源或解出；在最终 FNV/哈希失败后继续猜 UI 顺序/规律序列/模拟器 GPU，不在 20–30 分钟内切到块表/后继/seed/可逆变换输入生成器；复用已有产物却重做 p.bin/WASM/VM；clean-room 用 `find /root/src` 泛扫旧工作区。
 - 对已返回/已 adopted 的 Solver 调 `set_skills` 换卡——会被拒绝并可能错过唤醒时机；用带 `skill_plan` 的 `followup`。
 - 本地 Web 靶场不隔离 Web 进程就开跑，或看到通过 `static_folder`/文件读拿到宿主 `/flag`（其他题遗留或私有台账）仍记为解出；或只跑预期链、不做捷径回归。
 - 假设 flag 必在 `/flag`，未按 Dockerfile/启动脚本/后端 cwd 确认真实读取路径；或把本地 fake flag 放题目源码/`work/`/公共 `/srv` 路径。
