@@ -98,4 +98,4 @@ QWB 2026 Web 公开 WP 的二次审计新增跨题 `web-decoy-identification` �
 
 ## 9. 后续：知识库/评测对齐 Step 2（2026-12-24）
 
-第一批 24 张卡（QWB Web 8、web-decoy、GCTF Web 7、Step 1 三张高难蒸馏卡、QWB Pwn/Rev 5）已补 sidecar 并进入 knowledge-catalog（113 条；56 条带 evidence/scope/verification/review/status）；GCTF 7 卡的 E1/E2/scope 已记录（JS Safe/local-lab 为 E2，其余 E1 未本地复现；Sourceless 预期机制仍标 E1/未验证）。eval 扩至 60 正 / 47 负、0 FP；manifest 补齐至 508；`method-index` hash `bb9fdd0e0b60041837c00f1af8d66ff7601d7cfb59f8155e87b7479448ee9ddc`；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。
+第一批 24 张卡（QWB Web 8、web-decoy、GCTF Web 7、Step 1 三张高难蒸馏卡、QWB Pwn/Rev 5）已补 sidecar 并进入 knowledge-catalog（113 条；56 条带 evidence/scope/verification/review/status）；GCTF 7 卡的 E1/E2/scope 已记录（JS Safe/local-lab 为 E2，其余 E1 未本地复现；Sourceless 预期机制仍标 E1/未验证）。eval 扩至 60 正 / 47 负、0 FP；manifest 补齐至 508；`method-index` hash `165aafe34efc96b57676dd6d039719c6832776db5cbcece383900580089407b9`；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。

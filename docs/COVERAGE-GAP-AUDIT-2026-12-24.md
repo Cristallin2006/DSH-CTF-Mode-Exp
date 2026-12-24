@@ -2,7 +2,7 @@
 
 审计对象：当前 `method-library/method-index.json`（**309 methods / 244 injectable / 65 root**）、`plugins/analysis-memory/knowledge-catalog.json`（**89 cards**）、`capability-sources/web/evals.yaml`、`metadata/` sidecars、`skills/*/references`、`tools/install-manifest.json`，以及近期运行/验证记录（[docs/runs/](./runs/README.md)、[WEB-CAPABILITY-GAP.md](WEB-CAPABILITY-GAP.md)、[REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)、[EVALUATION-ANALYSIS-2026-12-23.md](runs/EVALUATION-ANALYSIS-2026-12-23.md)）。只读审计；本轮未改卡/知识库。
 
-> 后续（2026-12-24）：补齐方案见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。Step 1 已完成（+3 Pwn/Rev 卡）；Step 2 已完成（24 卡 sidecar/catalog/eval 对齐：catalog 89→113、canonical 32→56、legacy 280→256、manifest 496→508、eval 36/34→60/47、56 条带 evidence/scope/verification/review 投影，hash `bb9fdd0e0b60041837c00f1af8d66ff7601d7cfb59f8155e87b7479448ee9ddc`）。当前为 312 methods / 338 md / 247 injectable / 65 root；本审计的 309/244/89 数字为修复前基线；剩余 P0/P1 见方案 Step 3–5。
+> 后续（2026-12-24）：补齐方案见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。Step 1 已完成（+3 Pwn/Rev 卡）；Step 2 已完成（24 卡 sidecar/catalog/eval 对齐：catalog 89→113、canonical 32→56、legacy 280→256、manifest 496→508、eval 36/34→60/47、56 条带 evidence/scope/verification/review 投影，hash `165aafe34efc96b57676dd6d039719c6832776db5cbcece383900580089407b9`）。当前为 312 methods / 338 md / 247 injectable / 65 root；本审计的 309/244/89 数字为修复前基线；剩余 P0/P1 见方案 Step 3–5。
 
 ## 0. 结论摘要
 
