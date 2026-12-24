@@ -75,6 +75,10 @@ class LabLifecycle(unittest.TestCase):
         self.assertNotEqual(ra['port'],rb['port']);self.assertFalse((oa/'work/svc.accepted').exists());self.assertFalse((ob/'work/svc.accepted').exists())
         self.stop(a,oa);self.assertIsNone(b.poll())
         with socket.create_connection(('127.0.0.1',rb['port']),timeout=1):pass
+        # The child records the accepted connection asynchronously; wait for that
+        # observable marker before stopping so the assertion is not timing-sensitive.
+        until=time.monotonic()+2
+        while time.monotonic()<until and not (ob/'work/svc.accepted').exists():time.sleep(.02)
         self.stop(b,ob);self.assertTrue((ob/'work/svc.accepted').exists())
     def test_partial_start_failure_cleans_first_child(self):
         plan=self.plan([self.service('one',mode='receipt'),self.service('two',mode='fail',after=['one'])]);out=self.root/'partial';r=lab.run(plan,out,.1)
