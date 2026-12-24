@@ -41,3 +41,9 @@
 - 反模式：只凭 Unicode 过滤通过就断言 XSS；不看响应字节/浏览器 `characterSet`；把 `text/javascript` 与 `text/html` 当作等价（响应体中的 `<script>` 标签/上下文不同）；在 Chrome 与 bot 版本不一致时下结论。
 
 相关：[parser-differentials-unicode.md](parser-differentials-unicode.md)、[client-side-xss-csp.md](client-side-xss-csp.md)、[waf-allowlist-differentials.md](waf-allowlist-differentials.md)、[web-cve-patterns.md](web-cve-patterns.md)
+
+## 8. 2026-12-24 本地验证记录（E2，本地/版本绑定）
+
+- 本地 .NET 8 + 真实 Chrome bot 靶场（Chrome 153）验证：服务端使用浏览器不认识/回退的编码组合（.NET `CodePagesEncodingProvider` 接受、Chrome 回退 `windows-1252`），可控多字节序列在 JS 上下文中构成语法/模板/标识符；通过真实 bot 回调读取本地测试 flag，含无 localStorage/编码不支持等负对照；lead 独立复跑一致。
+- **限制**：本 run 为 card-aided（使用本题来源卡 + 通用客户端卡），非干净盲测；Chrome 153 与原题 Chromium 136 环境存在版本差异；无官方/远端平台验收；其他 .NET/浏览器组合需重测。
+- 证据：本地测试 flag 回调、负对照与独立复跑；不记录真实 flag/实例地址。

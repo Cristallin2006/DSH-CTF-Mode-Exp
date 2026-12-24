@@ -87,3 +87,9 @@
 | **Postviewer v5²** | ⏸ 暂缓 | 源码依赖 `https://<hash>-h748636364.scf.usercontent.goog/.../shim.html`；SCF 通配 DNS 可解析但 HTTPS 连接超时，真实 SCF 不可达；应用需要 1338 端口（当前 Sourceless 占用）；Chrome/Firefox 未 pin，V8/PRNG 版本敏感 | 完整本地运行需 SCF mock/可控通配 HTTPS + 固定浏览器/V8 + 端口切换；暂缓，先做离线 PRNG/origin/协议验证 |
 
 当前运行：Lost In Transliteration（1337，上一题保留）、Sourceless（1338）、Inspector Gadget（9000）；MYTHOS 已停。三者均为隔离 runtime，无 Solver 在跑。下一步可直接开**干净 Sourceless 解题会话**（不注入从该题 WP 提炼的卡或仅通用卡），再 Inspector；Postviewer 先评估 SCF mock。
+
+## 6. 2026-12-24 Step 4 进展
+
+- Sourceless：Firefox 138.0.4 vs 139.0 严格 file 来源策略对照完成；本地 app/IndexedDB→`file://`→Error 原型 XSSI→`/flag.txt` 完整链验证；`xssi-error-prototype-file` 升级 E2。原合成目标 UTF-16LE 非法码元边界已记录。
+- Postviewer/SCF：真实 SCF 不可达；Chrome 153 本地通配 HTTPS mock shim 传输可行；完整 shim/PRNG/V8 未验证，完整复现暂缓；`client-side-scf-salt-race` 保持 E1。
+- 详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)。

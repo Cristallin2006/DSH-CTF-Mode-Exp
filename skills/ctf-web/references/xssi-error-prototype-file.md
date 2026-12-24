@@ -75,3 +75,12 @@ ReferenceError.prototype.__defineGetter__('name', function () {
 - **验证与负对照**：unpatched Firefox 138 上 XSSI 触发；Firefox 139/修复版不触发；严格 `security.fileuri.strict_origin_policy` 下直接 `fetch(file://)` 失败；无 IndexedDB 持久化/错误 userContextId 不回调；HTTP(S) 页面不能直接 `file://` include（除非环境异常宽松）。所有回调走本地 listener，不依赖外网/真实 flag 外传。
 - **许可提示**：官方题源/WP 为 Apache-2.0；Mozilla 公告/Bugzilla/testcase、MBSD 白皮书、CTFtime 第三方 公开复盘 仅作参考；不要把 testcase/WP payload 原文复制进方法卡。
 
+## 8. 2026-12-24 本地机制验证（E2，本地/版本绑定）
+
+- **环境**：Firefox 138.0.4（Puppeteer 构建）与 Firefox 139.0（Mozilla 归档，SHA256 校验）；隔离本地文件 fixture；另在本地 Web bot 靶场（Puppeteer Firefox 138.0.4、`userDataDir` 固定、`/tmp` 可写、`/flag.txt` 本地目标）中验证完整链。无官方/远端平台验收。
+- **CVE 隔离实验（`security.fileuri.strict_origin_policy=true`）**：138.0.4 上 `window.onerror` 仍为 `Script error.`，但 `ReferenceError.prototype` 的 getter 收到跨源错误消息并还原出 fixture 字节；不定义 getter 的负对照无还原；139.0 同样输入下 getter 不再触发、无还原（修复版对照）。
+- **完整链**：HTTP 页把 exploit HTML 写入 IndexedDB → `userDataDir/storage/default/http+++<host>+<port>^userContextId=<N>/idb/<db>.files/1`（blob 落盘可读）→ 让 bot 访问对应 `file://` 路径 → 页面 `<script charset="utf-16le" src="file:///flag.txt">` 触发跨源错误 → getter 解码错误消息标识符 → 本地 listener 收到目标文本。目标文本用临时 UTF-16LE 兼容合成值测试，测试后恢复原值。
+- **关键失败边界**：目标字节按 UTF-16LE 解码后必须能构成合法 JS 标识符；若含非法码元（本机原合成测试值出现 U+3234 类非法字符），只会得到 `SyntaxError`，不会走 `ReferenceError` getter，不能据此判 CVE 不存在。目标格式/内容不保证“flag 前缀+花括号”；没有合适标识符时需换编码/目标字节或改走其他原语。
+- **环境混淆边界**：Puppeteer Firefox 默认可能把 `security.fileuri.strict_origin_policy` 设为 false，使 file 页面 `onerror` 直接得到完整消息、并可直接 `fetch(file://)`；这是自动化配置的未预期宽松路径，**不等于** CVE-2025-5263 机制。CVE 结论必须用 strict=true 或等效跨源隔离条件证明。
+- **证据边界**：本地真实浏览器 + 真实 bot + 负对照 + 修复版对照；无平台/远端验收；目标内容为临时兼容合成值；139 修复为版本相关；不把本地 E2 外推到所有浏览器/文件来源。
+

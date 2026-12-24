@@ -205,8 +205,9 @@ python3 tests/run.py --native
 | 强网杯 2026 Reverse 盲测 | [Rev 盲测记录（含 license R2）](docs/REV-VALIDATION-2026QWB.md) · [license 失败复盘与补卡](docs/REV-LICENSE-POSTMORTEM.md) |
 | 强网杯 2026 Web WP 复盘与绕过/诱饵学习 | [QWB 2026 Web WP 分析](docs/WEB-QWB2026-WP-ANALYSIS.md) · [诱饵/真值卡](skills/ctf-web/references/web-decoy-identification.md) |
 | 注入卡片与知识库覆盖/能力缺口审计 | [2026-12-24 覆盖与能力缺口审计](docs/COVERAGE-GAP-AUDIT-2026-12-24.md) |
-| 覆盖与能力缺口补齐方案（逐步执行） | [2026-12-24 补齐方案（Step 1–3 完成）](docs/COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md) · [知识库/评测对齐记录](docs/WEB-EXTERNAL-SOURCES.md) |
+| 覆盖与能力缺口补齐方案（逐步执行） | [2026-12-24 补齐方案（Step 1–4 完成）](docs/COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md) · [知识库/评测对齐记录](docs/WEB-EXTERNAL-SOURCES.md) |
 | 非 Web 域级检索评测 | [2026-12-24 非 Web 域级评测（Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain）](docs/NONWEB-EVAL-2026-12-24.md) |
+| 关键机制验证与 E2 记录 | [2026-12-24 机制验证（CVE-2025-5263 / SCF 可行性）](docs/MECHANISM-VALIDATION-2026-12-24.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

@@ -65,10 +65,10 @@
 | `web-local-lab-isolation` | 本地靶场工程；bubblewrap/setpriv/非特权用户 | 依赖 Linux bwrap/setpriv；只隔离 Web 进程不隔离 root Solver shell；loopback 网络共享；procfs/权限/硬链接需回归 | 已本地回归（MYTHOS 隔离修复；`--check` PASS） | 2027-06-22 |
 | `class-pollution-flask-perl` | Python 递归 copy/Flask itsdangerous；Perl 符号表/UNIVERSAL::can | 依赖具体 copy 实现、Flask config/secret_key、session 签名格式、Perl strict/no strict refs、后端 one-shot 方法污染；本地 flag 路径按 cwd | 会话链+WP 对照；MYTHOS 暂停未取本地 flag | 2027-04-22 |
 | `client-side-js-safe-devtools` | Chrome DevTools Console `debug`/条件断点/原型 instrumentation；Chrome 153 实测 | DevTools-only API 与 headless/CDP 差异；断点活跃/停用、frameTime 时序与 `Function.call` tag 语义改变候选；Node 复刻不等价 | 真实 Chrome canonical 验证 + 负对照（JS Safe 6 解出） | 2027-03-22 |
-| `xssi-error-prototype-file` | 跨源脚本控制台错误/Error 原型；file:// 与 charset；浏览器 CVE-2025-5263 修复边界 | Chrome/Firefox 版本与控制台实现；file:// include/同源策略；Firefox/Puppeteer 宽松 file 同源属环境特例；CSP/bot 超时 | E1；WP 对照，未本地浏览器复现 | 2027-03-22 |
-| `client-side-scf-salt-race` | 共享安全源 iframe shim；Chrome V8/Firefox 调度与 Math.random | origin/hash 拼接、salt 长度阈值、cached/non-cached 逻辑；PRNG 实现/缓存刷新（V8 64 批）与进程隔离；竞态时序/浏览器版本敏感 | E1；WP 对照，未本地复现 | 2027-03-22 |
-| `charset-response-xss` | .NET CodePagesEncodingProvider/自定义 charset；浏览器回退 windows-1252 | 依赖服务端编码表、浏览器支持/回退、X-Content-Type-Options、CSP、可用码点与 JS 语法；.NET/运行时/浏览器版本相关 | E1；WP 对照，未本地复现 | 2027-04-22 |
-| `java-custom-readobject-gadget` | Java 原生反序列化 + 库补丁/readObject；CoreNLP 4.5.8 类补丁案例 | JDK、classpath/库版本、补丁、JEP 290/白名单、serialVersionUID、环境命令/egress；只作机制方法 | E1；WP/solution 对照，未本地复现 | 2027-04-22 |
+| `xssi-error-prototype-file` | 跨源脚本控制台错误/Error 原型；file:// 与 charset；浏览器 CVE-2025-5263 修复边界 | Firefox 138.0.4 vs 139.0；strict_origin_policy 环境差异；目标字节须为合法 UTF-16LE 标识符；IndexedDB userContextId 路径；CSP/bot 超时 | E2；Firefox 138/139 严格策略对照 + 本地 app/IndexedDB→file:// 完整链；临时兼容合成目标；无平台 | 2027-03-22 |
+| `client-side-scf-salt-race` | 共享安全源 iframe shim；Chrome V8/Firefox 调度与 Math.random | origin/hash 拼接、salt 长度阈值、cached/non-cached 逻辑；PRNG 实现/缓存刷新（V8 64 批）与进程隔离；竞态时序/浏览器版本敏感 | E1；真实 SCF 不可达；Chrome 153 本地通配 HTTPS mock 传输可行；完整 shim/PRNG/V8 未验证，完整复现暂缓 | 2027-03-22 |
+| `charset-response-xss` | .NET CodePagesEncodingProvider/自定义 charset；浏览器回退 windows-1252 | 依赖服务端编码表、浏览器支持/回退、X-Content-Type-Options、CSP、可用码点与 JS 语法；.NET/运行时/浏览器版本相关 | E2；本地 .NET 8 + Chrome 153 真实 bot 回调（card-aided、负对照、lead 复跑）；Chrome 版本/非盲测边界；无平台 | 2027-04-22 |
+| `java-custom-readobject-gadget` | Java 原生反序列化 + 库补丁/readObject；CoreNLP 4.5.8 类补丁案例 | JDK、classpath/库版本、补丁、JEP 290/白名单、serialVersionUID、环境命令/egress；只作机制方法 | E2；本地真实服务预期 custom readObject gadget + 回调/负对照/lead 复跑；JDK 15+ vs JDK 8；HTTP 500 但回调成功；无平台 | 2027-04-22 |
 
 ### 3.4 GCTF 2025 高难会话蒸馏卡（2026-12-24 Step 1）
 

@@ -117,6 +117,17 @@ try{
   const hit=r.items.find(v=>v.id===id);assert(hit,'first-batch catalog card searchable: '+id);assert.equal(hit.evidence_level,evidence,'evidence level '+id);
  }
  checks.push('first-batch knowledge catalog cards searchable with evidence/scope/verification/status projection; search/read_reference expose evidence metadata; legacy cards without metadata still searchable');
+ for(const [id,query,evidence] of [
+  ['web-xssi-error-prototype-file','XSSI 跨源脚本错误 Error prototype file','E2'],
+  ['web-charset-response-xss','响应 charset 编码错位 多字节 JS 语法','E2'],
+  ['web-java-custom-readobject-gadget','Java 自定义 readObject gadget 库补丁','E2'],
+  ['web-client-side-scf-salt-race','共享安全源 iframe shim salt origin 竞态','E1'],
+ ]){
+  const r=await run(a,'search',{query,kind:'reference'});
+  const hit=r.items.find(v=>v.id===id);assert(hit,'Step 4 evidence card searchable: '+id);assert.equal(hit.evidence_level,evidence,'Step 4 evidence level '+id);
+ }
+ checks.push('Step 4 evidence levels projected: xssi/charset/java E2; client-side-scf-salt-race E1 (feasibility only)');
+
 
  const denied=new Map(skills);denied.set('ghidra-static',{invocation:{modelInvocable:false}});assert(!(await run(a,'search',{query:'位宽'},denied)).items.some(v=>v.skill==='ghidra-static'));await assert.rejects(run(a,'read_reference',{id:'reverse-width'},denied),/unavailable/);
  let text='',offset=0,snapshot;do{const p=await run(a,'read_reference',{id:'reverse-width',offset,max_bytes:2048,...snapshot?{snapshot}:{}});text+=p.text;offset=p.next_offset;snapshot=p.snapshot;assert(Buffer.byteLength(JSON.stringify(p))<=2048);}while(offset!==null);assert.equal(text,fs.readFileSync(base+'/skills/ghidra-static/references/pcode-width-contracts.md','utf8'));

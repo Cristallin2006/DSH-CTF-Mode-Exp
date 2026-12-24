@@ -71,3 +71,10 @@
 - **版本/验证补充**：记录 Chrome/Firefox 精确版本、V8/SpiderMonkey 版本、Puppeteer/Playwright 版本、SCF shim 来源；正对照“预测 salt → cached 文件同源 → 读目标文档”，负对照“错 salt/停用伪造/未烧盐/不同 V8 预测失败”。真实条件无法同时满足时，明确标注为离线/部分复现，不把 WP 或第三方 公开复盘 的结果当本地结果。
 - **许可提示**：官方题源/WP 为 Apache-2.0；V8/SpiderMonkey/UDP 预测工具多为无 license 或 MIT，前者仅参考/独立实现；不要把 WP/第三方 exploit 原文或代码复制进方法卡。
 
+## 8. 2026-12-24 本地可行性探针（仍为 E1，未本地解出）
+
+- 真实 SCF 主机在本地环境 DNS 可解析（IPv4），但 HTTPS 连接失败/超时，无法直接使用真实 shim。
+- **最小 mock 传输可行性**：Chrome 153 下用 `--host-resolver-rules` 把 `*.scf.usercontent.goog` 映射到本地、`--ignore-certificate-errors` + 自签通配证书 + 本地 HTTPS 服务，可成功加载 mock shim 页面（HTTP 200）。说明“通配 host + 本地 TLS/mock”这一层可搭。
+- **未验证/阻塞**：完整 shim 的 origin/hash 校验、`postMessage`/MessageChannel/`Reloading iframe` 协议与 blob 重载尚未按真实实现联调；Chrome 版本未固定（本机 153），SCF salt 使用 `Math.random`，PRNG 预测与 V8 构建强绑定，需匹配的 Chrome for Testing/V8 版本与预测器；本地 app/bot/端口冲突与完整竞态验证成本高。
+- **结论**：传输 mock 可行性为 GO；完整 Postviewer 类本地复现暂缓（no-go for now）。本卡仍为资料/公开复盘级 E1，不声称本地复现；后续需固定 V8/Chrome 与实现完整 shim 后再评估。
+
