@@ -1,24 +1,24 @@
 # 逆向能力盘点与强网杯难度评估
 
-日期：2026-12-22/23（2026-12-24 计数同步）。基于当前 `method-index.json`（**312 methods / 247 injectable**；Step 1–5 后）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录；**2026 强网杯三题已做可见盲测，结果见 §2.1 与 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md)**。结论先说：
+日期：2026-12-22/23（2026-12-24 计数同步）。基于当前 `method-index.json`（**312 methods / 247 injectable**；Step 1–5 + 游戏 RE/Pwn 深化 Phase A 后）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录；**2026 强网杯三题已做可见盲测，结果见 §2.1 与 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md)**。结论先说：
 
-- **方法卡转化**：Rev+Android 技术方法卡已全部为 injectable（**67 张 / 约 361.3 KB**）；其中含 license 失败复盘卡与 2 张扩写入口卡，R2 route-fixed 已实际使用；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
+- **方法卡转化**：Rev+Android 技术方法卡已全部为 injectable（**67 张 / 约 370.2 KB**）；其中含 license 失败复盘卡与 2 张扩写入口卡，R2 route-fixed 已实际使用；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
 - **强网杯逆向“游刃有余”**：**仍不能承诺“稳定游刃有余”**。2026 强网杯 R1 盲测 **2/3**（ELFStudy 17.3 min；firmware 活跃约 18–20 min；license 95 min 未解出）；失败复盘补卡后，**R2 route-fixed 在 ~43.6 min 解出 license**（见 §2.1/§2.2）。三题在不同轮次均已至少解出一次；但 R2 显式使用新卡/路由且有 supervisor guidance，**不是纯净单发**，且只覆盖一届 3 题；多届/无提示单发/更多高难机制仍需验证。
 
 ## 1. 当前逆向卡片库存
 
 | Skill | injectable | injectable KB | root | root KB | 方法合计 KB | 说明 |
 |---|---:|---:|---:|---:|---:|---|
-| `re-triage` | 13 | 70.1 | 0 | 0 | 70.1 | triage、反分析、OLLVM、firmware/OTA、.NET IL、pyc、Unity、BEAM、NES 等 |
+| `re-triage` | 13 | 79.1 | 0 | 0 | 79.1 | triage、反分析、OLLVM、firmware/OTA、.NET IL、pyc、Unity、BEAM、NES 等 |
 | `ghidra-static` | 20 | 104.9 | 0 | 0 | 104.9 | ctf-patterns、decompiler pitfalls、ELF loader slack、VM state inversion、Go/Rust、C++、exception flow、transform pipelines 等 |
 | `re-dynamic` | 20 | 121.2 | 0 | 0 | 121.2 | Unicorn、trap-trace、verification decoy、state fingerprint、function oracle、symbolic checks、JS 补环境/反调试、Windows debug、re-owner/workbench |
 | `ghidra-core` | 8 | 43.9 | 10 | 45.2 | 89.1 | injectable：headless、RPC commands、scripting、PyGhidra、Windows PowerShell、evidence/ledger（2 张入口卡已于 2026-12-24 扩写为 1.1KB 真实入口）；root：ghidra-rpc README/docs/flows/install/internals/quickstart/troubleshooting/VENDOR |
 | `re-unpack` | 2 | 4.7 | 0 | 0 | 4.7 | unpack playbook、工具入口 |
 | `android-re` | 4 | 15.8 | 0 | 0 | 15.8 | APK triage、DEX 索引、smali、tools |
-| **Rev 合计** | **67** | **361.3** | **10** | **45.2** | **406.5** | 另有 PWN 67 张、Web 等跨域卡可辅助（如 kernel/windows/JS）；含 QWB 2026 复盘、license 失败复盘与高难会话蒸馏新增卡 |
+| **Rev 合计** | **67** | **370.2** | **10** | **45.2** | **415.4** | 另有 PWN 67 张、Web 等跨域卡可辅助（如 kernel/windows/JS）；含 QWB 2026 复盘、license 失败复盘与高难会话蒸馏新增卡 |
 
 - `ghidra-core` 的 10 张 root 是 **ghidra-rpc 引擎文档**（VENDOR、README、install、internals、quickstart、troubleshooting、android-apk/patch-analysis/binary-audit/vulnerability-research flows），用于工具执行/运维，刻意保留为按需读，不属于“遗漏的逆向方法卡”。其中 patch-analysis/Android/binary-audit flow 可在对应任务按需读取；若需要完全注入化，可将其提炼为短工具卡，但不是当前主要瓶颈。
-- 67 张 Rev+Android 技术方法卡平均约 5.4 KB；最大的 `ghidra-static/ctf-patterns` 约 26.8 KB，其次 `re-dynamic/trap-trace-instruction-decrypt` 约 14.3 KB、`ghidra-core/rpc-commands` 约 13.1 KB、`re-triage/firmware-keymat-ota` 约 8.7 KB；整体单题加载不会接近 128 KiB 上限（Rev 两三大卡通常 20–40 KB）。
+- 67 张 Rev+Android 技术方法卡平均约 5.5 KB；最大的 `ghidra-static/ctf-patterns` 约 26.8 KB，其次 `re-dynamic/trap-trace-instruction-decrypt` 约 14.3 KB、`ghidra-core/rpc-commands` 约 13.1 KB、`re-triage/firmware-keymat-ota` 约 8.7 KB；整体单题加载不会接近 128 KiB 上限（Rev 两三大卡通常 20–40 KB）。
 
 ## 2. 2026 强网杯 Reverse 覆盖对照
 
@@ -86,3 +86,8 @@
 
 - **逆向能力卡片是否完全转化？** 技术方法卡基本是（63/63 injectable，root 10 是 ghidra-rpc vendor/工具文档，非技术卡）；但“完全转化”若包含 vendor 文档/工具 flow 全部注入，则尚未，需要时可提炼；更重要的是**验证转化**（E2 盲测）尚未完成。
 - **对强网杯逆向难度能否游刃有余？** **现在不能说游刃有余**：2026 强网杯 3 道 Reverse 在卡面有专门覆盖、方法层面对口；但缺盲测/多届样本/部分高难分支/工具 preflight。若做一轮真实盲测并补掉暴露的缺口，有机会达到“强网杯高难题稳定可解”；当前准确评估是 **“有针对性储备，待实战验证与补强”**。
+
+## 附：2026-12-24 游戏 RE/Pwn 深化 Phase A（计数/证据同步）
+
+- `re-triage` NES/Unity 三卡已扩写并 canonical（E1；MAME headless iNES 探针只作环境，未做状态注入）；`pwn-exploit/game-pwn` 扩写并 canonical（E1）；Pwn × Game 交叉边界见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。
+- Pwn catalog **43/67**（8 张新增：heap-fsop、qemu-device、browser-pwn、blind-oracle、tls-callback-psk、leak-finding、two-stage-service、game-pwn）；5 张 >20KB 卡（format-string、heap-techniques、kernel、kernel-bypass、rop-advanced）延后拆分/清理；全库 catalog 124（canonical 67 / legacy 245）；manifest 514；eval 129/112；hash `f46344d5fd884c38415c4934a440a1e66f3eeeb427829cbaa05248ed45f794fd`。

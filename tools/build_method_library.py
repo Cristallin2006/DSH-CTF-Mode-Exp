@@ -204,6 +204,66 @@ ALIASES = {
     're-dynamic/references/trap-trace-instruction-decrypt': ['sigtrap', 'instruction decrypt', 'unicorn', 'trace', 'feistel', 'lookup table', 'trap instruction decryption', 'unicorn execution trace', 'tf 单步异常', '异常驱动自修改', '分层校验建模'],
     're-dynamic/references/verification-decoy-triage': ['verification success', 'whitebox vm payload decoy', 'whitebox vm', 'payload decoy', '假成功', '验证载荷边界', '白盒 vm 旁路', '旁路线', 'verification decoy'],
 }
+
+# Game RE/Pwn deepening aliases (2026-12-24)
+ALIASES.update({
+  "re-triage/references/nes-state-analysis": [
+    "NES iNES 6502 状态注入 画面 帧步进",
+    "nes 6502 state injection frame step ppu",
+    "游戏状态 写点 比较门槛 注入 负对照"
+  ],
+  "re-triage/references/unity-runtime-fields": [
+    "Unity Mono 程序集 实例字段 运行态 校验",
+    "Unity IL2CPP global-metadata GameAssembly 字段",
+    "dnSpy 字段赋值链 成功 UI 反例"
+  ],
+  "re-triage/references/unity-scene-exploration": [
+    "Unity 场景 探索 坐标 视点 截图 碎片",
+    "Unity scene exploration runtime teleport camera",
+    "场景线索 离群项 补丁 探索 原游戏"
+  ],
+  "pwn-exploit/references/heap-fsop": [
+    "堆 FSOP stdout vtable 泄露 _IO_2_1_stdout_",
+    "house of apple FSOP glibc",
+    "FILE structure attacks full relro"
+  ],
+  "pwn-exploit/references/qemu-device": [
+    "QEMU 自定义 PCI 设备 UAF DMA BAR",
+    "qemu device escape mmio dma",
+    "qemu 设备 漏洞 逃逸 heap"
+  ],
+  "pwn-exploit/references/browser-pwn": [
+    "浏览器 pwn 渲染引擎 DOM JIT 类型混淆",
+    "browser pwn DOM reentry JIT type confusion",
+    "沙箱 逃逸 imagelib UAF"
+  ],
+  "pwn-exploit/references/blind-oracle": [
+    "盲读 存活 oracle 无输出 禁写 盲提取",
+    "blind oracle exit code timing eof",
+    "oracle 1-bit 集合 位查询"
+  ],
+  "pwn-exploit/references/tls-callback-psk": [
+    "TLS 回调 外部 PSK fork oracle",
+    "TLS callback PSK fork server canary",
+    "OpenSSL callback SNI alert oracle"
+  ],
+  "pwn-exploit/references/leak-finding": [
+    "泄漏寻找 读通道 写转读 堆 libc PIE 栈",
+    "leak finding write to read bypass",
+    "部分泄漏 相对泄漏 地址引导"
+  ],
+  "pwn-exploit/references/two-stage-service": [
+    "两段式服务 第一 shell 权限分离 内部协议链",
+    "two stage service privilege separation internal protocol",
+    "内部客户端 伪服务端 共享数据"
+  ],
+  "pwn-exploit/references/game-pwn": [
+    "游戏/文字冒险 pwn 经济溢出 道具 指针 进度",
+    "game pwn shop integer overflow inventory pointer",
+    "游戏壳 商店 整数溢出 任意读写 原语"
+  ]
+})
+
 DOMAIN_SKILLS = {
     'PWN': ['pwn-exploit'],
     'Web': ['ctf-web'],

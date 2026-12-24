@@ -506,5 +506,11 @@
   "skills/pwn-exploit/references/constrained-polyglot.md",
   "skills/pwn-exploit/references/kvm-guest-receipts.md",
   "skills/re-dynamic/references/trap-trace-instruction-decrypt.md",
-  "skills/re-triage/references/firmware-keymat-ota.md"
+  "skills/re-triage/references/firmware-keymat-ota.md",
+  "skills/pwn-exploit/references/blind-oracle.md",
+  "skills/pwn-exploit/references/browser-pwn.md",
+  "skills/pwn-exploit/references/leak-finding.md",
+  "skills/pwn-exploit/references/qemu-device.md",
+  "skills/pwn-exploit/references/tls-callback-psk.md",
+  "skills/pwn-exploit/references/two-stage-service.md"
 ]

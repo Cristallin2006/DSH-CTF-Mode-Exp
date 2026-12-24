@@ -1,0 +1,90 @@
+# 游戏 RE 与 Pwn 深化方案（2026-12-24，Phase A）
+
+> 目标：把“游戏 RE”和“Pwn”从“有卡可查”推进到“有可复现实验台、有本地 E2 证据、有 clean-room 验证与失败边界”的能力；不以继续堆 WP 卡为目标。本文是 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md) Step 6 的专项方案与 Phase A 记录。
+
+## 1. 为什么这两块“难”
+
+- **游戏 RE**：同时叠加 平台/运行时/资源/状态/时序/编码。题面往往没有标准入口：目标可能在模拟器 RAM、PPU 画面、存档/资源、Unity 字段或场景坐标里；还存在**注入/补丁能到画面 ≠ 自然通关/原程序接受**、**单张截图/空搜索 ≠ 全局不存在**、**模拟器版本/ROM/PPU 差异**等验收陷阱。历史验证（Game Boy/SM83 + MAME、Asteroids 状态派生）已经证明：只靠静态 strings 或“改一个地址看到图”都会失真。
+- **Pwn**：难度来自“环境 × 原语 × 收尾 × 验收”的乘法：同一漏洞在 glibc/libc/内核/分配器/沙箱/ABI/架构变化下路线不同；很多题需要多阶段泄漏/写/权限分离；本地成功不等于远端，crash 不等于可控；Fork/盲环境/TLS/GC/JIT/QEMU 等还各自带 oracle。既有 Pwn 卡覆盖面广（67 张/727.8 KB），但多数为 WP/复盘级 E1，且 8 张 >20 KB 大卡、24 张仍未进 catalog。
+- **共同误区**：把“卡多”当“能力强”；把 WP 里的偏移/常量/步骤当通用方法；把一次注入截图/本地 crash 当目标接受；没有负对照与失败归因；遇到超难题无时间盒/停损。
+
+## 2. 深化模型：三层 × 两类证据
+
+```
+L1 表示/工具层   emulator/ROM/存档/内存观察；QEMU/VM/内核/Windows 实验台；glibc/版本矩阵；Ghidra/Unicorn/符号
+        ↓
+L2 方法/知识层   family map + 精准卡（含前提/失败边界/负对照）；sidecar/evidence/scope；eval 覆盖与混淆负例
+        ↓
+L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-room（无 WP/历史脚本）→ L3 新题/远端
+```
+
+- **E2 口径**：本地真实 artifact/环境复现；**注入/模拟**单独标注，不能写成自然通关；**E3** 才谈远端/平台接受；无平台一律标注。
+- **两类证据**：每张卡至少给“前提/触发”+“失败边界/负对照”；每次 run 至少给“基线/正例/负例/原始证据/版本/未决”。超难题优先交付**受控实验 + 失败归因 + 下一实验**，不编造 flag。
+- **Rule of Three**：不在卡里囤一次性脚本；同一操作重复≥3 次/跨题再用才沉淀工具或脚本；否则只保留命令与产物哈希。
+- **治理**：新增卡必须可被 eval 命中、有真实前置/边界；>20 KB 大卡拆/降级；新卡默认 E1，只有本地证据才升 E2；不让 WP/历史脚本进入 Solver 视野。
+
+## 3. 游戏 RE 深化路线
+
+### 3.1 家族地图
+
+| 家族 | 已有证据/卡 | 缺口与下一步 |
+|---|---|---|
+| **8/16 位主机 + 模拟器** | Game Boy/SM83 + MAME 注入（E2）、Asteroids 状态派生（E2）；NES 卡已扩写（E1）；MAME 0.264 可 headless 载入 iNES（环境探针） | 做 **NES 本地状态注入/画面/负对照**（MAME/FCEUX/Mesen）；沉淀“状态写点→比较→渲染→原程序显示”证据模板；补 GB/NES 差异与模拟器边界 |
+| **Unity/Mono/IL2CPP** | `unity-runtime-fields`/`unity-scene-exploration` 已扩写（E1）；运行态字段/场景探索原则 | 需要**真实 Unity 样本**（本地 APK/PC 游戏）做 End-to-End 本地 E2；补 IL2CPP metadata/AssetBundle/Addressables/热更新边界；无样本时明确 E1，不伪造 |
+| **自定义 VM/谜题/WASM/脚本游戏** | 游戏/VM/约束卡（legacy，含大卡）；puzzlepuzzle 资产在本地但 `arcade` 缺失/GUI | `puzzlepuzzle` 先做无 GUI 静态/求解可行性；WASM/VM 走既有约束/虚拟机路线；以真实题证据再建卡 |
+| **游戏状态/存档/加密 flag** | `state-derived-encrypted-flag`（E2）、`gameboy-sm83-mame`（E2）、`verification-decoy-triage` 等 | 把“状态→seed→解密→原程序显示”串成可复用模板；与 Pwn 的 game-pwn/状态篡改分开验收 |
+| **游戏/模拟器 Pwn（交叉）** | `game-pwn` 已补交叉章节（E1）；`pwn-multiarch-2` 为自定义多架构模拟器（E1/defer） | 先做 `pwn-multiarch-2` clean-room 时间盒/环境；再评估“guest 状态注入 vs 宿主控制流”证据边界；不把改 guest 画面当宿主 RCE |
+
+### 3.2 具体实验台（按性价比）
+
+1. **NES 状态注入 lab**：固定 ROM/mapper/模拟器版本；MAME/FCEUX 存档+RAM/PPU watchpoint+帧步进；找到状态比较/画面写点；做未改/目标值/相邻值三组对照与原游戏显示；记录注入 vs 自然可达。**验收**：可复现脚本/命令、截图/VRAM、RAM 差分、负对照。
+2. **Unity 样本 lab**：优先真实 Mono/IL2CPP 游戏；列程序集/metadata/资源哈希；静态字段→运行态实例→原游戏正/负例；场景 lab 另走 `unity-scene-exploration`。**验收**：原程序未修改显示/拒绝与一字节变体；注入/补丁单列。
+3. **puzzlepuzzle（可选）**：先确认无 GUI 可行性（数据格式/校验函数/求解/bit 提取）；`arcade` 缺失时不做无谓安装；失败记录为环境/依赖边界。
+4. **pwn-multiarch-2（可选）**：已确认 x86-64 自定义多架构模拟器，需 `.masm` 与 `$FLAG`；先环境/反汇编小时间盒，再决定是否开题；不借用任何历史解/脚本。
+
+## 4. Pwn 深化路线
+
+### 4.1 家族地图与证据现状
+
+| 家族 | 现有卡/证据 | 深化动作 |
+|---|---|---|
+| 栈/ROP/栈迁移 | `basic-chain`、`rop-advanced`（33 KB legacy）、`rop-and-shellcode`、`blind-oracle`、`leak-finding`；本轮 `leak-finding` 进 catalog（E1） | 拆 `rop-advanced`，保留现代保护/稀疏 gadget/对齐；本地 lab 做 PIE/canary/CFI 负对照 |
+| 格式化串/盲 oracle | `format-string`（34 KB legacy）、`blind-oracle`（canonical E1）、`blind-forgery` | 拆 `format-string`；本地 glibc lab 验证 leak/参数/写/RELRO 边界；与 format-shell 命令注入负例区分 |
+| 堆/FSOP | `heap-techniques`/`heap-fsop`（本轮 heap-fsop canonical E1；heap-techniques 33 KB legacy）、`heap-nibble` 等 | 拆 `heap-techniques`；固定 glibc 版本做 tcache/FSOP lab 与负对照；不套他版本 offset |
+| Linux 内核 | `kernel`（34 KB legacy）、`kernel-bypass`（20.8 KB legacy）、`kernel-no-attachment`（canonical E1）、`kernel-techniques` | 拆/瘦身；补本地 QEMU/内核实验台与配置记录；无原目标时只作机制/环境验证 |
+| QEMU/KVM/设备 | `qemu-device`（canonical E1）、`kvm-ioctl`、`kvm-guest-receipts`、`qemu-*` | 本地 QEMU 自定义设备 lab（BAR/MMIO/DMA/UAF/负对照）；KVM 按隔离环境评估 |
+| Windows 内核/用户态 | Windows 内核系列卡、`windows-*` | 需要隔离 Windows VM/实验台；当前仅资料级，明确 E1 |
+| 浏览器/GC/JIT/VM | `browser-pwn`（canonical E1）、`gc-managed-runtime`、`jit-sandbox`、`js-engine-bytecode`、`constrained-polyglot` | 本地真实构建/负对照；不拿 Node 自洽模型代替浏览器；与 CTF-Web XSS 严格区分 |
+| 两段式/权限分离/协议 | `two-stage-service`（canonical E1）、`tls-callback-psk`（canonical E1）、`relay-session-contracts`、`protocol-data-only`、`big-endian-uclibc` | 本地两段服务 lab；区分“第一段完成”与“第二段协议/权限接受”；TLS/fork oracle 噪声与连接生命周期记录 |
+| 游戏/模拟器 Pwn | `game-pwn`（canonical E1）、`pwn-multiarch-2`、`gameboy`/状态卡 | 见 §3；game-pwn 做本地经济/道具/原语 lab 或原题 clean-room；状态注入与宿主控制流分开 |
+
+### 4.2 Pwn 深化动作
+
+1. **先拆/清大卡，再 canonical**：`format-string`、`heap-techniques`、`kernel`、`kernel-bypass`、`rop-advanced` 当前 >20 KB 或含 WP 引用，本轮**不强行 canonical**（保留 legacy，待拆分/脱敏后入 catalog）；`heap-fsop` 清理 WP 链接后已 canonical。
+2. **本地 lab 优先于继续收卡**：按性价比顺序：格式化串/堆（单机可搭）→ 两段服务/TLS fork oracle → QEMU 自定义设备 → Linux 内核 → 浏览器/JIT/GC → Windows 内核。每个 lab 固定版本/构建/分配器、正/负对照、原始证据、失败边界；能复现后写 E2。
+3. **clean-room 原题验证**：从本地已有附件（`pwn-multiarch-2`、已有 QWB/GCTF 题）选 1 个，以“无 WP/历史脚本、只给附件与通用卡”的 supervised/clean 流程跑；有结果才更新对应卡/证据，无结果交付失败归因与下一步。
+4. **补全 Pwn 检索/评测**：Pwn catalog 从 35→43（当前）；剩余 24 张中，超大/含 WP 引用者先拆分/清理；为每个新 canonical 卡加 eval 正例与混淆负例（本轮 129 正/112 负、0 FP）；防止 QEMU/kernel/browser/format/GC 互相误吸。
+
+## 5. 路线图与验收
+
+| 阶段 | 内容 | 验收 |
+|---|---|---|
+| **Phase A（本轮完成）** | 加深 NES/Unity/game-pwn 卡；8 张 Pwn 卡 canonical（E1，含边界/负对照）；5 张超大 Pwn 卡延后并记录原因；Pwn/Game eval 扩展；MAME NES load 探针、multiarch/puzzlepuzzle go/no-go；方案/治理/旧计数同步 | 新增 11 canonical（67/124；E2 9/E1 58）；eval 129/112、0 FP；无题名/WP/flag/地址泄漏；CI 绿；见 §6 |
+| **Phase B（下一步，优先）** | NES 状态注入本地 E2（画面/负对照）；`pwn-multiarch-2` clean-room 时间盒；glibc 格式化串/堆/FSOP 本地 lab；Unity 真实样本（若取到）；puzzlepuzzle 静态可行性 | ≥1 个游戏 RE 本地 E2 + ≥1 个 Pwn 本地 lab/E2；有证据/负对照/版本/失败边界；未解出也交付归因 |
+| **Phase C** | 两段服务、TLS/fork oracle、QEMU 设备、Linux 内核 lab；拆分 5 张超大 Pwn 卡并重新 canonical；Windows 内核实验台评估 | 每家族 1 个本地 lab 或明确环境 go/no-go；大卡数量下降；catalog 覆盖提升 |
+| **Phase D** | 游戏/模拟器 与 Pwn 交叉（multiarch/guest pwn）；真实新题 clean-room；按备赛方向扩展（AI/ML、硬件、云原生） | 至少 1 个跨家族 clean-room 验证；无 WP/历史脚本；证据可复核 |
+
+**指标**：本地 E2 数、clean-room 成功/失败归因质量、首证据时间、误路由/负例 FP、超大卡与 legacy 数量、eval 覆盖/FP、read-audit 违规数（应为 0）。不以“卡数量”作为唯一指标。
+
+## 6. Phase A 完成记录（2026-12-24）
+
+- **游戏 RE**：`nes-state-analysis`（1.2→4.6 KB，含 NES/6502 状态写点/帧步进/注入证据/失败边界与 MAME 探针）、`unity-runtime-fields`（1.4→3.9 KB，Mono/IL2CPP/字段偏移/正负例）、`unity-scene-exploration`（补充运行类型/资源层/IL2CPP/AssetBundle 边界）、`game-pwn`（补游戏 RE↔Pwn/状态/存档/模拟器攻击面）。前 3 张 canonical（E1）；`game-pwn` canonical（E1）；本地 NES 仅 MAME 0.264 headless 载入 24 KB iNES 探针，未做状态注入，不升 E2。
+- **Pwn**：8 张进 catalog（E1/untested/version-bound）：`heap-fsop`、`qemu-device`、`browser-pwn`、`blind-oracle`、`tls-callback-psk`、`leak-finding`、`two-stage-service`、`game-pwn`；Pwn catalog 35→43 / 67。`heap-fsop` 清理 WP URL 后通过严格隐私检查；`game-pwn`/NES/Unity 修交叉链接。`format-string`/`heap-techniques`/`kernel`/`kernel-bypass`/`rop-advanced` 仍 >20 KB 或含 WP 引用，本轮不 canonical（延后拆分/清理）。
+- **检索/评测**：catalog 124（canonical 67 / legacy 245）；manifest 514；eval **129 正 / 112 负（115 张唯一 expect，0 FP）**；新增 game/Pwn 正例与混淆负例（Game Boy↔NES、Unity runtime↔scene、盲读↔leak、TLS↔两段式等）。
+- **探针**：MAME 0.264 headless 可运行 iNES（`snake.nes` 24 KB，环境可用）；`pwn-multiarch-2` 为 x86-64 自定义多架构模拟器（需 `.masm`/`$FLAG`，环境具备但延后）；`rev-puzzlepuzzle` 需 `arcade==3.1.0`（未装/GUI，延后）；`rev-circo`/`rev-fluffy`/iOS 无资产。
+- **计数/hash**：312 methods / 338 md / 247 injectable / 65 root（不变）；catalog 124；manifest 514；eval 129/112；`method-index` hash `f46344d5fd884c38415c4934a440a1e66f3eeeb427829cbaa05248ed45f794fd`；无平台验收；root 不转。
+- **未决**：NES 本地状态注入 E2；Unity 真实样本；5 张超大 Pwn 卡拆分；Pwn 24 张未 canonical（含超大/隐私/待清理）；QEMU/内核/Windows/browser 本地 lab。
+
+## 7. 相关
+
+[STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)、[MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)、[REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)、[SKILL-WEIGHT.md](SKILL-WEIGHT.md)、[COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)

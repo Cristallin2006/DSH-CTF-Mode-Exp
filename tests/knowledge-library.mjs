@@ -127,6 +127,16 @@ try{
   const hit=r.items.find(v=>v.id===id);assert(hit,'Step 4 evidence card searchable: '+id);assert.equal(hit.evidence_level,evidence,'Step 4 evidence level '+id);
  }
  checks.push('Step 4 evidence levels projected: xssi/charset/java E2; client-side-scf-salt-race E1 (feasibility only)');
+ for(const [id,query,evidence] of [
+  ['nes-state-analysis','NES iNES 6502 状态注入 画面 帧步进','E1'],
+  ['unity-runtime-fields','Unity Mono IL2CPP 运行态字段 赋值链','E1'],
+  ['unity-scene-exploration','Unity 场景 探索 坐标 视点 截图 碎片','E1'],
+  ['game-pwn','文字冒险 游戏壳 商店 整数溢出 道具 指针','E1'],
+ ]){
+  const r=await run(a,'search',{query,kind:'reference'});
+  const hit=r.items.find(v=>v.id===id);assert(hit,'Step 6 game/Pwn card searchable: '+id);assert.equal(hit.evidence_level,evidence,'Step 6 evidence level '+id);
+ }
+ checks.push('Step 6 game RE/Pwn deepening cards projected: NES/Unity runtime/scene/game-pwn E1; Pwn catalog expanded 35->43');
 
 
  const denied=new Map(skills);denied.set('ghidra-static',{invocation:{modelInvocable:false}});assert(!(await run(a,'search',{query:'位宽'},denied)).items.some(v=>v.skill==='ghidra-static'));await assert.rejects(run(a,'read_reference',{id:'reverse-width'},denied),/unavailable/);
