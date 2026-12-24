@@ -203,6 +203,7 @@ python3 tests/run.py --native
 | 转化收尾与全 skill 状态 | [转化收尾报告](docs/CONVERSION-CLOSURE.md) · [转化知识复核](docs/CONVERSION-REVIEW.md) |
 | 强网杯 2026 Reverse 盲测 | [Rev 盲测记录（含 license R2）](docs/REV-VALIDATION-2026QWB.md) · [license 失败复盘与补卡](docs/REV-LICENSE-POSTMORTEM.md) |
 | 强网杯 2026 Web WP 复盘与绕过/诱饵学习 | [QWB 2026 Web WP 分析](docs/WEB-QWB2026-WP-ANALYSIS.md) · [诱饵/真值卡](skills/ctf-web/references/web-decoy-identification.md) |
+| 注入卡片与知识库覆盖/能力缺口审计 | [2026-12-24 覆盖与能力缺口审计](docs/COVERAGE-GAP-AUDIT-2026-12-24.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢
