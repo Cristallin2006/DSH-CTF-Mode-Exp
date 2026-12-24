@@ -50,6 +50,7 @@ Unity 的输入校验与场景探索按用户目标及实际入口分流；NES �
 | `references/unity-runtime-fields.md` | 仅 Unity/Mono：程序集清单、实例字段和原游戏正反例 |
 | `references/unity-scene-exploration.md` | 仅 Unity/Mono 场景探索：场景线索、运行时视点、视觉碎片与负面结论边界 |
 | `references/nes-state-analysis.md` | 仅 iNES：状态写点、单地址注入、帧步进与画面验证 |
+| [UE 移动游戏路线与路线级诱饵](references/ue-game-route-decoy.md) | UE5/Android 游戏：资源/UI 诱饵 vs 数据/VM/密文载荷；先做载体 triage，避免把解包/解压/贴图当主攻 |
 | [Game Boy/SM83 动态分析](../re-dynamic/references/gameboy-sm83-mame.md) | 仅 `.gb`/`.gbc`：定制 boot ROM、MAME Lua、SM83 反汇编、隐藏屏/求逆与 WRAM 注入；模拟验证与原通关分开记录 |
 | `references/pyc-bytecode.md` | pyc/PyInstaller 样本：magic→版本判定、反编译器选择矩阵、PyArmor 识别 |
 | `references/firmware.md` | 固件镜像：binwalk/熵判型、文件系统提取、ARM/MIPS 基址反推导入 Ghidra |

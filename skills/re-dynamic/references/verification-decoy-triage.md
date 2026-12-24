@@ -2,6 +2,8 @@
 
 用于验证链返回成功但未产出目标、存在多个成功条件/记录/回调、白盒表或 VM 路径只产出局部结果，或本地强制成功路径与原程序行为不一致的逆向场景。与 [全局负面结论与覆盖复核](coverage-review.md) 分工：本卡处理**正向假成功、旁路线和载荷边界**；不能用本卡代替对“某路径不存在”的覆盖证明。
 
+路线级诱饵（可读资产/UI/基础设施成果 vs 目标载荷；UE 移动游戏示例）见 [ue-game-route-decoy.md](../../re-triage/references/ue-game-route-decoy.md)；Pwn 方向/停损见 [decoy-triage.md](../../pwn-exploit/references/decoy-triage.md)。
+
 ## 1. 识别信号
 
 - 程序打印 `ok`/设置 success 标志，但之后没有目标输出、文件写入或可消费结果。

@@ -132,6 +132,7 @@ try{
   ['unity-runtime-fields','Unity Mono IL2CPP 运行态字段 赋值链','E1'],
   ['unity-scene-exploration','Unity 场景 探索 坐标 视点 截图 碎片','E1'],
   ['game-pwn','文字冒险 游戏壳 商店 整数溢出 道具 指针','E1'],
+  ['ue-game-route-decoy','UE5 安卓 游戏 加密载荷 字节码 VM 路线 诱饵','E1'],
  ]){
   const r=await run(a,'search',{query,kind:'reference'});
   const hit=r.items.find(v=>v.id===id);assert(hit,'Step 6 game/Pwn card searchable: '+id);assert.equal(hit.evidence_level,evidence,'Step 6 evidence level '+id);

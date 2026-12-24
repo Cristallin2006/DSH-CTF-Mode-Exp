@@ -512,5 +512,6 @@
   "skills/pwn-exploit/references/leak-finding.md",
   "skills/pwn-exploit/references/qemu-device.md",
   "skills/pwn-exploit/references/tls-callback-psk.md",
-  "skills/pwn-exploit/references/two-stage-service.md"
+  "skills/pwn-exploit/references/two-stage-service.md",
+  "skills/re-triage/references/ue-game-route-decoy.md"
 ]

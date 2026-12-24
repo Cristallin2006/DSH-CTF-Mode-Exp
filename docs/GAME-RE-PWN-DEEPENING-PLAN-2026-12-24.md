@@ -82,7 +82,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **Pwn**：8 张进 catalog（E1/untested/version-bound）：`heap-fsop`、`qemu-device`、`browser-pwn`、`blind-oracle`、`tls-callback-psk`、`leak-finding`、`two-stage-service`、`game-pwn`；Pwn catalog 35→43 / 67。`heap-fsop` 清理 WP URL 后通过严格隐私检查；`game-pwn`/NES/Unity 修交叉链接。`format-string`/`heap-techniques`/`kernel`/`kernel-bypass`/`rop-advanced` 仍 >20 KB 或含 WP 引用，本轮不 canonical（延后拆分/清理）。
 - **检索/评测**：catalog 124（canonical 67 / legacy 245）；manifest 514；eval **129 正 / 112 负（115 张唯一 expect，0 FP）**；新增 game/Pwn 正例与混淆负例（Game Boy↔NES、Unity runtime↔scene、盲读↔leak、TLS↔两段式等）。
 - **探针**：MAME 0.264 headless 可运行 iNES（`snake.nes` 24 KB，环境可用）；`pwn-multiarch-2` 为 x86-64 自定义多架构模拟器（需 `.masm`/`$FLAG`，环境具备但延后）；`rev-puzzlepuzzle` 需 `arcade==3.1.0`（未装/GUI，延后）；`rev-circo`/`rev-fluffy`/iOS 无资产。
-- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `f6e4cf3f1a5e2feab991cb04904fe1f1378bf107e0c777ae970e2d73ba101c90`；无平台验收；root 不转。
+- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `d67ecfe2cbabd0171dac755687eb83a67bac5787e1a195af36046bac62514d70`；无平台验收；root 不转。
 - **未决**：NES 本地状态注入 E2；Unity 真实样本；5 张超大 Pwn 卡拆分；Pwn 24 张未 canonical（含超大/隐私/待清理）；QEMU/内核/Windows/browser 本地 lab。
 
 ## 7. 相关
@@ -96,7 +96,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **注入**：在固定帧只写一个状态字节（地址/值留私有；静态反汇编确认是原 ROM 进度计数→标志值→结局分支）；不修改 ROM、不改输入。原游戏进入**结局/隐藏画面**并稳定停留 3–7s；PC 进入原结局循环；原 ROM 自身渲染目标文本（目标值留私有）。
 - **负对照**：不注入（Start 后正常游戏）、相邻两个错误值 EF/F1（正常游戏，不进入结局）、无开始基线（标题）均不出现结局画面；未开始直接注入同样出现结局，说明检查位于公共循环路径。
 - **边界**：仅**注入验证**，未证明自然输入可达/合法通关；启动输入注入本身只用于建立正常游戏基线；ROM/题名/地址/目标值不写入公开卡；无平台/远端验收。
-- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `f6e4cf3f1a5e2feab991cb04904fe1f1378bf107e0c777ae970e2d73ba101c90`。
+- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `d67ecfe2cbabd0171dac755687eb83a67bac5787e1a195af36046bac62514d70`。
 - **未决**：自然可达性（`$25` 计数/`$27` 关卡循环/`$26` 标志）仍需正常输入路径或玩家轨迹证明；不得把本次注入写成自然通关。
 
 ## 9. Phase B 记录：Pwn 受控格式化串 lab（2026-12-24）
@@ -118,3 +118,17 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 
 - 本表为**否证/边界记录**：未投入超出时间盒的求解，不产生新卡/新 E2；E2 仍为 10 / E1 57。
 
+## 11. Phase B 失败复盘：UE5 Android 游戏 clean-room run（2026-12-24）
+
+- **运行**：clean-room、无 WP/历史解；Solver 活跃约 63 分钟 / 292 次调用（20:22:52–21:26:06）；用户判断主攻方向错误后停止；未找到答案/flag；产物保留在 `work/`（约 376 MB）；clean 审计未见越界/联网/WP/历史解。
+- **实际路径（公开复盘级）**：UE5 Android；16 张图已拼好，真正输入是 3941 次格子编号；未压缩 `p.bin` → 硬编码密钥 + 32 轮 XTEA-CBC → WASM；native 493 块 × 8 步字节码 VM + 四轮可逆格子变换 → 恢复输入；回放 VM/WASM → 32B token → native 密文段 → 参数派生/改造 AES-CBC → 答案。
+- **Solver 实际**：p.bin 相关 26 次调用；全日志 XTEA/WASM/decrypt/AES/493/3941/native 关键地址调用数均为 **0**；大部分预算用于 IoStore/Oodle 解压、414 个 uasset carve、ASTC 图集/16 tile 映射、反射名；p.bin 只做 header/strings/压缩猜测，遇阻后转向 tile/UI 假设。
+- **根因**：
+  1. 可读资产/UI 名称/贴图形成“拼图题”假象（锚定/legibility bias）；图像已拼好，贴图映射是空转；
+  2. 把基础设施成果（Oodle 解压、资源 carve、贴图解码）当目标进展（沉没成本）；监督在 45 分钟节点也视其为突破；
+  3. 不透明 blob 只试压缩/字符串，未做 crypto/格式/消费点/硬编码 key/native VM triage；0 次 XTEA/WASM/AES/VM 关键词；
+  4. 静态单线；Unicorn 能力用于 Oodle，而未用于 native VM/目标回放；无 Android 运行时；
+  5. 方法库缺 UE 移动游戏/加密载荷/字节码 VM 路线卡；`ctf-supervisor`/`ctf-mode` 缺路线级诱饵/目标证据闸门；
+  6. 用户主攻 steer 到达晚且在停止前未执行；15/30–45 分钟路线检查缺失；题目本身高难（493 块 VM + 加密 WASM + 改造 AES + 3941 步反推）。
+- **已沉淀**：新增 `re-triage/ue-game-route-decoy`（E1）；`ctf-supervisor` 硬规则 22 + 反模式修订；`ctf-mode` 路线检查；`pwn-exploit/decoy-triage`/`re-dynamic/verification-decoy-triage`/`re-triage/SKILL` 交叉链接；eval 路线正/负例；私有 postmortem 与 `src-ue-game-route-postmortem` 台账；运行产物保留。
+- **边界**：新增卡为公开复盘+postmortem 级 E1，未本地复现；不写题名/WP/flag/key/地址/偏移；不把本次失败外推成“所有 UE 题都不看资源”；不把用户提示后的路线修正算作 Solver 能力证据。

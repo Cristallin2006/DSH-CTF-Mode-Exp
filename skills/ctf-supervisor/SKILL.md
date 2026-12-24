@@ -35,6 +35,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 20. **Web 高难机制按观察选卡并强制 canonical/负对照。** 出现以下机制时把对应新卡加入 `method_lookup`/计划：递归属性复制/类污染/Flask session key 或 Perl 符号表/`UNIVERSAL::can` → `class-pollution-flask-perl`；单页 JS 密码门/DevTools 条件断点/反调试 → `client-side-js-safe-devtools`；跨源脚本错误/`Error.prototype`/`file://`/IndexedDB 缓存 → `xssi-error-prototype-file`（注意浏览器版本与 CVE 修复边界）；共享安全源 iframe shim/salt/竞态/PRNG → `client-side-scf-salt-race`；响应 charset 覆盖/编码错位 → `charset-response-xss`；Java 库补丁/自定义 `readObject` → `java-custom-readobject-gadget`。要求 Solver 给出负对照和原始验证：旧 cookie 失效 + 自签 cookie 生效、活跃断点 canonical vs 停用断点旁路、未污染/修复版/不匹配 salt 的失败、真实浏览器执行/字节 charset、未修改原程序/服务；不要把 Node 自洽模型、断点停用候选、宿主 `/flag` 或静态目录捷径当成解出。
 21. **先辨诱饵与真值，再交卷。** 看到 flag 形状字符串、空壳端点、staging 凭据、默认元数据地址失败或 404/500 时，不得直接判定解出或无解；按 [web-decoy-identification.md](../ctf-web/references/web-decoy-identification.md) 核对四件事：来源（静态/构建期 vs 运行期注入，是否被当前实例加载/校验）、载体与权限（`/flag` 文件 vs 环境变量/元数据/Pod spec/配置/数据库；`/flag` 不可读 ≠ flag 不可得）、任务验收（只读 vs shell/提权/平台接受；格式匹配只是弱证据）、时序（错误/类型/校验失败是否发生在析构、Hook、写文件、重放、命令等副作用之后）。错误响应 ≠ 无副作用；payload 失败需归因到语法/上下文/时序/清理/修复，不能当作“无漏洞”。只读分支返回的固定 flag 形字符串、HTML/仓库残留的 staging 值、名字直白的空壳管理端点、内网静态页/健康检查诱饵服务，都应先验证再排除或采纳。
 
+22. **路线级诱饵与目标证据闸门（基础设施 ≠ 目标）。** 可读资产/UI 名称/贴图/格子/成功面板/事件名可能是表现层或已拼好的诱饵；IoStore/Oodle 解压、asset carve、贴图解码、反射名收集是**基础设施**，不是目标证据。派发时要求 Solver 先列 2–3 条竞争路线与最便宜判别实验；约 15 分钟检查路线，30–45 分钟若只有基础设施进展、没有目标证据（谁消费载荷、如何产出答案/校验），必须 steer/pivot/停损，不能让单个提取子任务吃掉大部分预算。监督者可以做范围/路线级 steer（不提供 WP/历史解/具体解法）；用户明确的主攻/优先级指示要**立即送达并核对被执行**（未被消费的 steer 不算指导）。详见 [ue-game-route-decoy.md](../re-triage/references/ue-game-route-decoy.md)、[decoy-triage.md](../pwn-exploit/references/decoy-triage.md)、[verification-decoy-triage.md](../re-dynamic/references/verification-decoy-triage.md)。
+
 ## 推荐流程
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点（若为多题评测平台或需探查工作区才能知晓题型，先以 `{ required: [], none_reason: "..." }` 完成 `dsh_ctf select`）。
@@ -65,6 +67,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 把一个计划拼自多个历史回执——最新 `method_lookup` 会替换旧回执，计划中每个 ref 都必须出现在同一次最新查询结果中。
 - 把 Solver 自行读仓库技能源文件当作正式 skill 交付——仍以 `skill_delivery` 为准。
 - 先说“已注入方法卡”，`followup` 却没带 `skill_plan`——同一次 followup 必须同时带 `work`、`skill_plan`、`message`；`set_skills` 只用于 pending。
+- 把解包/解压/asset carve/贴图解码/反射名收集等基础设施成果当目标进展；路线选择阶段未比较竞争假设、没有 30–45 分钟目标证据闸门；用户主攻指示只排队未确认执行，或让单个资源提取任务吞掉大部分预算。
 - 对已返回/已 adopted 的 Solver 调 `set_skills` 换卡——会被拒绝并可能错过唤醒时机；用带 `skill_plan` 的 `followup`。
 - 本地 Web 靶场不隔离 Web 进程就开跑，或看到通过 `static_folder`/文件读拿到宿主 `/flag`（其他题遗留或私有台账）仍记为解出；或只跑预期链、不做捷径回归。
 - 假设 flag 必在 `/flag`，未按 Dockerfile/启动脚本/后端 cwd 确认真实读取路径；或把本地 fake flag 放题目源码/`work/`/公共 `/srv` 路径。

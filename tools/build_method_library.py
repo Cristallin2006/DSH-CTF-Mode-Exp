@@ -205,6 +205,17 @@ ALIASES = {
     're-dynamic/references/verification-decoy-triage': ['verification success', 'whitebox vm payload decoy', 'whitebox vm', 'payload decoy', '假成功', '验证载荷边界', '白盒 vm 旁路', '旁路线', 'verification decoy'],
 }
 
+# UE game route/decoy aliases (2026-12-24)
+ALIASES.update({
+  "re-triage/references/ue-game-route-decoy": [
+    "UE5 移动游戏 路线 诱饵 可读资源 目标载荷",
+    "UE5 Android game asset decoy payload route",
+    "路线级诱饵 基础设施成果 目标证据",
+    "p.bin XTEA WASM 字节码 VM 路线"
+  ]
+})
+
+
 # Game RE/Pwn deepening aliases (2026-12-24)
 ALIASES.update({
   "re-triage/references/nes-state-analysis": [
