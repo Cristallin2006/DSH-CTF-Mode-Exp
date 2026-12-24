@@ -159,7 +159,7 @@
 
 **Phase B（进行中）**
 - [x] NES 本地状态注入 E2：MAME 0.264 + 未修改 iNES ROM + Lua 帧脚本；基线/无注入/相邻值 EF/F1 不进入结局，单字节注入进入原游戏结局画面；静态核对原比较分支；仅注入验证（自然可达性未证明）；`nes-state-analysis` E2；详见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md) §8。
-- [ ] Unity 真实样本 lab；puzzlepuzzle 静态可行性。
+- [~] Unity 真实样本（本地无 Unity/IL2CPP 样本，需先取样本）；puzzlepuzzle 已做可行性：解压 780MB/17268×90300 网格、arcade 未装/GUI，直接静态求解不可行，defer；pwn-multiarch-2 已做格式/环境 triage（自定义 MASM StackVM/RegVM 模拟器，需逆 VM 后手写程序，defer）。
 - [~] Pwn 本地 lab：受控 glibc 格式化串 lab 已完成（`%7$hhn` 单字节任意写正例 + 普通/错索引/错地址/相邻地址负对照；合成 lab，不升卡 E2）；multiarch-2 clean-room、堆/FSOP、两段服务/TLS、QEMU、内核、浏览器/JIT 待做。
 - [ ] 拆分 5 张超大 Pwn 卡后重新 canonical；清理剩余 24 张 Pwn 未入 catalog（超大/隐私/待证据）。
 - [ ] 跨家族/新题 clean-room 验证；按备赛方向扩展（AI/ML、硬件、云原生等），不设“全领域覆盖”目标。

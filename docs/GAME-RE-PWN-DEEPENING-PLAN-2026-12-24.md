@@ -106,3 +106,15 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **负对照**：普通输入 → target=0/LOSE；错误位置索引 → 非法写崩溃（不能算成功）；错误地址/相邻地址 → target 不变/LOSE；无格式串写 → LOSE。
 - **边界**：仅**合成 lab 方法验证**，不是原题 E2；参数位置依赖 ABI/编译选项/栈布局，不能照搬偏移；`format-string` 卡（34 KB legacy）尚未拆分/清理，故不升 E2；后续拆分该卡时可将此 lab 作为 `%n` 写原语正/负例证据。
 - **证据**：私有 `capability-sources/runs/step6b-pwn-lab/`（`fmtlab.c`、`fmtlab-evidence.json`、构建与输入/输出）；无平台验收。
+
+## 10. Phase B 其他探针与 go/no-go（2026-12-24）
+
+| 项 | 本轮事实 | 结论 |
+|---|---|---|
+| **puzzlepuzzle** | 数据解压后约 **779,650,208 B**；头 `width=17268, height=90300`（约 15.6 亿格）；16 种图块；`arcade==3.1.0` 未安装且需交互 GUI；校验函数含大片连通/约束/位提取逻辑 | 直接静态求解/全盘实例化在该规模下不可行；需按题目预期交互/专用优化；本轮 **defer**，不建卡/不升 E2 |
+| **pwn-multiarch-2** | `multiarch` 为 26,888 B stripped x86-64 PIE；实际是自定义 MASM 多架构**模拟器**：`MASM` 段格式、StackVM/RegVM、syscall/特权模式、`$FLAG` 环境变量；附件无示例 `.masm`、`runner.py` 仅 C 头；需先反 VM 指令/格式再手写程序 | 环境可运行（`FLAG=... ./multiarch <file>` 有明确错误提示），但完整开题需先逆 VM/构造程序；本轮只做格式/环境 triage，**defer**；不把“能启动”写成已解 |
+| **Unity 真实样本** | 本地无 Unity/IL2CPP 目标（`find` 未见 `global-metadata.dat`/`libil2cpp.so`/`GameAssembly.dll`；本地 APK 分诊均为纯 DEX 或原生 `.so`，无 Unity/Flutter 库） | `unity-runtime-fields`/`unity-scene-exploration` 保持 E1；需要真实样本后再做 End-to-End E2 |
+| **Windows 内核/浏览器/QEMU/内核 lab** | 需要隔离 VM/浏览器构建/QEMU 设备样本；尚未搭建/未选本地题 | 留在 Phase C；不无证据升 E2 |
+
+- 本表为**否证/边界记录**：未投入超出时间盒的求解，不产生新卡/新 E2；E2 仍为 10 / E1 57。
+
