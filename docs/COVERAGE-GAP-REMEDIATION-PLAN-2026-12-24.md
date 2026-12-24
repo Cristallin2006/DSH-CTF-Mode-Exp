@@ -59,7 +59,7 @@
 - [x] 正式 eval 扩至 **60 正 / 47 负**（0 FP）：第一批 24 张均有正例；Web 覆盖 32→48 张；旧 36/34 无回归；`cdistill eval` 通过。
 - [x] 未 canonize 的 256 张卡明确列 legacy/后续批次（Web 仅 `web-tools` 工具入口未入 catalog）；不静默遗漏。
 
-**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `fc436d6c311a8fe2f30b1a8105bf9bbac19c326272fd7ba8a0d56f308cc10343`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
+**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `d98e1b2c27879e1d59d90bae3f159f7e5396c84ade78a725ab97b4ae3c9e4ee1`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
 
 **边界**：不要为了数量批量复制旧卡；有 WP 派生/未本地验证的卡必须标 E1/untested/version-bound。
 
@@ -89,7 +89,7 @@
 - [x] 首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 失败均有归因（旧卡 tags 稀疏/近邻词重叠）并用 `ALIASES` 修正后复测；无 query 特判。
 - [x] 覆盖边界写入 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md): forensics 无仓库卡、iOS/Flutter/ARM64 无专卡、Android 仅 4 卡、多数非 Web 卡仍 legacy、词法检索不等于本地验证/平台接受。
 
-**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `fc436d6c311a8fe2f30b1a8105bf9bbac19c326272fd7ba8a0d56f308cc10343`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
+**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `d98e1b2c27879e1d59d90bae3f159f7e5396c84ade78a725ab97b4ae3c9e4ee1`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
 
 **下一步（Step 4）**：做机制验证与 E2——Sourceless 预期 CVE/XSSI（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer/SCF mock 可行性；不把域级检索 eval 通过当本地解题证据。
 
@@ -111,13 +111,13 @@
 - [x] Postviewer：真实 SCF HTTPS 不可达；Chrome 153 + host-resolver-rules + ignore-cert + 本地通配 HTTPS mock shim 加载成功（传输可行性 GO）；完整 shim 协议/PRNG/V8 匹配未做 → 完整复现暂缓（no-go for now）。
 - [x] `xssi-error-prototype-file`、`charset-response-xss`、`java-custom-readobject-gadget` E1→E2；`client-side-scf-salt-race` 保持 E1（附带可行性）；`web-class-pollution-flask-perl` 保持 E1；catalog 56 条带证据：**E2 9 / E1 47**；全部标注本地/版本绑定/无平台。
 
-**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `fc436d6c311a8fe2f30b1a8105bf9bbac19c326272fd7ba8a0d56f308cc10343`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
+**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `d98e1b2c27879e1d59d90bae3f159f7e5396c84ade78a725ab97b4ae3c9e4ee1`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
 
 **下一步（Step 5）**：Traffic/Forensics/Android/Attack-chain 深度、Pwn/Rev 缺口（multiarch/Flutter/iOS 等）、卡片治理（>20KB 旧卡/占位卡/legacy 检查）与文档同步；不转 65 root。
 
 ---
 
-## Step 5（P1）领域广度与卡片治理 `[ ]`
+## Step 5（P1）领域广度与卡片治理 `[x]`
 
 **目标**：补最薄的方向、清理质量/预算问题；按可部署题验证后再建卡。
 
@@ -134,9 +134,15 @@
 4. **root**：维持 65 root；不为归零转换；只有真实需求证据才做 0–3 张微卡。
 
 **验收标准**
-- [ ] 至少 1 个此前空白/薄领域完成“环境/验证记录 + 必要时卡”；其余有明确 go/no-go。
-- [ ] 超大/占位/缺失边界卡有清单与处置；文档计数与当前构建一致。
-- [ ] 无题名/WP/flag/地址泄漏；CI 绿。
+- [x] Forensics/DFIR：确认 profile 级 `ctf-forensics`（仓库无该 skill）；自制 ext4 镜像只读删除恢复验证（`fsstat`/`fls`/`icat` 恢复证据，哈希留存）；README 明确边界，不将上游全量入仓。Traffic：本地 pcap 工具分诊验证（gQUIC/TLS/DNS/HTTP/ARP）；Android：本地 APK 静态分诊验证（native libs/exported activity/cleartext）；Pwn multiarch、Rev puzzlepuzzle、Rev-circo/rev-fluffy/iOS 有明确 go/no-go（defer/not available）。
+- [x] 超大卡 8 张（>20KB）列白名单+守卫、不新增大卡；2 张 125B 占位入口扩写为 1.1KB；5 张实质卡补边界/负对照；工具/入口卡豁免；治理守卫入 `tests/method-library.mjs`；REVERSE/WEB gap 计数与 README 取证表述同步；当前 312/338/247/65、catalog 113（E2 9/E1 47）、manifest 508、eval 125/107。
+- [x] 新增/修改卡与文档无真实 flag/WP/实例地址/凭据；`cdistill lint`/eval、node/run.py/域级守卫/链接检查通过；CI 绿（见本轮提交）。
+
+---
+
+**完成记录（2026-12-24）**：领域探针与验证（Forensics 只读恢复、Traffic pcap、Android APK、Pwn multiarch/Rev puzzlepuzzle go-no-go）；卡片治理（8 张超大卡白名单+守卫、2 张 125B 占位扩写、5 张补边界、legacy/工具豁免）；旧文档同步；`method-index` hash `d98e1b2c27879e1d59d90bae3f159f7e5396c84ade78a725ab97b4ae3c9e4ee1`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)；目标提交见本轮历史。
+
+**下一步（Step 6，可选）**：按备赛价值继续 Traffic 深化（TLS1.3/QUIC/ICS/OT/encrypted C2）、Android 动态/Flutter、Pwn multiarch、Rev puzzlepuzzle/Flutter/iOS、AI/ML/硬件/云原生；超大卡拆分；root 保持 65 不转。
 
 ---
 

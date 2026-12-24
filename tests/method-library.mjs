@@ -527,5 +527,23 @@ for (const term of ['ssrf', 'redis', 'dom', 'jit', 'uaf', 'tcache', 'ioctl', 'ir
 const slashResult = searchMethods({observations: 'SSRF/Redis DOM/JIT UAF/tcache IOCTL/IRP', limit: 8});
 check(slashResult.matches.some(match => match.id === 'ctf-web/references/php-ssrf-session-pop'), 'compound query finds SSRF method');
 checks.push('slash/hyphen/underscore compound tokens preserve the full token and emit split terms');
+// Card governance guard: only documented oversized legacy deep cards; no placeholder-thin injectables.
+const oversizedAllow = new Set([
+  'ghidra-static/references/ctf-patterns',
+  'pwn-exploit/references/format-string',
+  'pwn-exploit/references/heap-techniques',
+  'pwn-exploit/references/kernel-bypass',
+  'pwn-exploit/references/kernel',
+  'pwn-exploit/references/overflow-basics',
+  'pwn-exploit/references/rop-advanced',
+  'pwn-exploit/references/rop-and-shellcode',
+]);
+const injectableCards = index.methods.filter(method => method.injectable);
+const oversizedCards = injectableCards.filter(method => method.bytes > 20480);
+check(oversizedCards.every(method => oversizedAllow.has(method.id)), 'no new oversized injectable cards beyond documented allowlist');
+check(oversizedCards.length === oversizedAllow.size, 'documented oversized allowlist is current');
+check(injectableCards.every(method => method.bytes >= 350), 'no placeholder-thin injectable cards (<350B)');
+checks.push('Card governance guard: 8 documented oversized legacy deep cards (>20KB) only; no new oversized; no <350B placeholder injectable cards; 2 former 125B stubs expanded');
+
 
 console.log(JSON.stringify({ok: true, checks, externalModelCalls: 0, externalTargetRequests: 0}));

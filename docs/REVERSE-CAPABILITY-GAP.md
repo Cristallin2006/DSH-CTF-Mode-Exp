@@ -1,8 +1,8 @@
 # 逆向能力盘点与强网杯难度评估
 
-日期：2026-12-22/23。基于当前 `method-index.json`（转化收尾后 299 methods / 234 injectable；Rev 部分不变）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录；**2026 强网杯三题已做可见盲测，结果见 §2.1 与 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md)**。结论先说：
+日期：2026-12-22/23（2026-12-24 计数同步）。基于当前 `method-index.json`（**312 methods / 247 injectable**；Step 1–5 后）、`qwb2026-wp-repo` 的 Reverse 3 题 WP 与现有 Rev 卡片目录；**2026 强网杯三题已做可见盲测，结果见 §2.1 与 [REV-VALIDATION-2026QWB.md](REV-VALIDATION-2026QWB.md)**。结论先说：
 
-- **方法卡转化**：Rev 技术方法卡已全部为 injectable（**65 张 / 约 342.0 KB**）；其中 2 张为 license 失败复盘卡，R2 route-fixed 已实际使用；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
+- **方法卡转化**：Rev+Android 技术方法卡已全部为 injectable（**67 张 / 约 361.3 KB**）；其中含 license 失败复盘卡与 2 张扩写入口卡，R2 route-fixed 已实际使用；root 仅剩 `ghidra-core` 的 10 份 **ghidra-rpc 引擎/vendor 文档**（约 45.2 KB，工具说明而非技术方法卡），不是遗漏的 Rev 技巧库。
 - **强网杯逆向“游刃有余”**：**仍不能承诺“稳定游刃有余”**。2026 强网杯 R1 盲测 **2/3**（ELFStudy 17.3 min；firmware 活跃约 18–20 min；license 95 min 未解出）；失败复盘补卡后，**R2 route-fixed 在 ~43.6 min 解出 license**（见 §2.1/§2.2）。三题在不同轮次均已至少解出一次；但 R2 显式使用新卡/路由且有 supervisor guidance，**不是纯净单发**，且只覆盖一届 3 题；多届/无提示单发/更多高难机制仍需验证。
 
 ## 1. 当前逆向卡片库存
@@ -11,14 +11,14 @@
 |---|---:|---:|---:|---:|---:|---|
 | `re-triage` | 13 | 70.1 | 0 | 0 | 70.1 | triage、反分析、OLLVM、firmware/OTA、.NET IL、pyc、Unity、BEAM、NES 等 |
 | `ghidra-static` | 20 | 104.9 | 0 | 0 | 104.9 | ctf-patterns、decompiler pitfalls、ELF loader slack、VM state inversion、Go/Rust、C++、exception flow、transform pipelines 等 |
-| `re-dynamic` | 16 | 83.0 | 0 | 0 | 83.0 | Unicorn、trap-trace、verification decoy、state fingerprint、function oracle、symbolic checks、JS 补环境/反调试、Windows debug、re-owner/workbench |
-| `ghidra-core` | 8 | 42.0 | 10 | 45.2 | 87.2 | injectable：headless、RPC commands、scripting、PyGhidra、Windows PowerShell、evidence/ledger（含 2 张 125B 入口卡）；root：ghidra-rpc README/docs/flows/install/internals/quickstart/troubleshooting/VENDOR |
+| `re-dynamic` | 20 | 121.2 | 0 | 0 | 121.2 | Unicorn、trap-trace、verification decoy、state fingerprint、function oracle、symbolic checks、JS 补环境/反调试、Windows debug、re-owner/workbench |
+| `ghidra-core` | 8 | 43.9 | 10 | 45.2 | 89.1 | injectable：headless、RPC commands、scripting、PyGhidra、Windows PowerShell、evidence/ledger（2 张入口卡已于 2026-12-24 扩写为 1.1KB 真实入口）；root：ghidra-rpc README/docs/flows/install/internals/quickstart/troubleshooting/VENDOR |
 | `re-unpack` | 2 | 4.7 | 0 | 0 | 4.7 | unpack playbook、工具入口 |
 | `android-re` | 4 | 15.8 | 0 | 0 | 15.8 | APK triage、DEX 索引、smali、tools |
-| **Rev 合计** | **65** | **342.0** | **10** | **45.2** | **387.2** | 另有 PWN 66 张、Web 等跨域卡可辅助（如 kernel/windows/JS）；65 injectable 含本次失败复盘新增 2 张 |
+| **Rev 合计** | **67** | **361.3** | **10** | **45.2** | **406.5** | 另有 PWN 67 张、Web 等跨域卡可辅助（如 kernel/windows/JS）；含 QWB 2026 复盘、license 失败复盘与高难会话蒸馏新增卡 |
 
 - `ghidra-core` 的 10 张 root 是 **ghidra-rpc 引擎文档**（VENDOR、README、install、internals、quickstart、troubleshooting、android-apk/patch-analysis/binary-audit/vulnerability-research flows），用于工具执行/运维，刻意保留为按需读，不属于“遗漏的逆向方法卡”。其中 patch-analysis/Android/binary-audit flow 可在对应任务按需读取；若需要完全注入化，可将其提炼为短工具卡，但不是当前主要瓶颈。
-- 65 张 Rev 技术方法卡平均约 5.3 KB；最大的 `ghidra-static/ctf-patterns` 约 26.8 KB，其次 `re-dynamic/trap-trace-instruction-decrypt` 约 13.6 KB、`ghidra-core/rpc-commands` 约 13.1 KB、`re-triage/firmware-keymat-ota` 约 11.4 KB；整体单题加载不会接近 128 KiB 上限（Rev 两三大卡通常 20–40 KB）。
+- 67 张 Rev+Android 技术方法卡平均约 5.4 KB；最大的 `ghidra-static/ctf-patterns` 约 26.8 KB，其次 `re-dynamic/trap-trace-instruction-decrypt` 约 14.3 KB、`ghidra-core/rpc-commands` 约 13.1 KB、`re-triage/firmware-keymat-ota` 约 8.7 KB；整体单题加载不会接近 128 KiB 上限（Rev 两三大卡通常 20–40 KB）。
 
 ## 2. 2026 强网杯 Reverse 覆盖对照
 

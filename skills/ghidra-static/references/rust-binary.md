@@ -32,3 +32,8 @@ crate 名 + 版本 → 直接查该 crate 源码，等于拿到部分"源码级"
 
 - mangled 名 `_RN...` / `_ZN...`：`rustfilt` 批量 demangle（`strings <bin> | grep '^_R' | rustfilt`）
 - stripped 时 panic 字符串里的路径/行号就是唯一的符号源，优先榨干它
+
+## 失败边界
+
+- crate 源码版本、feature、panic/unwind 策略与优化级别会改变内联/单态化/符号；mangled 名缺失或版本不匹配时只能做有限归因。
+- 反编译噪声/宏展开/闭包与 trait 分派可能导致误读；关键结论用调用点、数据流与独立动态/原程序验证，不把某个 crate 行为外推到全部构建。

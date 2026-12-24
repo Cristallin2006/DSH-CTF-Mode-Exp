@@ -60,3 +60,8 @@ for block in memory.getBlocks():
 ```
 
 （pclntab 同理，逐 magic 扫；版本确定后写 plate comment 锁定。实测：stripped Go 1.26 PE 里 buildinfo 命中、版本串 `go1.26.5` 紧随其后；pclntab `f0 ff ff ff` 前缀命中但后两字节不一定是 `00 00`，按 4 字节前缀匹配更稳。）
+
+## 失败边界
+
+- buildinfo/pclntab 版本/魔数可能随 Go 版本、裁剪/混淆/自定义构建变化；字符串或函数模式命中只作候选，需核对实际调用者与运行时行为。
+- stripped/内联/闭包/接口分派会让静态还原不完整；不要仅凭函数名缺失或单个字符串判“无逻辑”，结合调用点、数据交叉引用与动态验证。

@@ -8,7 +8,7 @@
 
 > **让你的大肥鱼，变成一支全栈 CTF 团队。**
 
-面向 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 的 CTF 与安全分析技能库。覆盖 Web、逆向、密码学、Pwn、Android 和流量取证；支持同一 Solver 跨阶段续做、方法来源回执与拓扑身份约束、持续型子代理、结构化记忆和证据复核。
+面向 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 的 CTF 与安全分析技能库。覆盖 Web、逆向、密码学、Pwn、Android 和流量分析；离线取证由 profile 级 `ctf-forensics` 提供（本仓库技能目录不含该 skill）；支持同一 Solver 跨阶段续做、方法来源回执与拓扑身份约束、持续型子代理、结构化记忆和证据复核。
 
 ![黑客版大肥鱼：DSH-CTF-Skill 全栈 CTF 团队](assets/social-preview.png)
 
@@ -20,7 +20,7 @@
 
 | 能力 | 你可以得到什么 | 入口 |
 |---|---|---|
-| 专业解题 | Web、逆向、密码学、Pwn、Android、取证等技能与按需参考资料 | [技能目录](skills/) |
+| 专业解题 | Web、逆向、密码学、Pwn、Android、流量分析等技能与按需参考资料；离线取证见 profile 级 `ctf-forensics` | [技能目录](skills/) |
 | 单兵与协作 | CTF 预设选择单兵或编排；Web 提供模式与就绪状态控件 | [CTF 模式](docs/CTF-MODE.md) |
 | 持续型 Solver | 独立子会话执行、进度监督、途中指导；同一 work 续做保留自身历史，交付或收尾后仍可再次唤醒 | [编排说明](skills/analysis-orchestration/SKILL.md) |
 | 收尾后续做与两阶段任务 | 任务/run 同 epoch 重开、目标代次刷新、旧宿主元数据接管、旧 work epoch 重挂载；先本地附件后线上靶机也无需新建 Solver | [恢复与续做](skills/analysis-orchestration/references/resolution.md) · [Agent 操作手册](docs/AGENT-OPERATIONS.md) |
@@ -205,9 +205,10 @@ python3 tests/run.py --native
 | 强网杯 2026 Reverse 盲测 | [Rev 盲测记录（含 license R2）](docs/REV-VALIDATION-2026QWB.md) · [license 失败复盘与补卡](docs/REV-LICENSE-POSTMORTEM.md) |
 | 强网杯 2026 Web WP 复盘与绕过/诱饵学习 | [QWB 2026 Web WP 分析](docs/WEB-QWB2026-WP-ANALYSIS.md) · [诱饵/真值卡](skills/ctf-web/references/web-decoy-identification.md) |
 | 注入卡片与知识库覆盖/能力缺口审计 | [2026-12-24 覆盖与能力缺口审计](docs/COVERAGE-GAP-AUDIT-2026-12-24.md) |
-| 覆盖与能力缺口补齐方案（逐步执行） | [2026-12-24 补齐方案（Step 1–4 完成）](docs/COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md) · [知识库/评测对齐记录](docs/WEB-EXTERNAL-SOURCES.md) |
+| 覆盖与能力缺口补齐方案（逐步执行） | [2026-12-24 补齐方案（Step 1–5 完成）](docs/COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md) · [知识库/评测对齐记录](docs/WEB-EXTERNAL-SOURCES.md) |
 | 非 Web 域级检索评测 | [2026-12-24 非 Web 域级评测（Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain）](docs/NONWEB-EVAL-2026-12-24.md) |
 | 关键机制验证与 E2 记录 | [2026-12-24 机制验证（CVE-2025-5263 / SCF 可行性）](docs/MECHANISM-VALIDATION-2026-12-24.md) |
+| 领域广度探针与卡片治理 | [2026-12-24 Step 5 广度/治理](docs/STEP5-BREADTH-GOVERNANCE-2026-12-24.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢
