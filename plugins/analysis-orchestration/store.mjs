@@ -149,7 +149,7 @@ export class Store {
     this.scope(r);const fresh=this.run(r.task);if(fresh.state!=='enabled'||fresh.host!==host)throw Error('Orchestration paused or changed');
     const w=this.work(r.task,id);if(w.epoch!==r.epoch||(!continuation&&w.state!=='pending')||(continuation&&(w.mode!=='continuable'||live.has(w.state))))throw Error('Work is not pending in this epoch');
     const counts=this.counts(r);if([...live].reduce((n,k)=>n+(counts[k]??0),0)>=r.max_parallel)throw Error('Task concurrency reached');
-    const n=this.q("SELECT COUNT(*) AS n FROM orch_work WHERE json_extract(data,'$.state') IN ('launching','running','stopping','cleanup_unknown')").n;if(n>=maxGlobal)throw Error('Host concurrency reached or previous cleanup unconfirmed');
+    // Global cross-task concurrency cap intentionally removed: each run still enforces its own max_parallel, but independent sessions/tasks must not block one another.
     for(const id of w.depends_on)if(this.work(r.task,id).state!=='adopted')throw Error('Dependency must be reviewed and adopted first');
     w.state='launching';w.started=Date.now();w.host=host;w.last_activity=Date.now();this.saveWork(w);this.event(r,w.id,'launching');return w;
   });}
