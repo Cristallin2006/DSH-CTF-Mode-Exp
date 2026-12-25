@@ -65,6 +65,7 @@ JS 沙箱的 HTTP/cookie/输入输出归这里，宿主对象访问与能力隔�
 | 框架内部缓存 / Next.js SSR-SSG 缓存链 / stale-while-revalidate / 缓存欺骗链 | `references/framework-cache-poisoning-chains.md`（CVE-2024-46982/2025-32421 版本边界） |
 | XS-Leaks / 浏览器侧信道 / 连接池 / ETag 长度 / history.length | `references/xs-leaks-browser-side-channels.md` |
 | 认证绕过 / 会话 / IDOR / 隐藏端点 / Host 与中间件绕过 | `references/auth-access-control.md`（root `auth-and-access*.md` 仅保留稀有案例/待迁移） |
+| 公开健康/状态接口暴露 KDF 参数 + 自定义签名 Cookie/令牌，低权限样本可离线校验 | `references/signed-cookie-kdf-recovery.md`（先做离线结构矩阵；`key_length` 是输出；hex 字节拼接 ≠ ASCII 拼接） |
 | 账号接管 / 密码重置 / 邮箱变更 / MFA 绕过 / 业务逻辑 | `references/account-takeover-business-logic.md` |
 | 竞态/TOCTOU / single-packet / last-byte sync / 限额绕过 | `references/race-conditions-single-packet.md` |
 | JWT/JWE(弱密钥、算法/密钥混淆、kid/jku/jwk 头部注入、claims 重放) | `references/auth-jwt.md` |
@@ -112,6 +113,7 @@ bash skills/ctf-web/scripts/web_lab_sandbox.sh --check \
 以下通用方法卡按当前观察用 `method_lookup` 选择后读取；卡内不保留题名、flag、目标地址或历史叙事。
 
 - [Web 认证、会话与访问控制绕过](references/auth-access-control.md)
+- [公开 KDF 参数与自定义签名 Cookie 的离线密钥恢复](references/signed-cookie-kdf-recovery.md)
 - [JWT/JWE 令牌攻击：算法、密钥与头部注入](references/auth-jwt.md)
 - [OAuth/OIDC、SAML、CORS 与身份基础设施信任边界](references/auth-oauth-saml.md)
 - [SQL 注入：盲注、二阶注入与数据库方言](references/sql-injection.md)

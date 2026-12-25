@@ -215,6 +215,16 @@ ALIASES.update({
   ]
 })
 
+# Signed-cookie KDF recovery aliases (2026-12-25)
+ALIASES.update({
+  "ctf-web/references/signed-cookie-kdf-recovery": [
+    "公开 KDF 参数 签名 Cookie 离线密钥恢复 HMAC 伪造管理员会话",
+    "health kdf_salt machine_id key_length cookie signature offline hmac key recovery",
+    "custom signed cookie kdf derivation oracle hmac concatenation hex bytes",
+    "签名 cookie 密钥推导 候选语法 三槽 HMAC salt 复用"
+  ]
+})
+
 
 # UE game route/decoy aliases (2026-12-24)
 ALIASES.update({

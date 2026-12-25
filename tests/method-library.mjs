@@ -10,16 +10,16 @@ const methods = new Map(index.methods.map(method => [method.id, method]));
 const checks = [];
 const check = (value, message) => assert.equal(value, true, message);
 
-check(index.methods.length === 314, 'method count');
+check(index.methods.length === 315, 'method count');
 check(index.skillEntries.length === 18, 'skill entry count');
 check(index.caseLibraries.length === 8, 'case library count');
-check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 340, 'all skill markdown classified');
+check(index.methods.length + index.skillEntries.length + index.caseLibraries.length === 341, 'all skill markdown classified');
 check(index.methods.every(method => existsSync(root + method.path)), 'method paths resolve');
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
-check(index.methods.filter(method => method.injectable === true).length === 249, 'injectable reference count');
+check(index.methods.filter(method => method.injectable === true).length === 250, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
-checks.push('340 skill markdown files classified (314 methods, 18 skill entries, 8 case libraries)');
-checks.push('249 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('341 skill markdown files classified (315 methods, 18 skill entries, 8 case libraries)');
+checks.push('250 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');
@@ -65,8 +65,12 @@ const webWaveBCards = ['oauth-saml-advanced-chains','race-conditions-single-pack
 check(webWaveBCards.every(name => methods.has('ctf-web/references/' + name)), 'Wave B external high-difficulty cards indexed');
 check(webWaveBCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave B cards are injectable');
 const webWaveCCards = ['websocket-realtime-protocols','cloud-ssrf-internal-chains','dependency-confusion-ci-supply-chain','browser-extension-reverse'];
+const webKdfCards = ['signed-cookie-kdf-recovery'];
 check(webWaveCCards.every(name => methods.has('ctf-web/references/' + name)), 'Wave C realtime/cloud/supply-chain/extension cards indexed');
 check(webWaveCCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'Wave C cards are injectable');
+check(webKdfCards.every(name => methods.has('ctf-web/references/' + name)), 'signed-cookie KDF recovery card indexed');
+check(webKdfCards.every(name => methods.get('ctf-web/references/' + name)?.injectable === true), 'signed-cookie KDF recovery card is injectable');
+checks.push('signed-cookie KDF recovery card indexed and injectable');
 const revPostmortemRefs = ['unicorn-sigtrap-trace-gates','whitebox-cipher-vm-hybrid'];
 check(revPostmortemRefs.every(name => methods.has('re-dynamic/references/' + name) && methods.get('re-dynamic/references/' + name)?.injectable === true), 'license postmortem Rev cards indexed and injectable');
 const gctf2025HardSolves = ['pwn-exploit/references/inflate-huffman-stale-table','re-dynamic/references/gameboy-sm83-mame','re-dynamic/references/state-derived-encrypted-flag'];

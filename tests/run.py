@@ -13,7 +13,7 @@ for key in ('DSH_HOME', 'DSH_ANALYSIS_STATE'):
 node = shutil.which('node')
 if not node:
     sys.exit('Node.js 24 is required')
-names = ['ctf-ui', 'ctf-ui-topology', 'ctf-mode', 'ctf-supervised', 'ctf-topology', 'ctf-topology-adapters', 'isolation', 'method-library', 'windows-lab-tools', 'contract', 'feedback', 'invariants', 'resolution', 'shutdown', 'skill-delivery-unit', 'reliability', 'reference-policy-unit', 'collaborative-memory', 'target-map', 'long-tasks', 'knowledge-library', 'memory-schema', 'task-reopen', 'run-reopen', 'toolchain-registration', 'cleanroom-audit']
+names = ['ctf-ui', 'ctf-ui-topology', 'ctf-mode', 'ctf-supervised', 'ctf-topology', 'ctf-topology-adapters', 'isolation', 'method-library', 'windows-lab-tools', 'contract', 'feedback', 'invariants', 'resolution', 'shutdown', 'skill-delivery-unit', 'reliability', 'reference-policy-unit', 'collaborative-memory', 'target-map', 'long-tasks', 'knowledge-library', 'memory-schema', 'task-reopen', 'run-reopen', 'toolchain-registration', 'cleanroom-audit', 'signed-cookie-kdf']
 if '--native' in sys.argv:
     if not env.get('DSH_NATIVE_PACKAGE_ROOT'):
         sys.exit('Set DSH_NATIVE_PACKAGE_ROOT to the installed DSH 0.3.0 @deepseek-ai/dsh package')

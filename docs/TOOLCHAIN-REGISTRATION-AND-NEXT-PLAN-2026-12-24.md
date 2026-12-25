@@ -97,7 +97,7 @@ emulator -version
 node /root/src/DSH-CTF-Mode-Exp/tests/toolchain-registration.mjs
 ```
 
-**当前状态**：工具层已补齐并注册、Ghidra 实测可用、UE/Android 工具已进 PATH 且写入 doctor/runtime environment/skill docs/supervisor 规则；下一步按 Phase 0→1→（2）→3→4 执行，不再盲跑。`E2 11 / E1 58`、`314 methods / 340 md / 249 injectable / 65 root`、catalog 126、manifest 517、eval 135/117（skill 优化/审计自动化后；工具注册本身未改方法数）。
+**当前状态**：工具层已补齐并注册、Ghidra 实测可用、UE/Android 工具已进 PATH 且写入 doctor/runtime environment/skill docs/supervisor 规则；下一步按 Phase 0→1→（2）→3→4 执行，不再盲跑。`E2 12 / E1 58`、`315 methods / 341 md / 250 injectable / 65 root`、catalog 127、manifest 518、eval 136/118（skill 优化/审计自动化后；工具注册本身未改方法数）。
 
 ## 4. 第三轮工具使用与下一步更新（2026-12-25）
 
@@ -107,10 +107,10 @@ node /root/src/DSH-CTF-Mode-Exp/tests/toolchain-registration.mjs
 
 ## 5. Skill 优化（2026-12-25）
 
-- 按用户“只做关于 skill 的”要求，新增 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)；实现 `tools/cleanroom_audit.py`（self-test 10、第五轮 0 违规、第三轮旧目录枚举命中）、`tests/cleanroom-audit.mjs`、`ctf-supervisor` 规则 25、`ctf-mode`、`ue-native-vm-input-generator` §9、`ue-game-route-decoy` §8；eval 135/117；manifest 517；hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`。E3/L1/泛化/微信投递不在本轮，保留边界。
+- 按用户“只做关于 skill 的”要求，新增 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)；实现 `tools/cleanroom_audit.py`（self-test 10、第五轮 0 违规、第三轮旧目录枚举命中）、`tests/cleanroom-audit.mjs`、`ctf-supervisor` 规则 25、`ctf-mode`、`ue-native-vm-input-generator` §9、`ue-game-route-decoy` §8；eval 136/118；manifest 518；hash `c31a267a83f463a2fdbb419a5a52dc430afdd11e4fc5e10a2aa0ab4616914cc6`。E3/L1/泛化/微信投递不在本轮，保留边界。
 
 ## 6. 工具缺口审计：Wine / 虚拟机 / Windows 宿主（2026-12-25）
 
 - 详见 [TOOL-GAP-AUDIT-2026-12-25.md](TOOL-GAP-AUDIT-2026-12-25.md)。结论：Wine 9.0 本已安装且在 doctor 注册（本轮补 runtime env/skill 工具文档/规则 23，并实测 `wine cmd /c echo wine-ok`）；QEMU/KVM/OVMF/qemu-user/qemu-img/windows_vm_ctl/windows_lab_assets 已在；本轮补装 `winetricks`、`swtpm`、`qemu-system-arm/aarch64`，新增 `/usr/local/bin/vmrun`→Windows VMware（`vmrun list` 0 running；已有 5 个用户 VM，未启动/未改配置）；doctor/runtime/`re-dynamic` 工具文档/规则 23/测试同步。
 - 真实缺口：Windows kernel lab Win11 ISO 不完整（7.75/8.23GB）+ 损坏/部分镜像隔离，装 VM 前重下校验；Android ES3.2 仍无真机/兼容镜像；`libvirt/virt-install/virtiofsd` 等可选未装。未下载 8GB ISO、未启动任何用户 VM、未操作微信。
-- 当前：314 methods / 340 md / 249 injectable / 65 root；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 517；eval 135/117；hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`。
+- 当前：315 methods / 341 md / 250 injectable / 65 root；catalog 127（canonical 70 / legacy 245；E2 12 / E1 58）；manifest 518；eval 136/118；hash `c31a267a83f463a2fdbb419a5a52dc430afdd11e4fc5e10a2aa0ab4616914cc6`。

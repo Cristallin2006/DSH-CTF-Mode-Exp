@@ -214,6 +214,7 @@ python3 tests/run.py --native
 | 第三/四/五轮 UE native VM 复盘 | [2026-12-25 UE native VM 复盘（第三轮失败→第四轮学习性→第五轮 clean-room 独立解出）](docs/RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md) |
 | Skill 优化设计 | [2026-12-25 Skill 能力库下一步优化设计（审计自动化/协议/评测）](docs/SKILL-OPTIMIZATION-DESIGN-2026-12-25.md) |
 | 工具缺口审计 | [2026-12-25 Wine / 虚拟机 / Windows 宿主工具审计](docs/TOOL-GAP-AUDIT-2026-12-25.md) |
+| 签名 Cookie KDF 复盘 | [2026-12-25 公开 KDF 参数与自定义签名 Cookie 失败复盘](docs/SIGNED-COOKIE-KDF-POSTMORTEM-2026-12-25.md) |
 | 反馈问题或贡献知识 | [贡献指南](CONTRIBUTING.md) · [Issues](https://github.com/Cristallin2006/DSH-CTF-Mode-Exp/issues) |
 
 ## 许可与致谢

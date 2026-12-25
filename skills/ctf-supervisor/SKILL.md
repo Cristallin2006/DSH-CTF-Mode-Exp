@@ -43,6 +43,10 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 
 25. **clean-room 复测的隔离、审计与证据口径。** learning/reconstruction（允许 WP/同题旧产物）与 clean-room 必须分开标注；学习性结果不得写成 clean-room 或 E3。clean-room 只允许当前 workdir + 原始附件 + host 交付的通用卡/系统工具；禁止 WP/web/旧工作区/旧 session/旧脚本/私有记录，禁止 `find /root/src` 泛扫，禁止工作区外 symlink；不得用复用目录绕过。结束时运行 `python3 /root/src/DSH-CTF-Mode-Exp/tools/cleanroom_audit.py --workspace <workdir> --session-log <solver.jsonl> --session-log <lead.jsonl> --attachment <zip> --attachment-sha256 <hash>`，把报告存到私有记录并在最终报告写审计结果；只有审计通过、原始附件 hash 未变，才能写 clean-room 结论。E2（本地/版本绑定）与 E3（真机/原程序/平台）分开；L1 native-Unicorn 16B 差异等未闭环边界保留；报告写明模式、耗时、调用、L1–L5、审计、E2/E3、未决/延期项；详见 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](../../docs/SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)。审计只覆盖工具调用参数/symlink/附件 hash，不替代模型记忆隔离证明。
 
+26. **公开 KDF/签名材料：先做离线结构覆盖，再谈“KDF 不可行”。** 公开 health/status/config/诊断接口暴露 salt、machine/instance id、kdf_version、key_length 等参数，且应用使用自定义签名 Cookie/令牌时，把离线密钥恢复列为主假设：用有效低权限 Cookie 做 oracle，先枚举“字段编码（text/hex bytes/UTF-16/base64）× 角色（key/message/seed）× 拼接（两槽/三槽、顺序、分隔符）× 运算（HMAC 两向/原始哈希/PBKDF2/HKDF/迭代）× 消息形态（payload_b64/解码 payload/URL 编码）× 输出形态（raw/hex/b64/截断）”。`key_length` 是派生输出长度，不是输入 key/消息长度；hex 字节拼接与 ASCII 拼接是不同候选；salt 可能同时作 key 与消息后缀。未命中时要求 Solver 给出**已测矩阵 + 未覆盖结构类**；不得用 10M 字典或“候选都试过了”替代结构覆盖；未完成结构覆盖前不要转去废弃 token/debug/mTLS/备份等干扰链。命中后先伪造高权限 Cookie 并确认一个低影响受保护端点，再按后续数据/业务链继续。参考 [signed-cookie-kdf-recovery.md](../ctf-web/references/signed-cookie-kdf-recovery.md)。
+
+27. **低信号方向止损、路由与回合纪律。** 已废弃/需 mTLS/备份/内部 vhost 等干扰链只做有界判别；XSS 无投递面（无 bot/反馈/管理员查看）不得升级为主线；题面功能不等于独立端点（导出/过滤/查询可能在同一接口），不要为“缺失的查询路由”长期扫路径；大范围 route scan 先评估限流（一次 2,527 路径扫描曾触发 152 次 429 并中止，目标入口仍未发现）。主会话在仍有任务时间且用户未要求停止时，不得以 `inconclusive` 结束回合把续跑推给用户；Solver 返回后先要求未覆盖结构/高价值实验清单，再决定 followup 或明确停损。Steering 少而准：没有新证据不要频繁换方向；用户说“继续/换方向”应视为过程信号，先复盘预算与覆盖缺口。
+
 ## 推荐流程
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点（若为多题评测平台或需探查工作区才能知晓题型，先以 `{ required: [], none_reason: "..." }` 完成 `dsh_ctf select`）。
@@ -94,3 +98,6 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 把 `finish` 和 `complete` 当成同一件事；`finish` 只结束 run，任务 `complete` 是终态（可用显式 `reopen` 恢复）。
 - 为了调用 `method_lookup` 而反复 `disable`/`enable`——协调者现在可以在 run 运行时调用 `method_lookup`；disable/enable 会切换 epoch 并使旧 works 不可访问。
 - 每一步都 glob 整个工作目录或读取整个 flags 文件来追进度——优先用 `result`/`trace`/事件游标。
+- 把 KDF 候选数量、标准 KDF 尝试或百万字典失败当成“结构已穷尽”；忽略 `key_length` 是输出、hex 字节与 ASCII 拼接不同、三槽 HMAC 与 salt 复用；未列未覆盖结构类就离开 KDF 线。
+- 在废弃 token/debug/mTLS/备份/内部 vhost、无投递面 XSS、或臆测的“缺失查询端点”上连续消耗预算；路由扫描触发 429 后仍继续扩大路径枚举。
+- 还有剩余时间且用户未停止时以 `inconclusive` 结束主回合，把“继续/换方向”交给用户推动；或在无新证据时频繁 steer/切换方向，不要求 Solver 的未覆盖结构清单。

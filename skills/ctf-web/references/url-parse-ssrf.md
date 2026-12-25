@@ -62,6 +62,7 @@ DNS 解析
 
 - **反斜杠/非法字符截断 vs userinfo 切分**：一类校验器把 `\` 或非法字符当作 host 结束，于是“白名单域名 + `\` + `@` 内网目标”通过白名单；实际请求库按 RFC 3986 从最后一个 `@` 切 userinfo，连接目标变成 `@` 后的主机与端口。HTTP 代理与 WebSocket 升级路径都可能复用这套校验，应分别对照；以实际连接目标/回显（而不是 URL 字符串）证明。详见 [gateway-session-boundary.md](gateway-session-boundary.md) 与 [waf-allowlist-differentials.md](waf-allowlist-differentials.md)。
 - **userinfo、尾点、编码、端口与重定向**：检查校验器是否只看字符串包含白名单域名、是否限制端口、是否在重定向每一跳重新校验、是否把域名解析成 IP 后复核。不同客户端（requests/httpx/curl/浏览器/代理）行为不同，先确认实际组件与版本。
+- **DNS 别名/回环表示绕过字面量过滤**：校验只拒绝 `127.0.0.1`/`localhost` 等字面量、未对解析结果复核时，可被解析到回环的别名域（如 `127.0.0.1.nip.io`、`localtest.me`）或尾点/等价表示绕过；先确认解析器与出站限制，以实际连接目标/回显证明，不能只看 URL 字符串。
 - **元数据/数据载体不是单一路径**：不同云/容器运行环境的元数据地址、请求头、认证方式与返回格式不同；常见默认地址不可达不等于没有元数据。存在 user-data/Pod spec 时，启动环境变量（含运行期 flag）可能编码在元数据里；`/flag` 权限不可读也不等于 flag 不可得。详见 [cloud-ssrf-internal-chains.md](cloud-ssrf-internal-chains.md)、[web-decoy-identification.md](web-decoy-identification.md)。
 
 ### 2.2 首个关键实验：解析一致性对照

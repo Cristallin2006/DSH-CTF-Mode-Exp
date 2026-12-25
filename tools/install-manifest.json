@@ -515,5 +515,6 @@
   "skills/pwn-exploit/references/tls-callback-psk.md",
   "skills/pwn-exploit/references/two-stage-service.md",
   "skills/re-triage/references/ue-game-route-decoy.md",
-  "skills/re-triage/references/ue-native-vm-input-generator.md"
+  "skills/re-triage/references/ue-native-vm-input-generator.md",
+  "skills/ctf-web/references/signed-cookie-kdf-recovery.md"
 ]

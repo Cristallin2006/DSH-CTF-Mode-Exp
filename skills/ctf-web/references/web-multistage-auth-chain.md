@@ -15,6 +15,7 @@
 ## 2. 常见推进链
 
 - **身份/会话链**：普通用户 → 角色/租户字段/IDOR → 管理 API；Cookie/JWT/OAuth/SAML 的信任边界见对应卡；Host/转发头/子域接管/开放重定向可能改变身份上下文。
+- **公开 KDF→管理员→过滤注入→SSRF→内部执行**：若公开健康/状态接口泄露 KDF/签名参数且角色存于签名 Cookie，先离线恢复签名密钥并伪造管理员（见 [signed-cookie-kdf-recovery.md](signed-cookie-kdf-recovery.md)）；再验证过滤/导出参数的值拼接 SQLi、读取内部凭据，最后用预览/代理 SSRF 透传 method/body/鉴权头到内部诊断/执行端点；每一步以真实受保护响应/数据/命令输出证明，不把“拿到管理员 Cookie”当最终完成。
 - **SSRF→内网**：从 URL/文件/回调/导入/预览/代理参数发起内网请求（见 [url-parse-ssrf.md](url-parse-ssrf.md)、[php-ssrf-session-pop.md](php-ssrf-session-pop.md)）；证明实际连通与响应，注意出站策略/协议/端口/重定向限制；内网端口/服务不是自动可利用。
 - **配置/CI/缓存**：静态路径/环境变量/远程配置/CI 缓存/制品/构建日志泄漏凭据或注入点；链到内部服务或发布包；见 [web-auth-config-ci-cache.md](web-auth-config-ci-cache.md)、[web-batch-trust-boundaries.md](web-batch-trust-boundaries.md)。
 - **批量执行器/内部服务**：批量任务/队列/导入把用户数据带到高权限 Worker，或内部服务信任网关头/本地请求；利用参数错位、文件/模板/路径、SSRF 或协议差异；见对应卡。

@@ -59,7 +59,7 @@
 - [x] 正式 eval 扩至 **60 正 / 47 负**（0 FP）：第一批 24 张均有正例；Web 覆盖 32→48 张；旧 36/34 无回归；`cdistill eval` 通过。
 - [x] 未 canonize 的 256 张卡明确列 legacy/后续批次（Web 仅 `web-tools` 工具入口未入 catalog）；不静默遗漏。
 
-**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
+**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `c31a267a83f463a2fdbb419a5a52dc430afdd11e4fc5e10a2aa0ab4616914cc6`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
 
 **边界**：不要为了数量批量复制旧卡；有 WP 派生/未本地验证的卡必须标 E1/untested/version-bound。
 
@@ -89,7 +89,7 @@
 - [x] 首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 失败均有归因（旧卡 tags 稀疏/近邻词重叠）并用 `ALIASES` 修正后复测；无 query 特判。
 - [x] 覆盖边界写入 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md): forensics 无仓库卡、iOS/Flutter/ARM64 无专卡、Android 仅 4 卡、多数非 Web 卡仍 legacy、词法检索不等于本地验证/平台接受。
 
-**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
+**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `c31a267a83f463a2fdbb419a5a52dc430afdd11e4fc5e10a2aa0ab4616914cc6`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
 
 **下一步（Step 4）**：做机制验证与 E2——Sourceless 预期 CVE/XSSI（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer/SCF mock 可行性；不把域级检索 eval 通过当本地解题证据。
 
@@ -111,7 +111,7 @@
 - [x] Postviewer：真实 SCF HTTPS 不可达；Chrome 153 + host-resolver-rules + ignore-cert + 本地通配 HTTPS mock shim 加载成功（传输可行性 GO）；完整 shim 协议/PRNG/V8 匹配未做 → 完整复现暂缓（no-go for now）。
 - [x] `xssi-error-prototype-file`、`charset-response-xss`、`java-custom-readobject-gadget` E1→E2；`client-side-scf-salt-race` 保持 E1（附带可行性）；`web-class-pollution-flask-perl` 保持 E1；catalog 56 条带证据：**E2 9 / E1 47**；全部标注本地/版本绑定/无平台。
 
-**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
+**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `c31a267a83f463a2fdbb419a5a52dc430afdd11e4fc5e10a2aa0ab4616914cc6`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
 
 **下一步（Step 5）**：Traffic/Forensics/Android/Attack-chain 深度、Pwn/Rev 缺口（multiarch/Flutter/iOS 等）、卡片治理（>20KB 旧卡/占位卡/legacy 检查）与文档同步；不转 65 root。
 
@@ -140,7 +140,7 @@
 
 ---
 
-**完成记录（2026-12-24）**：领域探针与验证（Forensics 只读恢复、Traffic pcap、Android APK、Pwn multiarch/Rev puzzlepuzzle go-no-go）；卡片治理（8 张超大卡白名单+守卫、2 张 125B 占位扩写、5 张补边界、legacy/工具豁免）；旧文档同步；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)；目标提交见本轮历史。
+**完成记录（2026-12-24）**：领域探针与验证（Forensics 只读恢复、Traffic pcap、Android APK、Pwn multiarch/Rev puzzlepuzzle go-no-go）；卡片治理（8 张超大卡白名单+守卫、2 张 125B 占位扩写、5 张补边界、legacy/工具豁免）；旧文档同步；`method-index` hash `c31a267a83f463a2fdbb419a5a52dc430afdd11e4fc5e10a2aa0ab4616914cc6`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)；目标提交见本轮历史。
 
 **下一步（Step 6 续）**：游戏 RE/Pwn 深化 Phase B+（NES 本地注入、glibc 格式化串/堆/FSOP lab、multiarch-2 clean-room、Unity 真实样本、超大 Pwn 卡拆分、内核/QEMU/浏览器实验台）；Traffic/Android/其他领域按备赛价值选做；root 保持 65 不转。
 
@@ -165,6 +165,7 @@
 - [x] 第五轮 clean-room 独立复测（2026-12-25）：仅原始附件+通用卡+系统工具（无 WP/旧产物/旧脚本；审计 0 禁止访问）；约 53 分钟独立解出（L1–L5、3941 输入、native+WASM FNV/flag）；`ue-native-vm-input-generator` 增 clean-room 验证（E2 本地/版本绑定；无平台）；全 0/全 1 负对照；详见 postmortem §8。
 - [x] 第四轮学习性/重建本地验证（2026-12-25）：约 15min 解出（493 块表/3941 输入/FNV/独立 verifier）；`ue-native-vm-input-generator` E1→E2；非 clean-room；clean-room 第五轮待跑；详见 [RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md](RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md) §7。
 - [x] 第三轮 UE native VM 复盘（2026-12-25）：p.bin→WASM→host/VM→3941 完成门槛→32B→0x30B→34B→FNV 已通；缺 493 块表/后继/seed/四轮变换→3941 输入；无 flag、00:32 取消；新增 `re-triage/ue-native-vm-input-generator`（E1）与 `ctf-supervisor` 规则 24/`ctf-mode` 分层；第四轮测试暂缓；详见 [RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md](RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md)。
+- [x] 签名 Cookie KDF 复盘与并发优化（2026-12-25）：新增 `ctf-web/references/signed-cookie-kdf-recovery.md`（E2 本地离线、version-bound；无题名/WP/flag/key/地址）、[复盘](SIGNED-COOKIE-KDF-POSTMORTEM-2026-12-25.md)、`ctf-web/SKILL` 入口、`ctf-supervisor` 规则 26/27/反模式、既有 Web 卡的下游链边界、eval 正负例与 `tests/signed-cookie-kdf.mjs`（27 组）；移除全局跨任务 Solver 并发上限；当前 315/341/250/65、catalog 127（canonical 70/legacy 245；E2 12/E1 58）、manifest 518、eval 136/118、hash `c31a267a83f463a2fdbb419a5a52dc430afdd11e4fc5e10a2aa0ab4616914cc6`；E2 仅离线复算，未重跑完整远程链/平台。
 - [x] 工具层补齐与注册（2026-12-24）：Ghidra 12.1.3 + wrappers/RPC ensure（doctor 全绿）；UE `retoc/repak`+Oodle 固化 `/opt/ctf-tools/ue`；Android SDK/emulator 封装（ES3.2 仍 blocked）；注册进 `doctor.py` `TOOL_REGISTRY_LINUX`、`/root/.dsh/runtime/environment.json`、PATH 包装、skill 工具文档、`ctf-supervisor` 规则 23、`tests/toolchain-registration.mjs`；下一步方案见 [TOOLCHAIN-REGISTRATION-AND-NEXT-PLAN-2026-12-24.md](TOOLCHAIN-REGISTRATION-AND-NEXT-PLAN-2026-12-24.md)（Phase 0 预检→Phase 1 native loader/key/VM→Phase 2 运行时→Phase 3 VM/WASM/AES→Phase 4 clean-room）。
 - [x] 路线级诱饵/UE 路线（2026-12-24 失败复盘后补）：新增 `re-triage/ue-game-route-decoy`（E1/公开复盘+postmortem）；`ctf-supervisor` 硬规则 22/反模式、`ctf-mode` 职责、pwn/web/verification decoy 卡交叉链接；eval 131/114（116 唯一 expect，0 FP）；`ue-game-route-decoy` 不写题名/WP/flag/key/地址；私有 postmortem + 台账。
 - [ ] 拆分 5 张超大 Pwn 卡后重新 canonical；清理剩余 24 张 Pwn 未入 catalog（超大/隐私/待证据）。

@@ -27,6 +27,7 @@
 
 - **云元数据**：按目标云/版本尝试 IMDSv1/SQL token/头；不同云/容器环境的地址、header、认证与数据格式不同，**常见默认地址不可达不等于没有元数据**；除临时凭证外，user-data/Pod spec 可能编码启动环境变量（常需 base64/gzip 解码），可能直接包含运行期 flag 或配置；按实际环境证据换地址与载体。若获临时凭证，只在题面/授权范围内证明身份/权限/flag，不外传/滥用；不要读取无关账号数据；确认目标是否为真实云/模拟环境。`/flag` 权限受限时检查同服务的合法环境/元数据载体，不把“文件不可读”当“flag 不可得”（见 [web-decoy-identification.md](web-decoy-identification.md)）。
 - **Docker/容器**：Docker socket/API `/_ping`/容器/exec/挂载；需可达/权限/镜像/挂载；可导致文件读/宿主命令；只在授权隔离环境；与 [web-batch-trust-boundaries.md](web-batch-trust-boundaries.md)、[web-proxy-internal-binary.md](web-proxy-internal-binary.md) 衔接。
+- **请求透传与内部诊断/执行**：文档预览、代理、Webhook 等 SSRF 面可能允许调用者控制 method/body/自定义鉴权头（如内部 key）；内部 diagnostics/健康端点若暴露调试/模板/执行入口并与 SSRF 共用回环/内部网络，可形成 SSRF→内部执行链。逐段验证：SSRF 透传成功 → 内部诊断回显执行格式 → 内部执行返回命令输出；不要因预览端点 403/405 或仅 GET 失败就放弃。
 - **Redis/gopher**：确认 SSRF 支持 gopher/原始 TCP、内网 Redis 可达/认证状态；用 `CONFIG SET dir/dbfilename`+`SAVE` 写 cron/SSH key/webshell（仅授权、隔离、可清理；不写真实系统文件）；工具（Gopherus 等）生成编码，需核对；或 Redis Lua/模块/主从复制链按版本/权限。
 - **K8s/etcd/内部 API**：service account token、API server 权限、etcd/内部管理 API；用最小读/动作证明；不要横向无关集群；与多阶段链配合。
 - **文件/协议**：`file://`/`gopher://`/`dict://`/`ftp://` 等按客户端支持；本地文件读取→配置/密钥/源码；协议走私（Redis/Docker/FastCGI/DB）按消费者；RCE 需完整链证据（文件写/执行/权限/flag）。
