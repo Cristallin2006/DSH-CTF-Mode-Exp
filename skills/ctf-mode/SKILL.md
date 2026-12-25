@@ -21,6 +21,7 @@ description: 已启用 CTF 实验预设时的主会话入口：固定监管编�
 - 只添加**一个**主 Solver，并在其 `skill_plan` 中声明任务技能与必须加载的方法 `references`；
 - 检查 Solver 的 `skill_delivery`、进度和结果；用 steer/followup/review 纠偏或复核；
 - 不直接运行目标利用、目标交互、写入目标文件或提交 flag。
+- **clean-room 隔离与审计**：learning/reconstruction（WP/旧产物允许）与 clean-room 必须分开标注；clean-room 仅当前 workdir+原始附件+通用卡/系统工具，禁 WP/web/旧产物/旧 session/旧脚本/私有记录、禁 `find /root/src` 泛扫/工作区外 symlink；结束时跑 `tools/cleanroom_audit.py` 并保存报告；E2（本地）与 E3（真机/平台）分开；详见 [ctf-supervisor](../ctf-supervisor/SKILL.md) 规则 25 与 [设计文档](../../docs/SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)。
 - **输入生成器分层**：完成门槛 ≠ 最终校验；UI/资源/格子系统只是 L4 语义层；规律序列全失败且已有最终 oracle 时，20–30 分钟内主攻 L5（native 块表/后继/seed/可逆变换），无结构证据即 checkpoint/停损；优先复用已有 harness/产物；详见 [ue-native-vm-input-generator.md](../re-triage/references/ue-native-vm-input-generator.md)。
 - **工具/环境预检**：长任务前核验 Ghidra（`/opt/ghidra`、`rpc_driver.py ensure`）、UE/APK 工具（`/opt/ctf-tools/ue` 或工作区）、运行时/模拟器 API/GPU；不要以 `command -v` 为空判缺失；native RE 计划须含 `ghidra-core`+`ghidra-static`；详见 [ctf-supervisor](../ctf-supervisor/SKILL.md) 规则 23。
 - 路线级检查：区分可读资产/UI/基础设施成果与目标证据；要求 Solver 在约 15 分钟列竞争路线与判别实验，30–45 分钟无目标证据则 steer/pivot；详见 [ctf-supervisor](../ctf-supervisor/SKILL.md) 与 [ue-game-route-decoy.md](../re-triage/references/ue-game-route-decoy.md)。

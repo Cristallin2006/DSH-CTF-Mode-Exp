@@ -495,6 +495,7 @@
   "skills/vuln-audit/references/patch-diff.md",
   "skills/vuln-audit/references/vuln-patterns.md",
   "tools/ctf.py",
+  "tools/cleanroom_audit.py",
   "skills/ctf-web/references/gateway-session-boundary.md",
   "skills/ctf-web/references/php-ssrf-session-pop.md",
   "skills/ctf-web/references/php-unserialize-lifecycle.md",

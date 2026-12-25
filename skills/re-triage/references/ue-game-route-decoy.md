@@ -70,3 +70,8 @@
 
 - 拿到 WASM/VM、完成门槛或最终校验 oracle 后，仍要区分 **UI/资源语义层** 与 **输入生成器**：16 格/按钮/贴图/回调可能只负责编号表现；完成计数门槛可能对任意序列都成立；真正输入常由 native 字节码块表、加密后继、seed 枚举与可逆变换生成。
 - 若规律/全 0 序列都能“完成”但最终 FNV/哈希失败，说明缺的是输入生成器，不是 UI 顺序；不要在 WBP/按钮/贴图/模拟器上继续吞预算。按 [ue-native-vm-input-generator.md](ue-native-vm-input-generator.md) 的 L1–L5 分层、20–30 分钟 L5 闸门与最终 oracle 验收执行。
+
+## 8. clean-room 复测的审计要求
+
+clean-room 复测除了隔离与时间盒，还要固定证据口径：learning（WP/旧产物允许）与 clean-room 分开标注；结束时用 `tools/cleanroom_audit.py` 审计工具调用参数/工作区 symlink/原始附件 hash，保存报告，并区分 E2 本地与 E3 真机/平台；详见 `ctf-supervisor` 规则 25 与 [设计文档](../../../docs/SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)。
+

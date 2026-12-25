@@ -41,6 +41,8 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 
 24. **输入生成器分层：完成门槛 ≠ 最终校验，UI/语义层 ≠ 输入来源。** 拿到 WASM/VM/完成画面或最终校验 oracle 后，按 L1 载荷/密钥 → L2 host/VM/完成 → L3 最终校验 → L4 UI/语义 → L5 输入生成器分层；若规律/全 0 序列也能完成但最终 FNV/哈希失败，缺的是 L5（常为 native 块表/后继/seed/可逆变换），不是 UI 顺序。此时 20–30 分钟内主攻 L5；无块表/后继/seed 证据即 checkpoint/停损；禁止无依据 key/序列枚举、UI/回调/贴图/模拟器 GPU 矩阵继续吞预算。优先复用已有 harness/常量/排除项；Ghidra 反 VM/块表；clean-room 只允许当前 workdir（禁止 `find /root/src` 泛扫旧目录）；详见 [ue-native-vm-input-generator.md](../re-triage/references/ue-native-vm-input-generator.md)。
 
+25. **clean-room 复测的隔离、审计与证据口径。** learning/reconstruction（允许 WP/同题旧产物）与 clean-room 必须分开标注；学习性结果不得写成 clean-room 或 E3。clean-room 只允许当前 workdir + 原始附件 + host 交付的通用卡/系统工具；禁止 WP/web/旧工作区/旧 session/旧脚本/私有记录，禁止 `find /root/src` 泛扫，禁止工作区外 symlink；不得用复用目录绕过。结束时运行 `python3 /root/src/DSH-CTF-Mode-Exp/tools/cleanroom_audit.py --workspace <workdir> --session-log <solver.jsonl> --session-log <lead.jsonl> --attachment <zip> --attachment-sha256 <hash>`，把报告存到私有记录并在最终报告写审计结果；只有审计通过、原始附件 hash 未变，才能写 clean-room 结论。E2（本地/版本绑定）与 E3（真机/原程序/平台）分开；L1 native-Unicorn 16B 差异等未闭环边界保留；报告写明模式、耗时、调用、L1–L5、审计、E2/E3、未决/延期项；详见 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](../../docs/SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)。审计只覆盖工具调用参数/symlink/附件 hash，不替代模型记忆隔离证明。
+
 ## 推荐流程
 
 1. 看题面/附件/实例，确定领域（pwn/web/crypto/rev/misc/forensics）和未知点（若为多题评测平台或需探查工作区才能知晓题型，先以 `{ required: [], none_reason: "..." }` 完成 `dsh_ctf select`）。
@@ -74,6 +76,7 @@ description: 实验监管编排的监管指挥清单：主会话只做监管，�
 - 把解包/解压/asset carve/贴图解码/反射名收集等基础设施成果当目标进展；路线选择阶段未比较竞争假设、没有 30–45 分钟目标证据闸门；用户主攻指示只排队未确认执行，或让单个资源提取任务吞掉大部分预算。
 - 只跑 `command -v ghidraRun/analyzeHeadless` 就判 Ghidra/UE 工具缺失：不查 `/opt/ghidra`、不调用 `rpc_driver.py ensure`、不把 `ghidra-core`/`ghidra-static` 放入 Solver 计划；把“PATH 没有”写成“环境没有”。
 - 把“完成画面/完成计数门槛/UI 16 格映射/资源解出”当输入来源或解出；在最终 FNV/哈希失败后继续猜 UI 顺序/规律序列/模拟器 GPU，不在 20–30 分钟内切到块表/后继/seed/可逆变换输入生成器；复用已有产物却重做 p.bin/WASM/VM；clean-room 用 `find /root/src` 泛扫旧工作区。
+- 把 learning/WP/旧产物 run 写成 clean-room 或 E3；未运行 clean-room 审计/未核对原始附件 hash 就宣称 clean-room；用 `find /root/src` 泛扫、指向工作区外 symlink、读取私有 postmortem/能力库；用审计通过替代真机/平台 E3 验收。
 - 对已返回/已 adopted 的 Solver 调 `set_skills` 换卡——会被拒绝并可能错过唤醒时机；用带 `skill_plan` 的 `followup`。
 - 本地 Web 靶场不隔离 Web 进程就开跑，或看到通过 `static_folder`/文件读拿到宿主 `/flag`（其他题遗留或私有台账）仍记为解出；或只跑预期链、不做捷径回归。
 - 假设 flag 必在 `/flag`，未按 Dockerfile/启动脚本/后端 cwd 确认真实读取路径；或把本地 fake flag 放题目源码/`work/`/公共 `/srv` 路径。

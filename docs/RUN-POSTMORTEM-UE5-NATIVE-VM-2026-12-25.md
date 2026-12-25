@@ -58,7 +58,7 @@
 - 更新 `ctf-supervisor` 规则 24 + 反模式；`ctf-mode` 增加“输入生成器分层”；`re-triage/SKILL` 增新卡入口。
 - 评测：新增 L5 路线正例 + UI/Web/NES 混淆负例；当前 **133 正 / 116 负（117 唯一 expect，0 FP）**。
 - 私有 postmortem/`src-ue-game-route-third-run` 记录本轮时间线、WP 差距、clean 审计与优化项。
-- 计数：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `952b5f0b6c955242596fab2b598bd0585a3579420f761c2cda1b09cc85d1213a`；root 不转；无平台验收。
+- 计数：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；root 不转；无平台验收。
 
 ## 6. 下一轮（等测试解禁后）的建议方案
 
@@ -85,4 +85,10 @@
 - L5 独立恢复：493 行 × 8 步块表；每行 `mix32` 逆恢复唯一隐藏状态 `h`；正确相位下 `X11` 打包 8 个 4-bit 输入（第 8 个在 bits 28..31）；四轮可逆变换满足 `c092(X11, X15, X16, h) = X14` → `X11 = inv_c092(X14, X15, X16, h)`；链式生成 3941 输入并过最终 oracle。第三轮未发现的块表/反演，在 clean-room 被独立推出。
 - 对比：第三轮 73min 无 flag（UI/模拟器支线）；第四轮 15min 学习性（WP+旧产物）；第五轮 ~53min clean-room（无 WP/旧产物）解出。说明通用卡 + Ghidra/Unicorn + L1–L5 闸门 + 最终 oracle 已能支撑独立能力；复用旧产物是第四轮快的主要原因，不是 clean-room 必需。
 - 边界：本地 native-code oracle 通过；**无 Android 真机/原程序实际回放、无平台提交验收**，故仍为 E2（本地/版本绑定），不写 E3；L1 native-Unicorn 直接重放有 16 字节差异（0xF0–0xFF）未完全归因（Python 合法 WASM 驱动真实 native 最终链通过）；`ue-native-vm-input-generator` 现为 E2（学习性 + clean-room 本地验证），公开卡/文档不写 flag/key/地址/序列/目标值。
-- 当前：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 516；eval 133/116；hash 见下轮落库记录；root 65 不转。
+- 当前：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 517；eval 135/117；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；root 65 不转。
+
+## 9. Skill 优化：clean-room 审计自动化（2026-12-25）
+
+- 按用户“只做关于 skill 的”要求，设计文档 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](SKILL-OPTIMIZATION-DESIGN-2026-12-25.md) 落库；实现 `tools/cleanroom_audit.py`（工作区清单/symlink 越界、原始附件 SHA-256、session tool/call 旧路径/泛扫/WP-web 扫描；policy 协调工具跳过）、`tests/cleanroom-audit.mjs` 接入 `tests/run.py`；`ctf-supervisor` 规则 25、`ctf-mode`、本卡 §9、`ue-game-route-decoy` §8。
+- 真实审计：self-test 10 fixtures 通过；第五轮 Solver 275 + lead 305（131 policy 跳过）→ **0 违规**、815 文件/0 symlink、附件 hash 未变；第三轮导出 → 197 条旧路径命中（含 1 条旧 triage 目录文件名枚举，即当时披露的那次）。报告存私有 `cleanroom-audit-fifth.json`、`cleanroom-audit-third-negative.json`。
+- 评测/计数：eval 135 正/117 负（117 唯一 expect，0 FP）；manifest 517；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；E2 本地/版本绑定不变；E3、L1 16B、泛化新样本、微信/投递均延期/移出；不把审计当形式化隔离证明，也不把学习性 run 写成 clean-room/E3。

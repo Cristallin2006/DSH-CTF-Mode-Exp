@@ -97,10 +97,14 @@ emulator -version
 node /root/src/DSH-CTF-Mode-Exp/tests/toolchain-registration.mjs
 ```
 
-**当前状态**：工具层已补齐并注册、Ghidra 实测可用、UE/Android 工具已进 PATH 且写入 doctor/runtime environment/skill docs/supervisor 规则；下一步按 Phase 0→1→（2）→3→4 执行，不再盲跑。`E2 10 / E1 59`、`314 methods / 340 md / 249 injectable / 65 root`、catalog 126、eval 133/116（第三轮复盘/输入生成器卡后；工具注册本身未改方法数）。
+**当前状态**：工具层已补齐并注册、Ghidra 实测可用、UE/Android 工具已进 PATH 且写入 doctor/runtime environment/skill docs/supervisor 规则；下一步按 Phase 0→1→（2）→3→4 执行，不再盲跑。`E2 11 / E1 58`、`314 methods / 340 md / 249 injectable / 65 root`、catalog 126、manifest 517、eval 135/117（skill 优化/审计自动化后；工具注册本身未改方法数）。
 
 ## 4. 第三轮工具使用与下一步更新（2026-12-25）
 
 - 工具注册/补齐已实际生效：第三轮使用 `retoc`/`repak` 解包、`emulator`/`adb`/`aapt2` 启动/验证、native 分析（objdump/capstone/Unicorn）；未再为 UE/Android 工具下载停滞。Ghidra wrapper/`rpc_driver` 可用但该轮未用于关键反编译（见 [RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md](RUN-POSTMORTEM-UE5-NATIVE-VM-2026-12-25.md)）。
 - 下一步方案按第三轮结果更新：**L5 输入生成器（493 块表/后继/seed/四轮变换 → 3941 输入）是唯一主攻**；L1–L4 已有产物复用；ES3.2 运行时仍 blocked；Ghidra 反 `q(22720)`/`0x481b904`/`0x481c092` 优先；20–30 分钟 L5 闸门；禁止 UI/回调/贴图/模拟器 GPU 无限投入与盲序列/密钥枚举。
 - 第四轮测试/学习性续做按用户要求**暂缓**；本轮只落库卡/规则/文档/评测。新卡 `ue-native-vm-input-generator`、规则 24 与 postmortem 已加入。
+
+## 5. Skill 优化（2026-12-25）
+
+- 按用户“只做关于 skill 的”要求，新增 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)；实现 `tools/cleanroom_audit.py`（self-test 10、第五轮 0 违规、第三轮旧目录枚举命中）、`tests/cleanroom-audit.mjs`、`ctf-supervisor` 规则 25、`ctf-mode`、`ue-native-vm-input-generator` §9、`ue-game-route-decoy` §8；eval 135/117；manifest 517；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`。E3/L1/泛化/微信投递不在本轮，保留边界。
