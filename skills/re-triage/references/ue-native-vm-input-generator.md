@@ -2,7 +2,7 @@
 
 用于 UE 移动游戏已拿到“完成/通关”效果、但真正答案仍校验失败的情况：**输入生成器（input generator）** 是独立于 UI 语义层的一层，常由 native 字节码块表/后继元数据/seed 枚举/可逆变换生成；不要用 UI 格数、按钮绑定、贴图顺序或规律序列去猜输入。相关：[UE 游戏路线与路线级诱饵](ue-game-route-decoy.md)、[Pwn 方向与停损](../../pwn-exploit/references/decoy-triage.md)、[验证假成功/旁路](../../re-dynamic/references/verification-decoy-triage.md)、[Unicorn 仿真](../../re-dynamic/references/unicorn-harness.md)、[Ghidra 工具](../../ghidra-core/SKILL.md)、[状态派生加密 flag](../../re-dynamic/references/state-derived-encrypted-flag.md)。
 
-> 边界：本卡为公开复盘 + postmortem + 2026-12-25 学习性/重建本地验证（E2：原 artifact 本地复现，允许公开 WP/同题旧产物，**非 clean-room**；无平台验收）；不同引擎/版本/保护不同，不能照搬。不写题名、WP 链接、目标值、密钥、地址/偏移或输入序列；只给分层、判别实验与停损。
+> 边界：本卡为公开复盘 + postmortem + 2026-12-25 学习性/重建本地验证 + **clean-room 第五轮本地验证**（E2：原 artifact 本地/版本绑定复现；无 Android 真机/原程序回放、无平台验收）；不同引擎/版本/保护不同，不能照搬。不写题名、WP 链接、目标值、密钥、地址/偏移或输入序列；只给分层、判别实验与停损。
 
 ## 1. 五层模型：先把“哪层没通”说清
 
@@ -63,3 +63,10 @@
 - 在一个允许公开复盘 + 同题既有产物的学习性/重建 run 中，复用已有 harness，用 Ghidra 反编译 native 块解释器/四轮变换，定位块表/后继取模/seed 恢复路径；恢复全部输入并喂入未修改的 native VM+WASM harness；最终密文解密与 FNV 目标一致，独立回放脚本复现；首块检查点与公开复盘一致。
 - 关键核对：公开复盘写的后继取模值与二进制不一致时，以二进制为准（本地反编译看到实际取模值，并核对遍历覆盖全部块）；不要照抄文字数字。
 - 边界：这是学习性/重建本地验证（WP + 同题旧产物允许），**不是 clean-room**；E2 仅指原 artifact 本地复现；无平台/真机验收；clean-room 仍需单独复测。卡面仍不含题名/WP/flag/key/地址/序列。
+
+## 8. 2026-12-25 clean-room 第五轮本地验证（E2；无 WP/旧产物）
+
+- 在仅提供**原始附件 + 通用卡 + 系统工具**的 clean-room 中（禁止 WP/旧产物/旧 session/旧脚本；工具不含 web；审计 0 禁止访问，原始附件未改），约 **53 分钟**独立恢复 L1–L5，在 60 分钟 L5 闸门前取得可验证 flag；无需公开 WP 或同题旧产物。
+- L5 关键结构（通用机制）：块表每行对应一个块/多步，行内可由 `mix32` 逆恢复唯一隐藏状态 `h`；正确相位下每块 8 个 4-bit 输入打包成 `X11`（第 8 个 nibble 在 bits 28..31）；四轮变换满足 `c092(X11, X15, X16, h) = X14`，因此 `X11 = inv_c092(X14, X15, X16, h)`；按行递推/链式生成全部输入，再喂入真实 native+WASM harness。
+- 验证：完整输入链在真实 native host（Unicorn）+ 真实 WASM（wasmtime）上完成；最终 34B 解密与 FNV-1a 目标一致；全 0/全 1 输入可通过完成门槛但最终 oracle 失败（完成门槛≠最终校验）；独立 FNV 复核一致。
+- 未决/边界：L1 的 native-Unicorn 直接重放有 16 字节差异（0xF0–0xFF）未完全归因；Python 解出的合法 WASM 驱动真实 native 最终校验链通过；无真机/原程序回放与平台验收；不同 UE 版本/保护需重测。卡面仍不含题名/WP/flag/key/地址/序列/目标值。

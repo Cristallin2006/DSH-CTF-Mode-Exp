@@ -82,7 +82,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **Pwn**：8 张进 catalog（E1/untested/version-bound）：`heap-fsop`、`qemu-device`、`browser-pwn`、`blind-oracle`、`tls-callback-psk`、`leak-finding`、`two-stage-service`、`game-pwn`；Pwn catalog 35→43 / 67。`heap-fsop` 清理 WP URL 后通过严格隐私检查；`game-pwn`/NES/Unity 修交叉链接。`format-string`/`heap-techniques`/`kernel`/`kernel-bypass`/`rop-advanced` 仍 >20 KB 或含 WP 引用，本轮不 canonical（延后拆分/清理）。
 - **检索/评测**：catalog 124（canonical 67 / legacy 245）；manifest 514；eval **129 正 / 112 负（115 张唯一 expect，0 FP）**；新增 game/Pwn 正例与混淆负例（Game Boy↔NES、Unity runtime↔scene、盲读↔leak、TLS↔两段式等）。
 - **探针**：MAME 0.264 headless 可运行 iNES（`snake.nes` 24 KB，环境可用）；`pwn-multiarch-2` 为 x86-64 自定义多架构模拟器（需 `.masm`/`$FLAG`，环境具备但延后）；`rev-puzzlepuzzle` 需 `arcade==3.1.0`（未装/GUI，延后）；`rev-circo`/`rev-fluffy`/iOS 无资产。
-- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `44e3141b43922c6a3052b263f2b98c8600bf074265e49dd118c68d683a430c82`；无平台验收；root 不转。
+- **计数/hash**：当前（Phase B NES 后）：312 methods / 338 md / 247 injectable / 65 root；catalog 124；manifest 514；eval 129/112；E2 10 / E1 57；`method-index` hash `952b5f0b6c955242596fab2b598bd0585a3579420f761c2cda1b09cc85d1213a`；无平台验收；root 不转。
 - **未决**：NES 本地状态注入 E2；Unity 真实样本；5 张超大 Pwn 卡拆分；Pwn 24 张未 canonical（含超大/隐私/待清理）；QEMU/内核/Windows/browser 本地 lab。
 
 ## 7. 相关
@@ -96,7 +96,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - **注入**：在固定帧只写一个状态字节（地址/值留私有；静态反汇编确认是原 ROM 进度计数→标志值→结局分支）；不修改 ROM、不改输入。原游戏进入**结局/隐藏画面**并稳定停留 3–7s；PC 进入原结局循环；原 ROM 自身渲染目标文本（目标值留私有）。
 - **负对照**：不注入（Start 后正常游戏）、相邻两个错误值 EF/F1（正常游戏，不进入结局）、无开始基线（标题）均不出现结局画面；未开始直接注入同样出现结局，说明检查位于公共循环路径。
 - **边界**：仅**注入验证**，未证明自然输入可达/合法通关；启动输入注入本身只用于建立正常游戏基线；ROM/题名/地址/目标值不写入公开卡；无平台/远端验收。
-- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `44e3141b43922c6a3052b263f2b98c8600bf074265e49dd118c68d683a430c82`。
+- **证据**：私有 `capability-sources/runs/step6b-nes/`（`nes-state-injection.json`、注入/负对照/基线截图与日志、Lua 脚本；哈希留档）；`nes-state-analysis` 升级 **E2 / verified-local / host-only / version-bound**；E2 10 / E1 57；eval 129/112；hash `952b5f0b6c955242596fab2b598bd0585a3579420f761c2cda1b09cc85d1213a`。
 - **未决**：自然可达性（`$25` 计数/`$27` 关卡循环/`$26` 标志）仍需正常输入路径或玩家轨迹证明；不得把本次注入写成自然通关。
 
 ## 9. Phase B 记录：Pwn 受控格式化串 lab（2026-12-24）
@@ -179,7 +179,7 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - 第三轮（73 分钟/315 调用，用户 00:30 截止、00:32 取消）已打通：L1 native XOR/XTEA key → p.bin→1406B WASM；L2 host q/VM/SubmitCell；L3 3941 完成门槛、c(0..31) 32B→0x30B→34B→FNV 期望；L4 16 格/按钮 identity、S-box/lazy-init 固定；**L5（493 块表×8 步/后继/seed/四轮变换→3941 输入）未完成**；所有规律序列 FNV 失败；无 flag。
 - 关键时间浪费：23:57 已知最终 oracle 后，约 30 分钟主要花在 UI 10→16 格/回调/贴图/模拟器 GPU，而非 L5；Ghidra 可用但未用于 `q(22720)/0x481b904/0x481c092` 与块表反编译。
 - 已落库：新增 `re-triage/ue-native-vm-input-generator`（E1）；`ue-game-route-decoy`/`re-triage` 交叉链接；`ctf-supervisor` 规则 24 + 反模式、`ctf-mode` 输入生成器分层；eval 133/116（117 唯一 expect，0 FP）；文档/私有 postmortem/ledger；**未进行第四轮测试或学习性续做（按用户“测试先搁置”）**。
-- 当前：314 methods / 340 md / 249 injectable / 65 root；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `44e3141b43922c6a3052b263f2b98c8600bf074265e49dd118c68d683a430c82`；root 65 不转；无平台验收。
+- 当前：314 methods / 340 md / 249 injectable / 65 root；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `952b5f0b6c955242596fab2b598bd0585a3579420f761c2cda1b09cc85d1213a`；root 65 不转；无平台验收。
 
 ## 16. 第四轮（2026-12-25）：学习性/重建 run 本地解出；下一步 clean-room
 
@@ -187,4 +187,11 @@ L3 本地证据层    L0 读/标 → L1 受控 lab 原语 → L2 原题 clean-ro
 - 关键：493 块表/块解释器/四轮可逆变换在 Ghidra 中反编译；后继实际 `%493`（公开复盘 `%501` 与二进制不符，以二进制为准）；起始块/首块检查点与公开复盘一致；恢复 3941 输入→未修改 native VM+WASM harness→完成→34B→FNV 目标一致；独立 `verify_l5.py` 复现；`solve_l5.py` 不硬编码 flag/序列。
 - 对比第三轮 73 分钟无 flag：复用 L1–L3、只攻 L5、Ghidra 反编译、WP 路线校验、不跑 UI/贴图/模拟器支线，使本轮约 15 分钟完成。证明“输入生成器分层/复用/最终 oracle/停损”优化有效；但本轮允许 WP+旧产物，**不是 clean-room**，不写 E3/平台。
 - 已落库：`ue-native-vm-input-generator` 升 **E2（verified-local/version-bound，学习性本地复现）**，边界注明非 clean-room；公开 postmortem §7；私有 postmortem/ledger；clean-room 第五轮待发布/结果另记。
-- 当前计数：314 methods / 340 md / 249 injectable / 65 root；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 516；eval 133/116；hash `44e3141b43922c6a3052b263f2b98c8600bf074265e49dd118c68d683a430c82`；root 65 不转；无平台验收。
+- 当前计数：314 methods / 340 md / 249 injectable / 65 root；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 516；eval 133/116；hash `952b5f0b6c955242596fab2b598bd0585a3579420f761c2cda1b09cc85d1213a`；root 65 不转；无平台验收。
+
+## 17. 第五轮（2026-12-25）：clean-room 独立解出；L1–L5 闭环
+
+- 第五轮 **clean-room**（仅原始附件+通用卡+系统工具；禁止 WP/旧产物/旧 session/旧脚本；无 web；审计 0 禁止访问；原始 zip 未改）：约 53 分钟（08:56:37→09:49:25，60min L5 闸门前）解出；Solver 272 steps/266 calls；本地 native-code oracle（Unicorn 真实 libUnreal + wasmtime 真实 WASM）验证 flag；全 0/全 1 负对照过完成门槛但最终 oracle 失败；独立 FNV 复核一致。
+- 独立 L5 恢复：493 行 × 8 步块表；`mix32` 逆得每行唯一隐藏状态 h；`X11` 打包 8 个 4-bit 输入（x7 在 bits 28..31）；`c092(X11,X15,X16,h)=X14` → `X11=inv_c092(X14,X15,X16,h)`；链式生成 3941 输入并过最终 oracle。第三轮未发现的块表/反演由 clean-room 独立推出。
+- 对比：第三轮 73min 无 flag；第四轮 15min 学习性（WP+旧产物）；第五轮 ~53min clean-room 解出。E2 仍为本地/版本绑定：无 Android 真机/原程序回放、无平台验收；L1 native-Unicorn 16B 差异（0xF0–0xFF）留作未决边界。
+- 已落库：`ue-native-vm-input-generator` 增 clean-room 验证（仍 E2）；公开 postmortem §8、私有第五轮 postmortem/ledger；不做 E3/平台声明；root 65 不转。

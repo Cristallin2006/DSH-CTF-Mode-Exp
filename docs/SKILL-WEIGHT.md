@@ -1,21 +1,21 @@
 # Skill 重量清单（2026-12-24，QWB 2026 Web WP 审计 + 知识库/评测对齐 + 域级评测 + 机制验证 + 领域广度/治理 + 游戏 RE/Pwn 深化 Phase A 后）
 
-本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（QWB 2026 Web WP 审计 + 知识库/评测对齐 + 域级评测 + 机制验证 + 领域广度/治理 + 游戏 RE/Pwn 深化 Phase A 后）。统计基于 `method-index.json`（`catalog_hash = 44e3141b43922c6a3052b263f2b98c8600bf074265e49dd118c68d683a430c82`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
+本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（QWB 2026 Web WP 审计 + 知识库/评测对齐 + 域级评测 + 机制验证 + 领域广度/治理 + 游戏 RE/Pwn 深化 Phase A 后）。统计基于 `method-index.json`（`catalog_hash = 952b5f0b6c955242596fab2b598bd0585a3579420f761c2cda1b09cc85d1213a`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
 
 ## 1. 总量
 
 | 维度 | 数量 | 字节 | 约 |
 |---|---:|---:|---:|
 | Skill 目录 | 18 个 | — | — |
-| `skills/` 全部文件（tracked/可安装，清理生成缓存后） | 496 | 5,231,226 | **4.99 MiB** |
-| `skills/` Markdown（技能/方法/案例） | 340 | 3,560,426 | **3.39 MiB** |
-| ├ 方法卡（methods） | 314 | 3,206,471 | 3.06 MiB |
-| │ ├ **可注入方法卡（injectable）** | **249** | **1,871,188** | **1.78 MiB** |
+| `skills/` 全部文件（tracked/可安装，清理生成缓存后） | 496 | 5,232,640 | **4.99 MiB** |
+| `skills/` Markdown（技能/方法/案例） | 340 | 3,561,840 | **3.39 MiB** |
+| ├ 方法卡（methods） | 314 | 3,207,885 | 3.06 MiB |
+| │ ├ **可注入方法卡（injectable）** | **249** | **1,872,602** | **1.78 MiB** |
 | │ └ root 旧卡（non-injectable，仅案例/发现） | 65 | 1,335,283 | 1.27 MiB |
 | ├ 技能入口 SKILL.md（skill entries） | 18 | 142,192 | 138.9 KiB |
 | └ 案例库（case libraries，不进 method_lookup） | 8 | 205,567 | 200.8 KiB |
 | `skills/` 非 Markdown 文件（脚本/工具/资源） | 156 | 1,667,881 | 1.59 MiB |
-| `method-index.json`（含全文，供检索/回执） | 1 | 3,537,393 | 3.37 MiB |
+| `method-index.json`（含全文，供检索/回执） | 1 | 3,538,814 | 3.37 MiB |
 | `knowledge-catalog.json`（方法检索元数据；126 条，其中 69 条带 evidence/scope/verification/review：E2 11 / E1 58） | 1 | 189,170 | 184.7 KiB |
 | `install-manifest.json` 文件条目 | 516 | — | — |
 | 仓库 tracked 文件合计（含文档/工具/测试/技能；统计时点约值） | 约 737 | 约 13.6 MB | **约 13.0 MiB** |
@@ -46,7 +46,7 @@
 | `re-unpack` | 2 | 4.7 | 0 | 0.0 | 4.7 | 27.3 |
 | `ctf-supervisor` | 0 | 0.0 | 0 | 0.0 | 0.0 | 17.4 |
 | `ctf-mode` | 0 | 0.0 | 0 | 0.0 | 0.0 | 6.3 |
-| **合计** | **249** | **1,827.3** | **65** | **1,304.0** | **3,131.3** | **5,108.6** |
+| **合计** | **249** | **1,828.7** | **65** | **1,304.0** | **3,132.7** | **5,109.9** |
 
 说明：统计口径为 **tracked/可安装文件**；本次复核发现此前 `skills/` 全文件统计把忽略的 `__pycache__`（约 0.36 MiB）也计入，已清理生成缓存并修正为当前值（此前写的 5.15/5.09 MiB 应作废）。`ghidra-core`、`re-dynamic`、`pwn-exploit` 的“全部文件”包含较大脚本/资源（非 Markdown），所以与 Markdown 重量差异大；`ctf-web` 的 root 旧卡 440.3 KB 均为不可注入案例/来源，不自动加载。逆向方向技术方法卡约 69 张/386.2 KB（全部 injectable），另有 10 张 ghidra-rpc vendor 文档在 root；详见 [REVERSE-CAPABILITY-GAP.md](REVERSE-CAPABILITY-GAP.md)。`ctf-web/SKILL.md` 已含 Wave A/B 路由（约 13.0 KB）。
 

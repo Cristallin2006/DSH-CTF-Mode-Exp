@@ -58,7 +58,7 @@
 - 更新 `ctf-supervisor` 规则 24 + 反模式；`ctf-mode` 增加“输入生成器分层”；`re-triage/SKILL` 增新卡入口。
 - 评测：新增 L5 路线正例 + UI/Web/NES 混淆负例；当前 **133 正 / 116 负（117 唯一 expect，0 FP）**。
 - 私有 postmortem/`src-ue-game-route-third-run` 记录本轮时间线、WP 差距、clean 审计与优化项。
-- 计数：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `44e3141b43922c6a3052b263f2b98c8600bf074265e49dd118c68d683a430c82`；root 不转；无平台验收。
+- 计数：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `952b5f0b6c955242596fab2b598bd0585a3579420f761c2cda1b09cc85d1213a`；root 不转；无平台验收。
 
 ## 6. 下一轮（等测试解禁后）的建议方案
 
@@ -77,3 +77,12 @@
 - 对比：第三轮约 73 分钟无 flag；第四轮约 15 分钟解出。关键差异：复用 L1–L3（不重做）、唯一主攻 L5、Ghidra 反编译块表/变换、公开 WP 路线校验、不回到 UI/贴图/模拟器支线。
 - 边界：**学习性/重建 run（WP + 同题旧产物允许），不是 clean-room**；无平台/真机验收；因此 `ue-native-vm-input-generator` 仅升为 **E2（本地/原 artifact 复现）**，不写 E3/clean-room 通过；公开文档/卡不写 flag/key/地址/序列；私有明细 `ue-game-route-fourth-run.json` + `src-ue-game-route-fourth-run`。
 - 下一步：另开 **clean-room 第五轮**（仅原始附件 + 通用卡/工具；禁止 WP、第三轮产物/旧 session/脚本；时间盒与 L5 闸门），检验独立能力；当前学习性 run 作为配方/预期 oracle 对照。
+
+## 8. 第五轮：clean-room 独立复测成功（2026-12-25，E2 本地/版本绑定；无平台）
+
+- 用户授权后发布第五轮 **clean-room**：仅 `/root/src/qqx_clean5_20261225/` 的原始附件 + host 交付的通用卡 + 系统工具；Solver 工具不含 web；禁止 WP/联网/旧工作区/旧 session/旧脚本/旧 postmortem。审计：Solver 275 次 tool/call 中 0 次禁止访问；lead 审计 2 条命中均为其自身约束文本；原始 zip SHA-256 未变；仅 clean 目录。
+- 结果：约 08:56:37 开始，09:49:25 解出（**约 53 分钟**，在 60 分钟 L5 闸门前；Solver 272 steps/266 calls），09:52 完成；取得可验证 flag（公开不写值，私有 `ue-game-route-fifth-run.json`），本地 native-code oracle（Unicorn 真实 `libUnreal.so` + wasmtime 真实 WASM）验证通过；全 0/全 1 序列可过完成门槛但最终 KDF/解密/FNV 失败；独立 FNV 复核一致。
+- L5 独立恢复：493 行 × 8 步块表；每行 `mix32` 逆恢复唯一隐藏状态 `h`；正确相位下 `X11` 打包 8 个 4-bit 输入（第 8 个在 bits 28..31）；四轮可逆变换满足 `c092(X11, X15, X16, h) = X14` → `X11 = inv_c092(X14, X15, X16, h)`；链式生成 3941 输入并过最终 oracle。第三轮未发现的块表/反演，在 clean-room 被独立推出。
+- 对比：第三轮 73min 无 flag（UI/模拟器支线）；第四轮 15min 学习性（WP+旧产物）；第五轮 ~53min clean-room（无 WP/旧产物）解出。说明通用卡 + Ghidra/Unicorn + L1–L5 闸门 + 最终 oracle 已能支撑独立能力；复用旧产物是第四轮快的主要原因，不是 clean-room 必需。
+- 边界：本地 native-code oracle 通过；**无 Android 真机/原程序实际回放、无平台提交验收**，故仍为 E2（本地/版本绑定），不写 E3；L1 native-Unicorn 直接重放有 16 字节差异（0xF0–0xFF）未完全归因（Python 合法 WASM 驱动真实 native 最终链通过）；`ue-native-vm-input-generator` 现为 E2（学习性 + clean-room 本地验证），公开卡/文档不写 flag/key/地址/序列/目标值。
+- 当前：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 516；eval 133/116；hash 见下轮落库记录；root 65 不转。
