@@ -30,3 +30,15 @@ Frida 回执分开 installed、selfcheck、hits、selfcheck_hits、js_errors、c
 layer_dump stdout 改为 JSON 回执，退出码保留 0/2/3/4。`--out` 可保存回执；旧的人类文本消费者需改为读取 artifacts。只将本次临时目录中、断点命中后生成且长度正确的文件登记为 observed。部分 dump 可交付，但退出 4；未产生的输出路径可能仍有旧文件，不能当作本次证据。`--disasm-machine` 默认 i386:x86-64，其他架构须显式选择；线性反汇编不证明 CFG。
 
 这些工具不会自行决定下一种分析方法或判断目标接受。简单实验无需强制绑定项目状态库。
+
+## 外部运行时 / Wine / 虚拟机 / Windows 宿主（2026-12-25 本机已注册）
+
+| 工具 | 入口 | 用途与边界 |
+|---|---|---|
+| Wine 9.0 + winetricks | `/usr/bin/wine`、`/usr/bin/winetricks`、`/usr/bin/wineserver`；`Xvfb`/`xvfb-run` | WSL 运行 PE 原程序/console oracle（`wine cmd /c echo` 已实测）；用隔离 `WINEPREFIX`，不污染用户 prefix；GUI 需 Xvfb；不把 Wine 行为等同原 Windows |
+| QEMU/KVM | `/usr/bin/qemu-system-x86_64`、`qemu-system-aarch64`、`qemu-img`、`qemu-nbd`、`qemu-user-*`、`/dev/kvm`、OVMF、`swtpm` | 隔离 VM/固件/异架构；KVM 可用优先 `-enable-kvm`；`windows_vm_ctl.py` 走 QEMU HMP；不把本地 VM 当远程目标 |
+| Windows 宿主 VMware | `/usr/local/bin/vmrun` → `vmrun.exe`；已有 Win11/Kali VM；当前 0 运行 | 可 `vmrun list`/按需操作；**未经明确许可不得启动/挂起/停止用户已有 VM**；优先快照；不把 Windows VMware 与 WSL QEMU 混作同一环境 |
+| Windows kernel lab 缓存 | `windows_lab_assets.py` / `windows_vm_ctl.py` | 13 条缓存：PDB/kernel 可用；Win11 ISO 不完整（7.75/8.23GB）、损坏/部分 ISO/WIM/disk 隔离；装 VM 前先重下校验；`swtpm` 已装 |
+| 其它 | `libvirt/virt-install`、`virtiofsd`、`guestfish` 未装（QEMU 直接启动已够用）；Docker 在 WSL 不可用；Android ES3.2 仍需真机/兼容镜像 | 缺失是可选能力，不是“没有 VM 工具” |
+
+工具可用性以 `doctor.py --quick` 与 `analysis-session discover` 实测为准；VM/Wine 结果仍受版本/宿主/原程序差异限制。

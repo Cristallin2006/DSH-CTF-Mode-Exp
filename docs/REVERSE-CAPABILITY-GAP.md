@@ -90,21 +90,21 @@
 ## 附：2026-12-24 游戏 RE/Pwn 深化 Phase A（计数/证据同步）
 
 - `re-triage` NES/Unity 三卡已扩写并 canonical（E1；MAME headless iNES 探针只作环境，未做状态注入）；`pwn-exploit/game-pwn` 扩写并 canonical（E1）；Pwn × Game 交叉边界见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。
-- Pwn catalog **43/67**（8 张新增：heap-fsop、qemu-device、browser-pwn、blind-oracle、tls-callback-psk、leak-finding、two-stage-service、game-pwn）；5 张 >20KB 卡（format-string、heap-techniques、kernel、kernel-bypass、rop-advanced）延后拆分/清理；全库 catalog 124（canonical 67 / legacy 245）；manifest 514；eval 129/112；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`。
+- Pwn catalog **43/67**（8 张新增：heap-fsop、qemu-device、browser-pwn、blind-oracle、tls-callback-psk、leak-finding、two-stage-service、game-pwn）；5 张 >20KB 卡（format-string、heap-techniques、kernel、kernel-bypass、rop-advanced）延后拆分/清理；全库 catalog 124（canonical 67 / legacy 245）；manifest 514；eval 129/112；hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`。
 
 ## 附：2026-12-25 第三轮 UE5 native VM 复盘
 
 - 新增 `re-triage/ue-native-vm-input-generator`（E1→E2：2026-12-25 学习性/重建本地验证，非 clean-room）：L1–L5 分层、完成门槛 vs 最终校验、块表/后继/seed/可逆变换输入生成器、20–30 分钟 L5 闸门；不写题名/WP/flag/key/地址/序列。
 - 第三轮已打通 p.bin→WASM、host/VM、3941 完成门槛、32B→0x30B→34B→FNV；缺 493 块表/后继/seed/四轮变换 → 3941 输入；停止后产物保留；第四轮测试按用户要求暂缓。
-- 当前 `314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 517；eval 135/117；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`。
+- 当前 `314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 517；eval 135/117；hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`。
 
 ## 附：2026-12-25 第四轮（学习性/重建）结果
 
 - 第四轮（WP+同题第三轮产物允许；非 clean-room）约 15 分钟本地解出：Ghidra 反 493 块表/块解释器/四轮变换，恢复 3941 输入，native+WASM harness 完成，34B→FNV 目标匹配，独立 verifier 复现。
 - `ue-native-vm-input-generator` 升 E2（verified-local/version-bound；学习性本地复现；非 clean-room、无平台）；私有明细 `ue-game-route-fourth-run.json`；公开不含 flag/key/地址/序列。
-- 当前 `314/340/249/65`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 517；eval 135/117；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；clean-room 第五轮另记。
+- 当前 `314/340/249/65`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest 517；eval 135/117；hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；clean-room 第五轮另记。
 
 ## 附：2026-12-25 Skill 优化（仅 skill 范围）
 
-- 设计 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)；`tools/cleanroom_audit.py` + `tests/cleanroom-audit.mjs`；`ctf-supervisor` 规则 25、`ctf-mode`、`ue-native-vm-input-generator` §9、`ue-game-route-decoy` §8；eval 135/117；manifest 517；E2 11/E1 58；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`。
+- 设计 [SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)；`tools/cleanroom_audit.py` + `tests/cleanroom-audit.mjs`；`ctf-supervisor` 规则 25、`ctf-mode`、`ue-native-vm-input-generator` §9、`ue-game-route-decoy` §8；eval 135/117；manifest 517；E2 11/E1 58；hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`。
 - 第五轮 clean-room 审计 0 违规；第三轮旧目录枚举命中；E3/L1 16B/泛化延期；不新增泛化卡、不改 E2/E3 边界。

@@ -158,58 +158,58 @@ B1–B4 已将 `ctf-web` 的经典 root 材料转为 31 张 injectable 卡（见
 
 - 既有 2026-12-18 WP pass（commit `2d8388b`）已将 8 道 Web 主链映射到 8 张卡；本轮二次审计新增跨题 `web-decoy-identification`（诱饵/假旗/空壳端点/staging 凭据/错误响应与副作用/载体权限/验收真值），把“绕过类别速查”补入 `waf-allowlist-differentials`，并给 `url-parse-ssrf`、`cloud-ssrf-internal-chains`、`gateway-session-boundary`、`web-auth-config-ci-cache`、`web-parser-trust-and-upload`、`php-unserialize-lifecycle`、`php-ssrf-session-pop`、`web-batch-trust-boundaries`、`web-proxy-internal-binary` 补具体形态；`ctf-web/SKILL.md` 路由行与 `ctf-supervisor` 规则 21 同步。
 - 学习地图与逐题链/绕过/诱饵表见 [WEB-QWB2026-WP-ANALYSIS.md](WEB-QWB2026-WP-ANALYSIS.md)；私有来源/许可/覆盖与 BlindReview 缺口见 `capability-sources/web/qwb2026-wp-sources.yaml`。
-- 当前全库（第三轮后）：314 methods / 340 md / 249 injectable / 65 root；catalog 126（E2 10 / E1 59）；manifest 516；`catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；`ctf-web` 55 injectable + 22 root；eval 133 正 / 116 负。
+- 当前全库（第三轮后）：314 methods / 340 md / 249 injectable / 65 root；catalog 126（E2 10 / E1 59）；manifest 516；`catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；`ctf-web` 55 injectable + 22 root；eval 133 正 / 116 负。
 
 ## 12. 知识库/评测对齐 Step 2（2026-12-24）
 
 - 新增 24 张 canonical sidecar（`capability-sources/web/metadata/`，16 Web + 3 张 GCTF 高难蒸馏 + 5 张 QWB Pwn/Rev），`cdistill build --apply` 合并 catalog（89→113）与 manifest（496→508，补齐 12 张 QWB/迁移卡路径）；canonical 56 / legacy 256。
 - `knowledge-catalog.json` 新增可选字段 `evidence_level`、`scope`、`verification`、`last_reviewed`、`review_after`、`status`；`knowledge.mjs` 校验并在 `search`/`read_reference` 投影；缺失字段表示 legacy/未复核。`cdistill` adapter/测试同步（capability-distillation commit `2d93db5`）。
 - 正式 eval 扩至 **60 正 / 47 负**：Web 覆盖 48 张（32→48），另覆盖 Step 1/2 的 8 张 Pwn/Rev 卡；0 FP；`eval` 在旧 36/34 上无回归。
-- 当前 `catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；Web 仅 `web-tools` 工具入口未入 catalog（低价值，留 legacy）。
+- 当前 `catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；Web 仅 `web-tools` 工具入口未入 catalog（低价值，留 legacy）。
 
 ## 13. 非 Web 域级评测 Step 3（2026-12-24）
 
 - 在 `capability-sources/web/evals.yaml` 新增 Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 域级正例与 confusable negatives（最终保留新增 65 正 / 60 负：Pwn 12/10、Rev 12/10、Crypto 12/10、Misc 11/9、Traffic 6/7、Android 6/7、Attack 6/7）；正式 eval 总计 **125 正 / 107 负**，0 FP，覆盖 111 张卡（Web 48 + 非 Web 63）。
 - 首轮失败归因并修正 aliases：GC-managed-runtime、heap-FSOP、OLLVM、UPX/unpack、Android Manifest、format-string、kernel/kernel-bypass；均为旧卡 tags 稀疏而非 query 特判；`tests/method-library.mjs` 增加域级正/负检索守卫（随 CI）。
 - 覆盖边界：无仓库 forensics 卡；无 iOS/Flutter/ARM64 专卡；Android 仅 4 卡；Crypto/Misc/Traffic/Android/Attack-chain 多数仍 legacy；评测是词法检索，不等于本地解题/平台验证。详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
-- 当前 `catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；`method-index` 312/338/247/65；catalog 113；manifest 508；`cdistill eval` 通过。
+- 当前 `catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；`method-index` 312/338/247/65；catalog 113；manifest 508；`cdistill eval` 通过。
 
 ## 14. 关键机制验证 Step 4（2026-12-24）
 
 - Sourceless 预期 CVE-2025-5263：Firefox 138.0.4 vs 139.0 严格 file 来源策略对照；138 getter 还原 fixture、onerror 仍 `Script error.`；139 无还原；本地 app/IndexedDB→`file://`→XSSI 完整链验证（临时 UTF-16LE 兼容合成目标，原目标恢复）；发现原合成目标因非法标识符码元 U+3234 仅 SyntaxError 的失败边界。
 - Postviewer/SCF：真实 SCF HTTPS 不可达；Chrome 153 + host-resolver-rules + ignore-cert + 本地通配 HTTPS mock shim 加载成功（传输可行性 GO）；完整 shim 协议/PRNG/V8 匹配未做，完整复现暂缓。
 - E2 更新：`xssi-error-prototype-file`、`charset-response-xss`、`java-custom-readobject-gadget` E1→E2；`client-side-scf-salt-race` 保持 E1；`web-class-pollution-flask-perl` 保持 E1（本地暂停）；firmware 补 R1 记录；trap/unicorn 补 R2 route-fixed 记录；catalog E2 9 / E1 47。
-- 详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；当前 `catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`。
+- 详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；当前 `catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`。
 
 ## 15. 领域广度与卡片治理 Step 5（2026-12-24）
 
 - 领域探针：Forensics（profile 级 `ctf-forensics`；自制 ext4 删除文件只读恢复验证）；Traffic（本地 pcap 分诊，gQUIC/TLS/DNS/HTTP/ARP）；Android（本地 APK 静态分诊，native libs/exported activity/cleartext）；Pwn multiarch-2/Rev puzzlepuzzle/Rev-circo/rev-fluffy/iOS 的 go/no-go；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)。
 - 卡片治理：8 张 >20KB 大卡白名单+CI 守卫（不新增超大）；2 张 125B 占位入口扩写；5 张实质卡补失败边界/负对照；工具/入口卡豁免；legacy 256 不变。
 - 旧文档同步：REVERSE-CAPABILITY-GAP 计数（312/247、Rev+Android 67 卡/361.3KB）；WEB-CAPABILITY-GAP 历史快照标注；README 取证边界。
-- 当前 `catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；计数不变（312/338/247/65、catalog 113、manifest 508、eval 125/107）；root 不转。
+- 当前 `catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；计数不变（312/338/247/65、catalog 113、manifest 508、eval 125/107）；root 不转。
 
 ## 16. 游戏 RE 与 Pwn 深化 Phase A（2026-12-24）
 
 - 游戏 RE：`nes-state-analysis`、`unity-runtime-fields`、`unity-scene-exploration`、`game-pwn` 扩写/边界补充并 canonical（E1）；MAME 0.264 headless iNES 载入探针；multiarch-2/puzzlepuzzle go/no-go。
 - Pwn：8 张进 catalog（E1）：heap-fsop、qemu-device、browser-pwn、blind-oracle、tls-callback-psk、leak-finding、two-stage-service、game-pwn；5 张超大/含 WP 引用卡延后拆分/清理；Pwn catalog 35→43/67。
-- 检索/评测：catalog 124（canonical 67 / legacy 245）；manifest 514；eval 129 正/112 负（115 唯一 expect，0 FP）；`catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；无平台验收。
+- 检索/评测：catalog 124（canonical 67 / legacy 245）；manifest 514；eval 129 正/112 负（115 唯一 expect，0 FP）；`catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；无平台验收。
 - 详见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。
 
 ## 17. 路线诱饵卡与监督闸门（2026-12-24，千千的咲 postmortem 后）
 
 - 新增 `re-triage/ue-game-route-decoy`（E1/未本地复现）：UE5 移动游戏路线与路线级诱饵；可读资产/UI/贴图/基础设施成果 vs 目标载荷；p.bin/XtEA/WASM/VM/AES 路线归纳；15/30–45 分钟目标证据闸门；无题名/WP/flag/key/地址。
 - 更新 `ctf-supervisor` 硬规则 22（路线级诱饵与目标证据闸门）与反模式、`ctf-mode` 监管职责、`pwn-exploit/decoy-triage`/`re-dynamic/verification-decoy-triage`/`re-triage/SKILL` 交叉链接；eval 增路线正例与 Web/内核混淆负例。
-- 当前 313 methods / 339 md / 248 injectable / 65 root；catalog 125（E2 10 / E1 58）；manifest 515；eval 131/114（116 唯一 expect，0 FP）；`catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；root 不转；无平台验收。
+- 当前 313 methods / 339 md / 248 injectable / 65 root；catalog 125（E2 10 / E1 58）；manifest 515；eval 131/114（116 唯一 expect，0 FP）；`catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；root 不转；无平台验收。
 
 ## 18. 第三轮 UE5 native VM 复盘与输入生成器卡（2026-12-25）
 
 - 第三轮（73min/315 calls；00:30 截止、00:32 取消；无 flag）：已通 p.bin→WASM、host/VM、3941 完成门槛、32B→0x30B→34B→FNV；缺 493 块表/后继/seed/四轮变换→3941 输入；16 格/按钮 identity 只属 UI 语义层；所有规律序列 FNV 失败；ES3.2 模拟器 blocked。
 - 新增 `re-triage/ue-native-vm-input-generator`（E1）：L1–L5 分层、完成门槛≠最终校验、块表/后继/seed/可逆变换、20–30 分钟 L5 闸门、禁止盲枚举、复用产物、Ghidra/Unicorn 证据；不写题名/WP/flag/key/地址/序列。
 - `ue-game-route-decoy`/`re-triage` 交叉链接；`ctf-supervisor` 规则 24 + 反模式、`ctf-mode` 输入生成器分层；私有 postmortem/ledger；第四轮测试与学习性续做按用户“测试先搁置”暂缓。
-- 当前 `catalog_hash = 12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；314/340/249/65；catalog 126（E2 10/E1 59）；manifest 516；eval 133/116（117 唯一 expect，0 FP）；root 不转；无平台验收。
+- 当前 `catalog_hash = cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；314/340/249/65；catalog 126（E2 10/E1 59）；manifest 516；eval 133/116（117 唯一 expect，0 FP）；root 不转；无平台验收。
 
 ## 19. Skill 优化与 clean-room 审计自动化（2026-12-25）
 
 - 设计文档：[SKILL-OPTIMIZATION-DESIGN-2026-12-25.md](SKILL-OPTIMIZATION-DESIGN-2026-12-25.md)。仅 skill 范围；微信/投递、E3、L1 根因、泛化新样本延期。
 - `tools/cleanroom_audit.py`：工作区清单/symlink 越界、附件 SHA-256、session tool/call 的旧路径/泛扫/WP-web 扫描；跳过 policy 协调工具；self-test 10 fixtures；第五轮 0 违规、第三轮旧目录枚举命中；`tests/cleanroom-audit.mjs` 接入 `run.py`。
-- `ctf-supervisor` 规则 25/反模式、`ctf-mode`、`ue-native-vm-input-generator` §9、`ue-game-route-decoy` §8；eval 135/117（117 唯一 expect，0 FP）；manifest 517；hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；E2 本地/版本绑定不变，E3/L1/泛化仍延期。
+- `ctf-supervisor` 规则 25/反模式、`ctf-mode`、`ue-native-vm-input-generator` §9、`ue-game-route-decoy` §8；eval 135/117（117 唯一 expect，0 FP）；manifest 517；hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；E2 本地/版本绑定不变，E3/L1/泛化仍延期。

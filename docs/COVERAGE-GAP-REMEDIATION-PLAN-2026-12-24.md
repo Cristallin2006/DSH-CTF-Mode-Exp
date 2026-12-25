@@ -59,7 +59,7 @@
 - [x] 正式 eval 扩至 **60 正 / 47 负**（0 FP）：第一批 24 张均有正例；Web 覆盖 32→48 张；旧 36/34 无回归；`cdistill eval` 通过。
 - [x] 未 canonize 的 256 张卡明确列 legacy/后续批次（Web 仅 `web-tools` 工具入口未入 catalog）；不静默遗漏。
 
-**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
+**完成记录（2026-12-24）**：24 张 sidecar + catalog 113 + manifest 508（补齐 12 张 QWB/迁移卡路径）+ eval 60/47；canonical 56 / legacy 256；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；cdistill adapter commit `2d93db5`；目标仓库提交见本轮历史。
 
 **边界**：不要为了数量批量复制旧卡；有 WP 派生/未本地验证的卡必须标 E1/untested/version-bound。
 
@@ -89,7 +89,7 @@
 - [x] 首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 失败均有归因（旧卡 tags 稀疏/近邻词重叠）并用 `ALIASES` 修正后复测；无 query 特判。
 - [x] 覆盖边界写入 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md): forensics 无仓库卡、iOS/Flutter/ARM64 无专卡、Android 仅 4 卡、多数非 Web 卡仍 legacy、词法检索不等于本地验证/平台接受。
 
-**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
+**完成记录（2026-12-24）**：正式 eval 扩至 **125 正 / 107 负**（覆盖 111 张卡：Web 48 + 非 Web 63）；新增域级 65 正/60 负；0 FP；aliases 修正 7 处检索稀疏；`tests/method-library.mjs` 加域级正/负守卫；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；catalog 113 / manifest 508 不变；目标提交见本轮历史；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。
 
 **下一步（Step 4）**：做机制验证与 E2——Sourceless 预期 CVE/XSSI（Firefox 138 Error prototype + Firefox 139 负对照）、Postviewer/SCF mock 可行性；不把域级检索 eval 通过当本地解题证据。
 
@@ -111,7 +111,7 @@
 - [x] Postviewer：真实 SCF HTTPS 不可达；Chrome 153 + host-resolver-rules + ignore-cert + 本地通配 HTTPS mock shim 加载成功（传输可行性 GO）；完整 shim 协议/PRNG/V8 匹配未做 → 完整复现暂缓（no-go for now）。
 - [x] `xssi-error-prototype-file`、`charset-response-xss`、`java-custom-readobject-gadget` E1→E2；`client-side-scf-salt-race` 保持 E1（附带可行性）；`web-class-pollution-flask-perl` 保持 E1；catalog 56 条带证据：**E2 9 / E1 47**；全部标注本地/版本绑定/无平台。
 
-**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
+**完成记录（2026-12-24）**：Sourceless CVE-2025-5263 机制 138/139 对照 + 完整 IndexedDB→file://→XSSI 链本地验证；Postviewer/SCF 传输 mock 可行性探针 + 暂缓结论；3 张卡 E1→E2，1 张保持 E1 并补可行性，catalog E2 9 / E1 47；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；目标提交见本轮历史。
 
 **下一步（Step 5）**：Traffic/Forensics/Android/Attack-chain 深度、Pwn/Rev 缺口（multiarch/Flutter/iOS 等）、卡片治理（>20KB 旧卡/占位卡/legacy 检查）与文档同步；不转 65 root。
 
@@ -140,7 +140,7 @@
 
 ---
 
-**完成记录（2026-12-24）**：领域探针与验证（Forensics 只读恢复、Traffic pcap、Android APK、Pwn multiarch/Rev puzzlepuzzle go-no-go）；卡片治理（8 张超大卡白名单+守卫、2 张 125B 占位扩写、5 张补边界、legacy/工具豁免）；旧文档同步；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)；目标提交见本轮历史。
+**完成记录（2026-12-24）**：领域探针与验证（Forensics 只读恢复、Traffic pcap、Android APK、Pwn multiarch/Rev puzzlepuzzle go-no-go）；卡片治理（8 张超大卡白名单+守卫、2 张 125B 占位扩写、5 张补边界、legacy/工具豁免）；旧文档同步；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)；目标提交见本轮历史。
 
 **下一步（Step 6 续）**：游戏 RE/Pwn 深化 Phase B+（NES 本地注入、glibc 格式化串/堆/FSOP lab、multiarch-2 clean-room、Unity 真实样本、超大 Pwn 卡拆分、内核/QEMU/浏览器实验台）；Traffic/Android/其他领域按备赛价值选做；root 保持 65 不转。
 

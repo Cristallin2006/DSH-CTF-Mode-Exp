@@ -99,5 +99,5 @@
 - 审计实现与真实对照：`python3 tools/cleanroom_audit.py --self-test` → 10 fixtures 全过；第五轮 Solver 275 + lead 305（131 policy 跳过）→ **0 违规**、815 文件/0 symlink、附件 hash 未变；第三轮导出命中 197 条旧路径（196 条自旧工作区 + **1 条旧 triage 目录文件名枚举**，即当时披露的那次），证明审计非空转。报告见私有 `cleanroom-audit-fifth.json`、`cleanroom-audit-third-negative.json`。
 - 规则/卡：`ctf-supervisor` 规则 25 + 反模式；`ctf-mode` clean-room 隔离/审计；`ue-native-vm-input-generator` §9 审计与证据口径；`ue-game-route-decoy` §8 审计要求；审计仍不替代模型记忆隔离证明。
 - 评测/测试：eval **135 正 / 117 负（117 唯一 expect，0 FP）**；新增 `tests/cleanroom-audit.mjs` 并接入 `tests/run.py`（26 组）；`tests/method-library`/`knowledge-library`/`toolchain-registration` 保持通过；本轮提交触发 CI 校验。
-- 当前计数/hash：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest **517**（含 `tools/cleanroom_audit.py`）；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；证据边界不变：E2 本地/版本绑定，E3 真机/平台未做；L1 native-Unicorn 16B 差异、泛化新样本延期。
+- 当前计数/hash：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 11 / E1 58）；manifest **517**（含 `tools/cleanroom_audit.py`）；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；证据边界不变：E2 本地/版本绑定，E3 真机/平台未做；L1 native-Unicorn 16B 差异、泛化新样本延期。
 - 延期登记（不冒充）：E3 需 Android 真机或可用 Windows 模拟器 + 原程序回放/平台；L1 需单独逆向根因；泛化需新样本；微信/桌面投递完全移出本任务。

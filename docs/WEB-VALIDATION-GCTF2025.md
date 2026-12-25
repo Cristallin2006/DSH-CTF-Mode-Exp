@@ -98,23 +98,23 @@ QWB 2026 Web 公开 WP 的二次审计新增跨题 `web-decoy-identification` �
 
 ## 9. 后续：知识库/评测对齐 Step 2（2026-12-24）
 
-第一批 24 张卡（QWB Web 8、web-decoy、GCTF Web 7、Step 1 三张高难蒸馏卡、QWB Pwn/Rev 5）已补 sidecar 并进入 knowledge-catalog（113 条；56 条带 evidence/scope/verification/review/status）；GCTF 7 卡的 E1/E2/scope 已记录（JS Safe/local-lab 为 E2，其余 E1 未本地复现；Sourceless 预期机制仍标 E1/未验证）。eval 扩至 60 正 / 47 负、0 FP；manifest 补齐至 508；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。
+第一批 24 张卡（QWB Web 8、web-decoy、GCTF Web 7、Step 1 三张高难蒸馏卡、QWB Pwn/Rev 5）已补 sidecar 并进入 knowledge-catalog（113 条；56 条带 evidence/scope/verification/review/status）；GCTF 7 卡的 E1/E2/scope 已记录（JS Safe/local-lab 为 E2，其余 E1 未本地复现；Sourceless 预期机制仍标 E1/未验证）。eval 扩至 60 正 / 47 负、0 FP；manifest 补齐至 508；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md](COVERAGE-GAP-REMEDIATION-PLAN-2026-12-24.md)。
 
 ## 10. 后续：非 Web 域级评测 Step 3（2026-12-24）
 
-新增 Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 域级正负例（最终新增 65 正/60 负）；正式 eval 达 **125 正 / 107 负**，0 FP，覆盖 111 张卡；GCTF 7 卡与 Step 1/2 卡无回归。首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 检索失败已用 aliases 修正；`tests/method-library.mjs` 加域级守卫；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。Sourceless 预期 CVE/XSSI、Postviewer/SCF 仍未做机制验证（Step 4）。
+新增 Pwn/Rev/Crypto/Misc/Traffic/Android/Attack-chain 域级正负例（最终新增 65 正/60 负）；正式 eval 达 **125 正 / 107 负**，0 FP，覆盖 111 张卡；GCTF 7 卡与 Step 1/2 卡无回归。首轮 GC/FSOP/OLLVM/UPX/Android Manifest/format-string/kernel 检索失败已用 aliases 修正；`tests/method-library.mjs` 加域级守卫；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [NONWEB-EVAL-2026-12-24.md](NONWEB-EVAL-2026-12-24.md)。Sourceless 预期 CVE/XSSI、Postviewer/SCF 仍未做机制验证（Step 4）。
 
 ## 11. 关键机制验证 Step 4（2026-12-24）
 
 - **Sourceless预期 CVE-2025-5263**：Firefox 138.0.4（Puppeteer 构建）vs 139.0（archive SHA256 校验）；`security.fileuri.strict_origin_policy=true` 下 138 getter 还原 fixture、onerror 仍 `Script error.`；无 getter 负对照无还原；139 无还原。本地 app/IndexedDB→`file://`→XSSI→`/flag.txt` 完整链验证（使用临时 UTF-16LE 兼容合成目标并恢复原目标；原合成目标含非法标识符码元 U+3234 仅 SyntaxError 的边界已记录）。`xssi-error-prototype-file` E1→E2。
 - **Postviewer/SCF**：真实 SCF HTTPS 不可达；Chrome 153 + host-resolver-rules + ignore-cert + 本地通配 HTTPS mock shim 加载成功（传输可行性 GO）；完整 shim 协议/PRNG/V8 匹配未完成，完整复现暂缓；`client-side-scf-salt-race` 保持 E1。
 - **E2 回写**：`charset-response-xss`、`java-custom-readobject-gadget` 由既有本地 run（Lost card-aided、Inspector expected gadget）升级 E2；`class-pollution` 保持 E1（MYTHOS 暂停）；firmware 补 R1、trap/unicorn 补 R2 route-fixed 记录；catalog **E2 9 / E1 47**；全部无平台验收。
-- 详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`。
+- 详见 [MECHANISM-VALIDATION-2026-12-24.md](MECHANISM-VALIDATION-2026-12-24.md)；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`。
 
 ## 12. 后续：领域广度与卡片治理 Step 5（2026-12-24）
 
-GCTF 相关卡在 Step 4/5 保持稳定（E2 9 / E1 47）；Step 5 主要做非 Web 领域探针与卡片治理（Forensics/Traffic/Android 验证；Pwn multiarch/Rev puzzlepuzzle go/no-go；8 张超大卡白名单+守卫、2 张 125B 入口扩写、5 张补边界；旧计数同步）。`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)。
+GCTF 相关卡在 Step 4/5 保持稳定（E2 9 / E1 47）；Step 5 主要做非 Web 领域探针与卡片治理（Forensics/Traffic/Android 验证；Pwn multiarch/Rev puzzlepuzzle go/no-go；8 张超大卡白名单+守卫、2 张 125B 入口扩写、5 张补边界；旧计数同步）。`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [STEP5-BREADTH-GOVERNANCE-2026-12-24.md](STEP5-BREADTH-GOVERNANCE-2026-12-24.md)。
 
 ## 13. 后续：游戏 RE/Pwn 深化 Phase A（2026-12-24）
 
-GCTF 卡 E2 10 / E1 57 保持不变；新增游戏 RE/Pwn canonical 卡与 eval（129/112）；`method-index` hash `12f6b06913ddb132e4d485b719c798eb9c6dac0437d72d51dd048cc26bc0d940`；详见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。
+GCTF 卡 E2 10 / E1 57 保持不变；新增游戏 RE/Pwn canonical 卡与 eval（129/112）；`method-index` hash `cccdbc38c075602945986774e80fdb282102b7e791adabc75ba0ce237a0c57cb`；详见 [GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md](GAME-RE-PWN-DEEPENING-PLAN-2026-12-24.md)。
