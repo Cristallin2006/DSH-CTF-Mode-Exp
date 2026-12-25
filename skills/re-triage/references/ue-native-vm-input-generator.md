@@ -2,7 +2,7 @@
 
 用于 UE 移动游戏已拿到“完成/通关”效果、但真正答案仍校验失败的情况：**输入生成器（input generator）** 是独立于 UI 语义层的一层，常由 native 字节码块表/后继元数据/seed 枚举/可逆变换生成；不要用 UI 格数、按钮绑定、贴图顺序或规律序列去猜输入。相关：[UE 游戏路线与路线级诱饵](ue-game-route-decoy.md)、[Pwn 方向与停损](../../pwn-exploit/references/decoy-triage.md)、[验证假成功/旁路](../../re-dynamic/references/verification-decoy-triage.md)、[Unicorn 仿真](../../re-dynamic/references/unicorn-harness.md)、[Ghidra 工具](../../ghidra-core/SKILL.md)、[状态派生加密 flag](../../re-dynamic/references/state-derived-encrypted-flag.md)。
 
-> 边界：本卡为公开复盘 + 本地失败/进展 postmortem 级路线归纳（E1），未本地解出；不同引擎/版本/保护不同，不能照搬。不写题名、WP 链接、目标值、密钥、地址/偏移或输入序列；只给分层、判别实验与停损。
+> 边界：本卡为公开复盘 + postmortem + 2026-12-25 学习性/重建本地验证（E2：原 artifact 本地复现，允许公开 WP/同题旧产物，**非 clean-room**；无平台验收）；不同引擎/版本/保护不同，不能照搬。不写题名、WP 链接、目标值、密钥、地址/偏移或输入序列；只给分层、判别实验与停损。
 
 ## 1. 五层模型：先把“哪层没通”说清
 
@@ -57,3 +57,9 @@
 - [ ] 是否用最终 oracle 验证恢复的输入，而不是只看“完成/画面”？
 - [ ] 是否复用已有 harness/常量/产物，并设置了 L5 的时间盒/停损？
 - [ ] 是否用 Ghidra/Unicorn 做了真实结构证据，而不是仅凭可见 UI 推断？
+
+## 7. 2026-12-25 学习性/重建本地验证（E2；非 clean-room）
+
+- 在一个允许公开复盘 + 同题既有产物的学习性/重建 run 中，复用已有 harness，用 Ghidra 反编译 native 块解释器/四轮变换，定位块表/后继取模/seed 恢复路径；恢复全部输入并喂入未修改的 native VM+WASM harness；最终密文解密与 FNV 目标一致，独立回放脚本复现；首块检查点与公开复盘一致。
+- 关键核对：公开复盘写的后继取模值与二进制不一致时，以二进制为准（本地反编译看到实际取模值，并核对遍历覆盖全部块）；不要照抄文字数字。
+- 边界：这是学习性/重建本地验证（WP + 同题旧产物允许），**不是 clean-room**；E2 仅指原 artifact 本地复现；无平台/真机验收；clean-room 仍需单独复测。卡面仍不含题名/WP/flag/key/地址/序列。

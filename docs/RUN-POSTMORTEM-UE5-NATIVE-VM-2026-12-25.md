@@ -58,7 +58,7 @@
 - 更新 `ctf-supervisor` 规则 24 + 反模式；`ctf-mode` 增加“输入生成器分层”；`re-triage/SKILL` 增新卡入口。
 - 评测：新增 L5 路线正例 + UI/Web/NES 混淆负例；当前 **133 正 / 116 负（117 唯一 expect，0 FP）**。
 - 私有 postmortem/`src-ue-game-route-third-run` 记录本轮时间线、WP 差距、clean 审计与优化项。
-- 计数：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `ea9661402b12f0e9aa4f46c0cd5b9cb5c92d628387060fedfbf0131335a66d14`；root 不转；无平台验收。
+- 计数：`314 methods / 340 md / 249 injectable / 65 root`；catalog 126（canonical 69 / legacy 245；E2 10 / E1 59）；manifest 516；hash `44e3141b43922c6a3052b263f2b98c8600bf074265e49dd118c68d683a430c82`；root 不转；无平台验收。
 
 ## 6. 下一轮（等测试解禁后）的建议方案
 
@@ -69,3 +69,11 @@
 5. **不再做**：继续 UI 10/16 格/按钮/贴图/模拟器 GPU 的无限投入；无依据 key/序列枚举；重做 p.bin/WASM/VM；把完成画面/资源解出当目标接受。
 
 **当前状态**：本轮只落库卡/规则/文档/评测，**未运行第四轮测试或学习性续做**（按用户“测试先搁置”）；Solver 已停止，产物保留；输入生成器（493 块表/后继/seed/四轮变换）是下一阶段唯一主攻。
+
+## 7. 第四轮：学习性/重建本地验证成功（2026-12-25，E2 但非 clean-room）
+
+- 在用户授权下发布第四轮（学习性/重建 run：允许公开 WP + 同题第三轮产物 + 通用卡；**非 clean-room**）。lead 会话 08:16 启动，Solver 约 08:18–08:29 完成，总计约 15 分钟；Solver 91 steps/96 calls；远低于 60 分钟时间盒。
+- 结果：**本地端到端解出**——Ghidra 反编译定位 493 块表/块解释器/四轮可逆变换/后继取模（实际 `%493`；公开复盘写的 `%501` 与二进制不符，以二进制为准并核对遍历全部 493 块各一次）；起始块/首块检查点与公开复盘一致；恢复全部 3941 个输入（4×4 格号 0..15）；喂入未修改 native VM+WASM harness 后完成，最终 34B 明文通过 FNV-1a 目标；独立 `verify_l5.py` 只读 `sequence.json` 复现完成态/终态/FNV；`solve_l5.py` 不硬编码 flag/序列。flag 与公开 WP 一致，但本地链独立计算。
+- 对比：第三轮约 73 分钟无 flag；第四轮约 15 分钟解出。关键差异：复用 L1–L3（不重做）、唯一主攻 L5、Ghidra 反编译块表/变换、公开 WP 路线校验、不回到 UI/贴图/模拟器支线。
+- 边界：**学习性/重建 run（WP + 同题旧产物允许），不是 clean-room**；无平台/真机验收；因此 `ue-native-vm-input-generator` 仅升为 **E2（本地/原 artifact 复现）**，不写 E3/clean-room 通过；公开文档/卡不写 flag/key/地址/序列；私有明细 `ue-game-route-fourth-run.json` + `src-ue-game-route-fourth-run`。
+- 下一步：另开 **clean-room 第五轮**（仅原始附件 + 通用卡/工具；禁止 WP、第三轮产物/旧 session/脚本；时间盒与 L5 闸门），检验独立能力；当前学习性 run 作为配方/预期 oracle 对照。
