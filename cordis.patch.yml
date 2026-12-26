@@ -7,6 +7,7 @@
       config:
         dshHome: !!js dshHomePath()
         stateRoot: !!js dshHomePath('analysis-state-exp')
+        sharded: true
     - id: analysis-memory
       name: '@cristallin2006/dsh-ctf-mode/analysis-memory'
       config:

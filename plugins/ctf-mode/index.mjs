@@ -31,12 +31,12 @@ export async function apply(ctx,config={}){
       return JSON.stringify(await mode.select(exec.agent,{...args,signal:exec.signal,validate:true}));
     }};
   ctx.effect(()=>ctx.tools.register(tool),'ctf-mode: explicit mode selection');
-  const lookup={name:'method_lookup',description:'Search the experimental CTF method catalog by current observations and optional tags/skills. Returns ranked method cards with skill/reference paths, injectable (true only for references/*.md), why they matched, summaries, headings and catalog_hash. Each call atomically replaces the session lookup receipt; pass only injectable skill/reference pairs from the latest result to the Solver skill_plan, and every planned reference must be covered by that receipt. Root-level method files cannot be injected; adjust observations or skills and search again when no injectable result matches. It does not read the private WP case ledger, run target tools, start workers, or grant permissions.',
-    parameters:{type:'object',properties:{observations:string,tags:strings,skills:strings,limit:{type:'integer',minimum:1,maximum:12}},required:['observations'],additionalProperties:false},
+  const lookup={name:'method_lookup',description:'Search the experimental CTF method catalog by current observations and optional tags/skills. Returns ranked method cards with skill/reference paths, injectable (true only for references/*.md), why they matched, summaries, headings and catalog_hash (auto-reloaded when method-index.json changes on disk). By default each call atomically replaces the session lookup receipt; set merge_prior=true within the same route revision to union injectable hits across 2-3 multi-domain queries. Pass only injectable skill/reference pairs covered by the active receipt to the Solver skill_plan. Root-level method files cannot be injected; adjust observations or skills and search again when no injectable result matches. It does not read the private WP case ledger, run target tools, start workers, or grant permissions.',
+    parameters:{type:'object',properties:{observations:string,tags:strings,skills:strings,limit:{type:'integer',minimum:1,maximum:12},merge_prior:{type:'boolean'}},required:['observations'],additionalProperties:false},
     output:{schema:{type:'string'},render(_args,value){return [{type:'text',text:value}];}},
     async execute(args,exec){
       const result=searchMethods(args);
-      if(isMain(exec?.agent))mode.recordMethodLookup(exec.agent,result);
+      if(isMain(exec?.agent))mode.recordMethodLookup(exec.agent,result,{mergePrior:args.merge_prior===true});
       return JSON.stringify(result);
     }};
   ctx.effect(()=>ctx.tools.register(lookup),'ctf-mode: method catalog lookup');

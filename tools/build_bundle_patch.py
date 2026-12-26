@@ -37,6 +37,7 @@ def host_rows() -> str:
       config:
         dshHome: !!js dshHomePath()
         stateRoot: !!js dshHomePath('analysis-state-exp')
+        sharded: true
     - id: analysis-memory
       name: '{PACKAGE}/analysis-memory'
       config:
@@ -94,7 +95,8 @@ def ctf_preset(standard: str) -> str:
         "\n            config:"
         "\n              enabled: true"
         "\n              mode: supervised"
-        "\n              presetId: ctf-exp\n"
+        "\n              presetId: ctf-exp"
+        "\n              receiptRoot: !!js dshHomePath('analysis-state-exp')\n"
     )
     return body
 

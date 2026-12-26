@@ -10,11 +10,18 @@ not flow there automatically.
 
 ## What is included
 
-- `plugins/ctf-mode/`: fixed `supervised` preset support, host skill/plan gates, `method_lookup`,
-  strict method-source receipts, and supervisor route delivery.
+- `plugins/state-pool.mjs`: per-`stateRoot` shared SQLite connection pool (`DatabaseSync` handle
+  deduplication across Node plugins, `SAVEPOINT`-safe nested transactions, idle shard checkpoint &
+  eviction) plus per-task (`tasks/<task>/state.sqlite3`) and unbound per-session
+  (`sessions/sid-*.sqlite3`) database sharding (`sharded: true` in `hooks-claude-code`).
+- `plugins/ctf-mode/`: fixed `supervised` preset support, host skill/plan gates, `method_lookup`
+  (with automatic `method-index.json` `mtime/size` hot-reload and `merge_prior` multi-domain receipt
+  union), persisted `route-receipts/<session>.json` and `method-receipts/<session>.json`, and
+  supervisor route delivery.
 - `plugins/analysis-orchestration/`: continuable single-Solver orchestration with task/run reopen,
   target-generation refresh, dead-host takeover, older work-epoch reattachment
-  (`reopen options={work|epoch}`), and event/decision supervision.
+  (`reopen options={work|epoch}`), `dsh_ctf` coordinator allowlist across `enabled`/`paused` runs,
+  and event/decision supervision.
 - `plugins/ctf-topology/`: host-side exploration map for primary-Solver tool events, generic
   intent/attempt/observation DAG with bounded action labels, conservative Web/Reverse/Artifact
   adapters, isolated `topology-state-exp` storage, immutable node kinds and edge kind/endpoints,
@@ -31,6 +38,11 @@ not flow there automatically.
 - `method-library/COMPLETENESS.md`: generated coverage report.
 - `skills/`: all method cards, including the 24 WP-derived additions.
 - `tools/build_method_library.py`: rebuild the catalog and coverage report.
+- `tools/sync_method_pipeline.py`: one-command method index rebuild, `adapter.yaml` hash sync, and
+  `cdistill` build/lint/eval pipeline runner.
+- `tools/migrate_state_shards.py`: split a legacy monolithic `state.sqlite3` into per-task and
+  per-session shards with optional global table pruning.
+- `tools/dsh_exp_rpc.py`: experimental profile loopback RPC inspection helper.
 - `tools/dsh2`: launcher for the `ctf-mod-exp` profile (default port 3081).
 
 ## Profile setup
@@ -97,8 +109,14 @@ bundle), the receipt is written atomically to
   **latest** lookup's injectable matches. The skill name in `skill_plan` must match the returned
   pair (`skill:reference`).
 - Zero injectable hits, root-level-only cards, stale route revisions and partially grounded plans
-  are denied. Each new lookup atomically replaces the previous receipt, and re-selecting the
-  route clears it.
+  are denied. By default each new lookup atomically replaces the previous receipt (pass
+  `merge_prior: true` within the same `route_revision` to union multi-domain lookup matches), and
+  re-selecting the route with a changed plan clears it.
+- Route selections are also persisted to `analysis-state-exp/route-receipts/<session>.json` and
+  restored automatically after host restarts or idle agent disposal; `dsh_ctf` remains callable on
+  `enabled`/`paused` coordinator tasks so restarts cannot deadlock route recovery.
+- `method-library/method-index.json` is monitored by file `mtime` and `size`, hot-reloading updated
+  cards and `catalog_hash` on the next `method_lookup` without requiring a host restart.
 - The gate applies to `dsh_orchestration` `add`, `set_skills`, and `followup` when a
   `skill_plan` is supplied. It does not gate the supervisor's own `dsh_ctf select` plan, loading
   of an already admitted plan, automatic `skill-materials.json` required references, or a
@@ -112,17 +130,18 @@ items.
 
 ## Tests
 
-The current regression contains 24 synthetic groups and 3 native DSH groups:
+The current regression contains 29 synthetic groups and 3 native DSH groups:
 
 ```sh
-python3 tests/run.py                       # 24 synthetic groups
+python3 tests/run.py                       # 29 synthetic groups
 DSH_NATIVE_PACKAGE_ROOT="$(npm root -g)/@deepseek-ai/dsh" \
   python3 tests/run.py --native            # + skill delivery, read-only collaboration, reopen lifecycle
 ```
 
 The native lifecycle test exercises `finish → add target generation → reopen → followup` and
 confirms that the original continuable child resumes with its history and produces
-`result_revision=2`. The synthetic suite covers method receipt persistence, zero-hit/stale-route
+`result_revision=2`. The synthetic suite covers per-task SQLite sharding & `StatePool` sharing,
+post-restart route/receipt recovery & hot-reload, method receipt persistence, zero-hit/stale-route
 rejection, partially grounded plans, Windows kernel card retrieval and topology identity conflicts. The current package version
 is `0.8.0-exp.10`; recent changes are recorded under Unreleased in `CHANGELOG.md`.
 

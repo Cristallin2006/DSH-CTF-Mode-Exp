@@ -19,8 +19,10 @@ function object(v,keys,name){if(!v||typeof v!=='object'||Array.isArray(v)||Objec
 function refs(v=[]){if(!Array.isArray(v)||v.length>32)throw Error('Invalid evidence_refs');return [...new Set(v.map(x=>text(x,'evidence ref',300)))].sort();}
 const optional=(v,n,max=2000)=>v===undefined||v===''?'':text(v,n,max);
 export function basis(store,r){
-  const task=JSON.parse(store.q('SELECT data FROM tasks WHERE id=?',r.task).data);
-  return {...(r.decision_premises?.length?{premises:premiseBasis(store,r.task,r.decision_premises)}:{}),epoch:r.epoch,goal:task.goal??null,constraints:task.constraints??{},targets:store.targets(r.task),works:workDigest(store,r)};
+  return store.withTask(r.task,()=>{
+    const task=JSON.parse(store.q('SELECT data FROM tasks WHERE id=?',r.task).data);
+    return {...(r.decision_premises?.length?{premises:premiseBasis(store,r.task,r.decision_premises)}:{}),epoch:r.epoch,goal:task.goal??null,constraints:task.constraints??{},targets:store.targets(r.task),works:workDigest(store,r)};
+  });
 }
 export class Resolution {
   constructor(engine){this.e=engine;this.issues=new IssueSets(engine);}
@@ -58,18 +60,20 @@ export class Resolution {
     this.e.store.event(r,null,'decision_delivery',{signature:v.signature,state:v.delivery.state});
   }
   validateRefs(r,values){
-    const s=this.e.store;
-    for(const ref of values){
-      const m=/^work:([^@]+)@(\d+)$/.exec(ref);
-      if(m){const w=s.work(r.task,m[1]);if(w.result_external)s.fullResult(w);if(w.epoch!==r.epoch||Number(m[2])!==(w.result_revision??0)||!w.result||packed(r.targets)!==packed(s.targets(r.task)))throw Error('Stale or absent work evidence: '+ref);continue;}
-      if(ref.startsWith('record:')&&s.q("SELECT name FROM sqlite_master WHERE name='records'")){
-        const row=s.q('SELECT data FROM records WHERE task=? AND id=?',r.task,ref.slice(7));
-        if(row){const d=JSON.parse(row.data);if(d.target&&!s.targets(r.task).some(t=>t.id===d.target&&t.generation===d.generation))throw Error('Record evidence target generation is stale');continue;}
+    return this.e.store.withTask(r.task,()=>{
+      const s=this.e.store;
+      for(const ref of values){
+        const m=/^work:([^@]+)@(\d+)$/.exec(ref);
+        if(m){const w=s.work(r.task,m[1]);if(w.result_external)s.fullResult(w);if(w.epoch!==r.epoch||Number(m[2])!==(w.result_revision??0)||!w.result||packed(r.targets)!==packed(s.targets(r.task)))throw Error('Stale or absent work evidence: '+ref);continue;}
+        if(ref.startsWith('record:')&&s.q("SELECT name FROM sqlite_master WHERE name='records'")){
+          const row=s.q('SELECT data FROM records WHERE task=? AND id=?',r.task,ref.slice(7));
+          if(row){const d=JSON.parse(row.data);if(d.target&&!s.targets(r.task).some(t=>t.id===d.target&&t.generation===d.generation))throw Error('Record evidence target generation is stale');continue;}
+        }
+        throw Error('Evidence must reference existing same-task record:ID or current work:ID@RESULT_REVISION');
       }
-      throw Error('Evidence must reference existing same-task record:ID or current work:ID@RESULT_REVISION');
-    }
+    });
   }
-  resolve(r,expected,input){return this.e.store.tx(()=>this.resolveInside(r,expected,input));}
+  resolve(r,expected,input){return this.e.store.tx(()=>this.resolveInside(r,expected,input),r.task);}
   resolveInside(r,expected,input){
     const e=this.e;object(input,Object.keys(resolutionSchema.properties),'resolution');
     const value={decision:input.decision,goal_status:input.goal_status,summary:text(input.summary,'resolution summary',4000),completion_scope:optional(input.completion_scope,'completion scope'),evidence_refs:refs(input.evidence_refs),recheck_at:input.recheck_at??null};
@@ -85,7 +89,7 @@ export class Resolution {
     const inspect=u=>{issueCount++;inScope ||= u.disposition!=='out_of_scope';if(u.work){if(e.store.work(r.task,u.work).epoch!==r.epoch)throw Error('Unresolved work reference outside current epoch');covered.add(u.work);}this.validateRefs(r,u.evidence_refs);};
     for(const u of value.unresolved)inspect(u);
     if(value.issue_set)for(const row of this.issues.rows(r,v))inspect(JSON.parse(row.data));
-    for(const row of e.store.db.prepare("SELECT id FROM orch_work WHERE task=? AND epoch=? AND json_extract(data,'$.state')='needs_more_evidence'").iterate(r.task,r.epoch))if(!covered.has(row.id))throw Error('Keep needs_more_evidence work explicit in unresolved: '+row.id);
+    for(const row of e.store.dbFor(r.task).prepare("SELECT id FROM orch_work WHERE task=? AND epoch=? AND json_extract(data,'$.state')='needs_more_evidence'").iterate(r.task,r.epoch))if(!covered.has(row.id))throw Error('Keep needs_more_evidence work explicit in unresolved: '+row.id);
     this.validateRefs(r,value.evidence_refs);
     if(value.decision==='complete'){
       if(value.goal_status!=='fulfilled'||!value.completion_scope||!value.evidence_refs.length||inScope||e.store.hasStates(r,[...live,'pending','returned']))throw Error('Completion needs fulfilled goal, explicit delivery scope, evidence and no unresolved in-scope work');

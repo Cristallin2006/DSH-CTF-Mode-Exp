@@ -1,28 +1,67 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync, statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
-const INDEX_PATH = fileURLToPath(new URL('../../method-library/method-index.json', import.meta.url));
-const CATALOG_HASH = createHash('sha256').update(readFileSync(INDEX_PATH)).digest('hex');
+const DEFAULT_INDEX_PATH = fileURLToPath(new URL('../../method-library/method-index.json', import.meta.url));
 const STOP = new Set([
   'the','and','for','with','from','that','this','into','when','then','use','used','using','are','was','were','not','can','may','will','should',
   'skill','skills','references','reference','md','of','to','in','on','a','an','is','be','by','or','as','at','it','if','after','before','about','file','files','方法','使用','用于',
 ]);
-let cached = null;
 
-function index() {
-  if (!cached) {
-    const raw = JSON.parse(readFileSync(INDEX_PATH, 'utf8'));
-    cached = raw.methods.map(entry => ({
+const caches = new Map();
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// 2-char pure-alphanumeric ASCII tokens (like gc, id, ue, df, ac, tf, vm, db)
+// frequently appear inside unrelated English words; require non-alphanumeric
+// boundaries for them while preserving calibrated scoring on longer terms.
+function makeTermMatcher(term) {
+  if (/^[a-z0-9]{2}$/.test(term)) {
+    const re = new RegExp(`(^|[^a-z0-9])${escapeRegex(term)}(?=$|[^a-z0-9])`);
+    return text => re.test(text);
+  }
+  return text => text.includes(term);
+}
+
+function loadIndex(indexPath = DEFAULT_INDEX_PATH) {
+  const stat = statSync(indexPath);
+  const prev = caches.get(indexPath);
+  if (prev && prev.mtimeMs === stat.mtimeMs && prev.size === stat.size) {
+    return prev;
+  }
+  const buf = readFileSync(indexPath);
+  const catalogHash = createHash('sha256').update(buf).digest('hex');
+  const raw = JSON.parse(buf.toString('utf8'));
+  let totalTextLen = 0;
+  const entries = raw.methods.map(entry => {
+    const lowerText = entry.text.toLowerCase();
+    totalTextLen += lowerText.length;
+    return {
       ...entry,
       _title: entry.title.toLowerCase(),
       _tags: entry.tags.join(' ').toLowerCase(),
       _summary: (entry.summary || '').toLowerCase(),
-      _text: entry.text.toLowerCase(),
+      _text: lowerText,
+      _textLen: lowerText.length,
       _headings: [...entry.text.matchAll(/^#{1,6}\s+(.+)$/gm)].slice(0, 24).map(match => match[1].trim()),
-    }));
-  }
-  return cached;
+    };
+  });
+  const avgTextLen = entries.length ? totalTextLen / entries.length : 1;
+  const next = {
+    mtimeMs: stat.mtimeMs,
+    size: stat.size,
+    catalogHash,
+    entries,
+    avgTextLen,
+  };
+  caches.set(indexPath, next);
+  return next;
+}
+
+export function currentCatalogHash(indexPath = DEFAULT_INDEX_PATH) {
+  return loadIndex(indexPath).catalogHash;
 }
 
 export function tokenize(value) {
@@ -49,18 +88,21 @@ export function tokenize(value) {
   return out;
 }
 
-export function searchMethods({observations = '', tags = [], skills = [], limit = 8} = {}) {
+export function searchMethods({observations = '', tags = [], skills = [], limit = 8, indexPath = DEFAULT_INDEX_PATH} = {}) {
   if (typeof observations !== 'string' || !observations.trim()) throw Error('method_lookup requires non-empty observations');
   if (!Array.isArray(tags) || tags.some(tag => typeof tag !== 'string')) throw Error('method_lookup tags must be strings');
   if (!Array.isArray(skills) || skills.some(skill => typeof skill !== 'string')) throw Error('method_lookup skills must be strings');
   const requested = Math.max(1, Math.min(12, Number.isInteger(limit) ? limit : 8));
+  const loaded = loadIndex(indexPath);
   const terms = tokenize(observations + ' ' + tags.join(' '));
-  const entries = index().filter(entry => skills.length === 0 || skills.includes(entry.skill));
+  const matchers = new Map(terms.map(term => [term, makeTermMatcher(term)]));
+  const entries = loaded.entries.filter(entry => skills.length === 0 || skills.includes(entry.skill));
   const documentFrequency = new Map();
   for (const term of terms) {
+    const matchTerm = matchers.get(term);
     let count = 0;
     for (const entry of entries) {
-      if (entry._title.includes(term) || entry._tags.includes(term) || entry._summary.includes(term) || entry._text.includes(term)) count++;
+      if (matchTerm(entry._title) || matchTerm(entry._tags) || matchTerm(entry._summary) || matchTerm(entry._text)) count++;
     }
     documentFrequency.set(term, count);
   }
@@ -71,11 +113,12 @@ export function searchMethods({observations = '', tags = [], skills = [], limit 
     for (const term of terms) {
       const df = documentFrequency.get(term) || 0;
       if (df === 0) continue;
+      const matchTerm = matchers.get(term);
       const idf = Math.log(1 + (entries.length - df + 0.5) / (df + 0.5));
-      const inTitle = entry._title.includes(term);
-      const inTags = entry._tags.includes(term);
-      const inSummary = entry._summary.includes(term);
-      const inText = entry._text.includes(term);
+      const inTitle = matchTerm(entry._title);
+      const inTags = matchTerm(entry._tags);
+      const inSummary = matchTerm(entry._summary);
+      const inText = matchTerm(entry._text);
       if (inTitle) score += 8 * idf;
       if (inTags) score += 4 * idf;
       if (inSummary) score += 2 * idf;
@@ -102,7 +145,7 @@ export function searchMethods({observations = '', tags = [], skills = [], limit 
     tagHints: tags,
     skillHints: skills,
     matches: matches.slice(0, requested),
-    catalog_hash: CATALOG_HASH,
-    note: 'Pass only injectable references (references/*.md) in the Solver skill_plan; every planned reference must come from the latest injectable lookup result. Root-level method files are retained for discovery but cannot be injected. This tool does not read the private WP case ledger, start workers, or grant permissions.',
+    catalog_hash: loaded.catalogHash,
+    note: 'Pass only injectable references (references/*.md) in the Solver skill_plan; every planned reference must come from the latest injectable lookup result (or merged multi-domain receipt via merge_prior=true). Root-level method files are retained for discovery but cannot be injected. This tool does not read the private WP case ledger, start workers, or grant permissions.',
   };
 }

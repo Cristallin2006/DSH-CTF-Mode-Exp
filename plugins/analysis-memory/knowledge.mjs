@@ -76,13 +76,13 @@ export class Knowledge {
       if(d.status!==undefined&&!catalogStatuses.includes(d.status))throw Error('Invalid catalog status');
     }
     this.catalog=c.cards;
-    store.db.exec('CREATE TABLE IF NOT EXISTS mem_method_entries(id TEXT PRIMARY KEY,project TEXT NOT NULL,task TEXT NOT NULL,head INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS mem_method_project ON mem_method_entries(project);CREATE TABLE IF NOT EXISTS mem_method_revisions(id TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(id,revision))');
-    const version=store.q("SELECT value FROM mem_meta WHERE key='method-library'");if(version&&version.value!=='1')throw Error('Unsupported method library version');
-    store.run("INSERT OR IGNORE INTO mem_meta VALUES('method-library','1')");
+    store.globalDb.exec('CREATE TABLE IF NOT EXISTS mem_method_entries(id TEXT PRIMARY KEY,project TEXT NOT NULL,task TEXT NOT NULL,head INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS mem_method_project ON mem_method_entries(project);CREATE TABLE IF NOT EXISTS mem_method_revisions(id TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(id,revision))');
+    const version=store.globalDb.prepare("SELECT value FROM mem_meta WHERE key='method-library'").get();if(version&&version.value!=='1')throw Error('Unsupported method library version');
+    store.globalDb.prepare("INSERT OR IGNORE INTO mem_meta VALUES('method-library','1')").run();
   }
   project(actor,task,write=false){const owner=this.s.own(actor,task,write);return hash(fs.realpathSync(owner.workspace));}
   row(actor,task,id){
-    const project=this.project(actor,task),r=this.s.q('SELECT e.task,r.data FROM mem_method_entries e JOIN mem_method_revisions r ON r.id=e.id AND r.revision=e.head WHERE e.id=? AND e.project=?',id,project);
+    const project=this.project(actor,task),r=this.s.globalDb.prepare('SELECT e.task,r.data FROM mem_method_entries e JOIN mem_method_revisions r ON r.id=e.id AND r.revision=e.head WHERE e.id=? AND e.project=?').get(id,project);
     if(!r)unavailable();const d=JSON.parse(r.data);if(d.state!=='published'&&r.task!==task&&d.state!=='retired')unavailable();return d;
   }
   sourceState(d){
@@ -94,29 +94,28 @@ export class Knowledge {
     const card=plain(input)?Object.fromEntries(cardFields.filter(k=>k in input).map(k=>[k,input[k]])):input;
     if(!fields(input,cardFields)||!fields(card,cardFields)||Object.keys(card).length!==cardFields.length||!string(card.title,512)||!cardFields.filter(k=>k!=='title').every(k=>list(card[k]))||!['signals','preconditions','procedure','verification','failure_boundaries'].every(k=>card[k].length>0)||Buffer.byteLength(json(card))>48000||!string(o.redaction_note))throw Error('Invalid method card: preserve conditions, procedure, verification and failure boundaries; card is limited to 48 KiB per write, never truncated');
     if(s.sensitive(json(card)+'\n'+o.redaction_note))throw Error('Sensitive method card refused; explicitly redact first');
-    return s.tx(()=>{
+    return s.pool.tx(s.globalDb,()=>{
       const source=s.get(actor,task,o.record_id);
       if(source.revision!==o.record_revision||source.kind!=='method_candidate'||source.review_state!=='reviewed'||source.applicability!=='current')throw Error('Use the current reviewed method_candidate');
       const sourceRef={task,id:source.id,revision:source.revision};
       const id='method-'+hash(json({project,source:sourceRef,card,redaction_note:o.redaction_note}));
-      if(s.q('SELECT id FROM mem_method_entries WHERE id=?',id)){const old=this.row(actor,task,id);return {id,revision:old.revision,state:old.state,authority};}
+      if(s.globalDb.prepare('SELECT id FROM mem_method_entries WHERE id=?').get(id)){const old=this.row(actor,task,id);return {id,revision:old.revision,state:old.state,authority};}
       const at=new Date().toISOString(),d={id,revision:1,state:'draft',card,redaction_note:o.redaction_note,source:sourceRef,created_at:at,updated_at:at};
-      s.run('INSERT INTO mem_method_entries VALUES(?,?,?,1)',id,project,task);s.run('INSERT INTO mem_method_revisions VALUES(?,1,?)',id,json(d));s.audit(task,actor,'method-draft',{id,revision:1});return {id,revision:1,state:'draft',authority};
+      s.globalDb.prepare('INSERT INTO mem_method_entries VALUES(?,?,?,1)').run(id,project,task);s.globalDb.prepare('INSERT INTO mem_method_revisions VALUES(?,1,?)').run(id,json(d));s.audit(task,actor,'method-draft',{id,revision:1});return {id,revision:1,state:'draft',authority};
     });
   }
   review(actor,task,o){
     const s=this.s;this.project(actor,task,true);if(!string(o.reason))throw Error('Review reason required');
-    return s.tx(()=>{
+    return s.pool.tx(s.globalDb,()=>{
       const d=this.row(actor,task,o.id);if(d.revision!==o.expected_revision)throw Error('Method revision conflict');
-      const owner=s.q('SELECT task FROM mem_method_entries WHERE id=?',d.id).task;
+      const owner=s.globalDb.prepare('SELECT task FROM mem_method_entries WHERE id=?').get(d.id).task;
       if(o.decision==='publish'){
         if(d.state!=='draft'||owner!==task)throw Error('Only the originating task can publish this draft');
         const source=s.get(actor,task,d.source.id);
         if(this.sourceState(d)!=='current'||source.details.redaction_status!=='reviewed')throw Error('Source changed or redaction review missing; create a corrected draft');
-        // Validate original evidence again; publication never imports it into the project card.
         for(const ref of [...source.evidence_refs,...(source.details.input_refs??[])]){
           const src=s.verifySource(s.sourceRow(task,ref.source_id));
-          if(!s.q('SELECT source FROM mem_reads WHERE task=? AND actor=? AND source=? AND sha256=?',task,actor,src.id,src.sha256))throw Error('Read original source before method publication');
+          if(!s.withTask(task,()=>s.q('SELECT source FROM mem_reads WHERE task=? AND actor=? AND source=? AND sha256=?',task,actor,src.id,src.sha256)))throw Error('Read original source before method publication');
         }
       }else if(o.decision==='reject'){
         if(d.state!=='draft'||owner!==task)throw Error('Only the originating task can reject its draft');
@@ -125,7 +124,7 @@ export class Knowledge {
       }else throw Error('Invalid method review');
       if(s.sensitive(o.reason))throw Error('Sensitive review reason refused');
       const next={...d,revision:d.revision+1,state:{publish:'published',reject:'rejected',retire:'retired'}[o.decision],review_reason:o.reason,updated_at:new Date().toISOString()};
-      s.run('INSERT INTO mem_method_revisions VALUES(?,?,?)',d.id,next.revision,json(next));s.run('UPDATE mem_method_entries SET head=? WHERE id=?',next.revision,d.id);s.audit(task,actor,'method-'+o.decision,{id:d.id,revision:next.revision});return {id:d.id,revision:next.revision,state:next.state,authority};
+      s.globalDb.prepare('INSERT INTO mem_method_revisions VALUES(?,?,?)').run(d.id,next.revision,json(next));s.globalDb.prepare('UPDATE mem_method_entries SET head=? WHERE id=?').run(next.revision,d.id);s.audit(task,actor,'method-'+o.decision,{id:d.id,revision:next.revision});return {id:d.id,revision:next.revision,state:next.state,authority};
     });
   }
   async reference(id,skills){
@@ -161,7 +160,7 @@ export class Knowledge {
     if(o.kind!=='reference'){
       const project=this.project(actor,task);
       // Stream all scoped heads: no latest-N scan window can erase old relevant methods.
-      const statement=this.s.db.prepare('SELECT e.task,r.data FROM mem_method_entries e JOIN mem_method_revisions r ON r.id=e.id AND r.revision=e.head WHERE e.project=? ORDER BY e.id');
+      const statement=this.s.globalDb.prepare('SELECT e.task,r.data FROM mem_method_entries e JOIN mem_method_revisions r ON r.id=e.id AND r.revision=e.head WHERE e.project=? ORDER BY e.id');
       const sourceStates=new Map();
       for(const row of statement.iterate(project)){
         const d=JSON.parse(row.data);if(d.state!=='published'&&!(o.include_history&&(d.state==='retired'||row.task===task)))continue;

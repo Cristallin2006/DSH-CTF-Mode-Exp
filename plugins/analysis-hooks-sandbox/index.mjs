@@ -7,6 +7,7 @@ import {dshImport} from '../native-deps.mjs';
 import {actions as ACTIONS,parameters,validate,contract} from './session-contract.mjs?revision=1.1.2';
 import {NativeJobs} from './native-jobs.mjs?revision=1.1.1';
 import {HookReadiness} from './hook-readiness.mjs?revision=1.1.3';
+import {enableShardingMarker} from '../state-pool.mjs';
 
 const bridge=await dshImport('@deepseek-ai/dsh-hooks-claude-code');
 const {createUserMessage}=await dshImport('@deepseek-ai/dsh-llm');
@@ -24,6 +25,7 @@ export async function apply(ctx,config){
   const state=path.resolve(config.stateRoot || path.join(root,'analysis-state'));
   fs.mkdirSync(state,{recursive:true,mode:0o700});
   if(fs.realpathSync(state)!==state)throw new Error('analysis-state must be a real directory inside DSH_HOME');
+  if(config.sharded===true)enableShardingMarker(state);
   const pluginRoot=fs.realpathSync(config.pluginRoot || path.join(packageRoot,'dsh-hooks'));
   const configPath=config.configPath || path.join(pluginRoot,'hooks.json');
   const python='/usr/bin/python3';

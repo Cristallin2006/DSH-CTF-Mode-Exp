@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import time
 import uuid
@@ -60,14 +61,26 @@ def principal(value):
     return value
 
 
+def _task_db_path(state,task):
+    base=Path(state)
+    if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}',task) and task not in ('.','..'):
+        safe=task
+    else:
+        safe='task-'+hashlib.sha256(task.encode('utf-8')).hexdigest()[:32]
+    shard=base/'tasks'/safe/'state.sqlite3'
+    return shard if shard.is_file() else base/'state.sqlite3'
+
+
 def binding(config,p,launch=False):
     p=principal(p)
     realm=config['realms'].get(p['realm'])
     if not realm:raise ValueError('Scope unavailable')
     state=Path(realm).resolve(strict=True)
-    con=sqlite3.connect((state/'state.sqlite3').as_uri()+'?mode=ro',uri=True,timeout=3)
+    gcon=sqlite3.connect((state/'state.sqlite3').as_uri()+'?mode=ro',uri=True,timeout=3)
+    tpath=_task_db_path(state,p['task'])
+    con=gcon if tpath==state/'state.sqlite3' else sqlite3.connect(tpath.as_uri()+'?mode=ro',uri=True,timeout=3)
     try:
-        owner=con.execute('SELECT task FROM sessions WHERE id=?',(p['owner'],)).fetchone()
+        owner=gcon.execute('SELECT task FROM sessions WHERE id=?',(p['owner'],)).fetchone()
         row=con.execute('SELECT data FROM tasks WHERE id=?',(p['task'],)).fetchone()
         if not owner or owner[0]!=p['task'] or not row:raise ValueError('Scope unavailable')
         task=json.loads(row[0])
@@ -95,19 +108,27 @@ def binding(config,p,launch=False):
                 row=con.execute('SELECT MAX(generation) FROM targets WHERE task=? AND id=?',(p['task'],target['id'])).fetchone()
                 if not row or row[0]!=target['generation']:raise ValueError('Target basis is stale')
         return state
-    finally:con.close()
+    finally:
+        if con is not gcon:con.close()
+        gcon.close()
 
 
 def task_still_running(state,p):
     """Worker follows task/target invalidation, not the model's idle state."""
     try:
+        gpath=Path(state)/'state.sqlite3'
+        tpath=_task_db_path(state,p['task'])
         # mode=rw permits SQLite's own hot-journal recovery after a metadata
         # writer crashes. SQL remains query-only; never create or edit tasks.
-        with closing(sqlite3.connect((Path(state)/'state.sqlite3').as_uri()+'?mode=rw',uri=True,timeout=1)) as con:
+        with closing(sqlite3.connect(gpath.as_uri()+'?mode=rw',uri=True,timeout=1)) as gcon:
+            gcon.execute('PRAGMA query_only=ON')
+            if gcon.execute('SELECT task FROM sessions WHERE id=?',(p['owner'],)).fetchone()!=(p['task'],):return False
+        # mode=rw permits SQLite's own hot-journal recovery after a metadata
+        # writer crashes. SQL remains query-only; never create or edit tasks.
+        with closing(sqlite3.connect(tpath.as_uri()+'?mode=rw',uri=True,timeout=1)) as con:
             con.execute('PRAGMA query_only=ON')
             row=con.execute('SELECT data FROM tasks WHERE id=?',(p['task'],)).fetchone()
             if not row or json.loads(row[0])['status']!='running':return False
-            if con.execute('SELECT task FROM sessions WHERE id=?',(p['owner'],)).fetchone()!=(p['task'],):return False
             for t in p['targets']:
                 if con.execute('SELECT MAX(generation) FROM targets WHERE task=? AND id=?',(p['task'],t['id'])).fetchone()!=(t['generation'],):return False
             if p['role']=='solver':
@@ -123,7 +144,7 @@ def task_still_running(state,p):
 
 def register_job(state,p,job,status):
     # Only additive lifecycle metadata; no task/work/target mutation.
-    with closing(sqlite3.connect(Path(state)/'state.sqlite3',timeout=5)) as con, con:
+    with closing(sqlite3.connect(_task_db_path(state,p['task']),timeout=5)) as con, con:
         con.execute('CREATE TABLE IF NOT EXISTS analysis_native_jobs(id TEXT PRIMARY KEY,task TEXT NOT NULL,owner TEXT NOT NULL,data TEXT NOT NULL)')
         key='re-owner:'+job['registry']+':'+job['id']
         data={'kind':'re_owner','registry':job['registry'],'job_id':job['id'],'status':status,

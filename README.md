@@ -62,9 +62,10 @@
 
 - **收尾后唤醒原 Solver**：`analysis_session complete` 可通过 `transition status=running, data={reopen:true, summary:"..."}` 显式重开；`dsh_orchestration reopen` 可在同一 epoch 恢复 `finished`/`disabled` run，刷新当前目标代次并重绑 objective。旧宿主已消失时自动接管；若此前 `enable` 已替换 run，可用 `reopen options={work:"原workID"}` 切回原 Solver 所在 epoch。随后 `followup` 原 work 会唤醒同一 child 并保留历史与证据，`result_revision` 随之递增；`enable` 仍创建新 epoch。
 - **两阶段任务建议**：第一阶段交付后不要提前 `finish`/`complete`，review/adopted 后直接 `followup`；确需收尾或遇到服务重启时，再按 reopen 路径恢复原 Solver，不要让 `enable` 换 epoch。
-- **严格方法来源门**：`method_lookup` 返回 `catalog_hash`；每次查询生成回执并原子替换旧回执，落盘到 `analysis-state-exp/method-receipts/<session>.json`。Solver `skill_plan` 中每个显式 `references/*.md` 必须来自最新一次 lookup 的 injectable 结果；零可注入命中、仅根目录卡、旧 route revision 或部分缺失都会被拒绝。主会话 `dsh_ctf select`、已准入计划的加载、`skill-materials.json` 自动必需引用和 Solver 运行中按需 `skill` 加载不受影响；“无匹配时任意使用基础方法卡”的旧回退不再成立。
+- **按任务/按会话 SQLite 分片与单连接池**：实验 profile 默认启用 `sharded: true`，将任务级表（`tasks`、`records`、`events`、`orch_*`、`mem_*`）隔离到 `analysis-state-exp/tasks/<task>/state.sqlite3`，未绑定任务的会话早期 hook 事件写入 `sessions/sid-*.sqlite3`，全局库仅保留跨任务路由、租约、控制与方法记忆索引；新增 `plugins/state-pool.mjs` 在同进程多插件间共享单一 `DatabaseSync` 连接（嵌套事务自动降级 `SAVEPOINT`、空闲分片自动 checkpoint 回收），并提供 `tools/migrate_state_shards.py` 平滑拆分历史单库。
+- **严格方法来源门、多域合并与索引热重载**：`method_lookup` 返回 `catalog_hash` 并按 `method-index.json` 的 `mtime/size` 自动热重载（无需重启宿主即可加载新卡）；每次查询落盘到 `analysis-state-exp/method-receipts/<session>.json`（同一 `route_revision` 内可传 `merge_prior: true` 合并跨技能域回执），路由状态同步持久化至 `route-receipts/<session>.json` 且协调器在 `enabled`/`paused` 状态放行 `dsh_ctf`，消除宿主重启后的路由死锁。Solver `skill_plan` 中每个显式 `references/*.md` 必须来自最新回执的 injectable 结果；零可注入命中、仅根目录卡、旧 route revision 或部分缺失都会被拒绝。
 - **拓扑身份不变量**：同 key 的 node `kind` 与 edge 的 `kind/src/dst` 不可静默修改；review 更新增加 revision 冲突保护，避免并发覆盖。
-- **验证与未完成项**：当前回归 24 组合成测试 + 3 组原生 DSH 验收通过；原生测试覆盖 `finish → 新增目标 → reopen → followup` 唤醒原 child 且 `result_revision=2`。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建仍未实现。
+- **验证与未完成项**：当前回归 29 组合成测试 + 3 组原生 DSH 验收通过；原生测试覆盖 `finish → 新增目标 → reopen → followup` 唤醒原 child 且 `result_revision=2`。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建仍未实现。
 
 ## 快速开始
 
@@ -172,7 +173,7 @@ flowchart LR
 - skill 和记忆不增加执行权限；工具成功、结果被采纳与原目标接受分别判断。可选 HTTP 控制器的覆盖范围见[运行边界](docs/ARCHITECTURE.md#能力边界与已知限制)。
 - 方法来源门只校验 Solver 计划中显式声明的 `references`；已准入计划的加载、`skill-materials.json` 自动必需引用和 Solver 运行中按需 `skill` 调用不受回执门限制。`dispatch` 对旧 work 的重新准入、显式 no-hit fallback/override、拓扑迁移与投影重建尚未实现。
 
-本地验证使用合成输入与确定性模型适配器，不调用真实模型或靶场。当前回归为 24 组合成测试 + 3 组原生 DSH 验收（共 27 组）；运行需要 Python 3.10+ 和 Node.js 24+：
+本地验证使用合成输入与确定性模型适配器，不调用真实模型或靶场。当前回归为 29 组合成测试 + 3 组原生 DSH 验收（共 32 组）；运行需要 Python 3.10+ 和 Node.js 24+：
 
 ```bash
 python3 tests/run.py

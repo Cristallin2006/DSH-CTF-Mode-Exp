@@ -124,7 +124,8 @@ def plan(home, mode, preset=None, ctf_mode='auto', native=False, native_root=Non
     if not isinstance(manifest, list) or not all(isinstance(rel, str) for rel in manifest):
         raise ValueError('Invalid public install manifest')
     for rel in manifest:
-        if not any(rel.startswith(folder + '/') for folder in folders) and not (preset == 'ctf' and rel == 'tools/ctf.py'):
+        shared_plugin_dep = mode == 'full' and rel in ('plugins/native-deps.mjs', 'plugins/state-pool.mjs')
+        if not shared_plugin_dep and not any(rel.startswith(folder + '/') for folder in folders) and not (preset == 'ctf' and rel == 'tools/ctf.py'):
             continue
         relative = Path(rel)
         if relative.is_absolute() or '..' in relative.parts:
@@ -167,22 +168,37 @@ def plan(home, mode, preset=None, ctf_mode='auto', native=False, native_root=Non
             if not destination(home, rel).exists() or destination(home, rel).read_bytes() != data}
 
 
-def active_work(home):
-    if (home / 'analysis-state').is_symlink():
-        raise ValueError('Symlink state directory refused')
-    path = home / 'analysis-state/state.sqlite3'
-    if not path.exists():
-        return 0
-    if path.is_symlink():
-        raise ValueError('Symlink state database refused')
+def _count_active_in_db(db_path: Path) -> int:
     count = 0
-    with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=2)) as con:
+    with closing(sqlite3.connect(db_path.as_uri() + '?mode=ro', uri=True, timeout=2)) as con:
         tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for table, field in [('orch_work', 'state'), ('analysis_native_jobs', 'status')]:
             if table in tables:
                 count += con.execute(f"SELECT COUNT(*) FROM {table} WHERE json_extract(data,'$.{field}') IN ('launching','running','stopping','cleanup_unknown')").fetchone()[0]
         if 'mem_work' in tables:
             count += con.execute("SELECT COUNT(*) FROM mem_work WHERE state='running'").fetchone()[0]
+    return count
+
+
+def active_work(home):
+    state_dir = home / 'analysis-state'
+    if state_dir.is_symlink():
+        raise ValueError('Symlink state directory refused')
+    path = state_dir / 'state.sqlite3'
+    if not path.exists():
+        return 0
+    if path.is_symlink():
+        raise ValueError('Symlink state database refused')
+    count = _count_active_in_db(path)
+    with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=2)) as con:
+        tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'task_shards' in tables:
+            for (rel_path,) in con.execute('SELECT rel_path FROM task_shards'):
+                shard = state_dir / rel_path
+                if shard.is_symlink():
+                    raise ValueError('Symlink shard database refused')
+                if shard.is_file():
+                    count += _count_active_in_db(shard)
     return count
 
 

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""DSH analysis state, v1. Standard library; SQLite owns atomic state and events."""
+"""DSH analysis state, v1. Standard library; SQLite owns atomic state and events.
+
+Supports per-task SQLite sharding (<STATE>/tasks/<task>/state.sqlite3) and
+per-session unbound scratch event logs (<STATE>/sessions/<sid>.sqlite3) when
+<STATE>/sharding.json is present (or when a task shard already exists), while
+remaining 100% compatible with legacy single-DB fixtures.
+"""
 import argparse
 import hashlib
 import json
@@ -15,7 +21,7 @@ import time
 import uuid
 from contextlib import contextmanager
 
-VERSION = '1.0.9'
+VERSION = '1.1.0'
 ROOT = Path(os.environ.get('DSH_HOME', str(Path.home() / '.dsh')))
 STATE = Path(os.environ.get('DSH_ANALYSIS_STATE', str(ROOT / 'analysis-state')))
 TRANSITIONS = {
@@ -30,40 +36,218 @@ TRANSITIONS = {
     'complete': {'running'}, 'cancelled': set(),
 }
 
+BASE_SCHEMA_SQL = '''
+CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, task TEXT, cwd TEXT);
+CREATE TABLE IF NOT EXISTS targets (task TEXT, id TEXT, generation INTEGER, data TEXT,
+                                  PRIMARY KEY(task,id,generation));
+CREATE TABLE IF NOT EXISTS artifacts (hash TEXT PRIMARY KEY, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, task TEXT, kind TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, key TEXT UNIQUE, ts REAL,
+                                 session TEXT, task TEXT, kind TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS leases (resource TEXT PRIMARY KEY, task TEXT, owner TEXT,
+                                  token TEXT NOT NULL, expires REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS resources (id TEXT PRIMARY KEY, task TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS reminders (key TEXT PRIMARY KEY, signature TEXT, ts REAL);
+'''
+
+GLOBAL_INDEX_SQL = '''
+CREATE TABLE IF NOT EXISTS task_shards (
+    task TEXT PRIMARY KEY,
+    rel_path TEXT NOT NULL,
+    status TEXT NOT NULL,
+    owner TEXT,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS child_routes (
+    child TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    task TEXT NOT NULL,
+    work TEXT,
+    owner TEXT,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS child_routes_task ON child_routes(task);
+CREATE TABLE IF NOT EXISTS orch_run_index (
+    task TEXT PRIMARY KEY,
+    owner TEXT NOT NULL,
+    state TEXT NOT NULL,
+    epoch TEXT,
+    host TEXT,
+    updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS orch_run_index_owner ON orch_run_index(owner);
+'''
+
+
 def packed(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True)
 
-@contextmanager
-def database():
-    STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
-    con = sqlite3.connect(STATE / 'state.sqlite3', timeout=8)
+
+def is_sharded(state_dir=None):
+    base = Path(state_dir) if state_dir is not None else STATE
+    if os.environ.get('DSH_STATE_SHARDED') == '1':
+        return True
+    return (base / 'sharding.json').is_file()
+
+
+def safe_task_id(task):
+    if not isinstance(task, str) or not task or len(task) > 200:
+        raise ValueError('invalid task id')
+    if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', task) and task not in ('.', '..'):
+        return task
+    return 'task-' + hashlib.sha256(task.encode('utf-8')).hexdigest()[:32]
+
+
+def shard_rel_path(task):
+    return f'tasks/{safe_task_id(task)}/state.sqlite3'
+
+
+def shard_db_path(task, state_dir=None):
+    base = Path(state_dir) if state_dir is not None else STATE
+    return base / shard_rel_path(task)
+
+
+def session_scratch_db_path(sid, state_dir=None):
+    base = Path(state_dir) if state_dir is not None else STATE
+    digest = hashlib.sha256(sid.encode('utf-8')).hexdigest()[:32]
+    return base / 'sessions' / f'sid-{digest}.sqlite3'
+
+
+def task_has_shard(task, state_dir=None):
+    if not task:
+        return False
+    return shard_db_path(task, state_dir).is_file()
+
+
+def _open_sqlite(db_file, *, extra_ddl='', synchronous='FULL', write_tx=True):
+    db_file = Path(db_file)
+    db_file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    stamp = db_file.parent / f'.{db_file.name}.schema-v110.ok'
+    need_init = not db_file.is_file() or not stamp.is_file()
+    con = sqlite3.connect(db_file, timeout=8)
     con.row_factory = sqlite3.Row
-    con.execute('PRAGMA journal_mode=WAL')
-    con.execute('PRAGMA synchronous=FULL')
-    con.executescript('''
-    CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, data TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, task TEXT, cwd TEXT);
-    CREATE TABLE IF NOT EXISTS targets (task TEXT, id TEXT, generation INTEGER, data TEXT,
-                                      PRIMARY KEY(task,id,generation));
-    CREATE TABLE IF NOT EXISTS artifacts (hash TEXT PRIMARY KEY, data TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, task TEXT, kind TEXT, data TEXT);
-    CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, key TEXT UNIQUE, ts REAL,
-                                     session TEXT, task TEXT, kind TEXT, data TEXT);
-    CREATE TABLE IF NOT EXISTS leases (resource TEXT PRIMARY KEY, task TEXT, owner TEXT,
-                                      token TEXT NOT NULL, expires REAL NOT NULL);
-    CREATE TABLE IF NOT EXISTS resources (id TEXT PRIMARY KEY, task TEXT, data TEXT);
-    CREATE TABLE IF NOT EXISTS reminders (key TEXT PRIMARY KEY, signature TEXT, ts REAL);
-    ''')
-    con.commit()
-    con.execute('BEGIN IMMEDIATE')
+    con.execute('PRAGMA busy_timeout=8000')
+    if need_init:
+        con.execute('PRAGMA journal_mode=WAL')
+        con.execute(f'PRAGMA synchronous={synchronous}')
+        con.executescript(BASE_SCHEMA_SQL + extra_ddl)
+        con.commit()
+        try:
+            stamp.write_text(VERSION + '\n', encoding='utf-8')
+        except OSError:
+            pass
+    else:
+        con.execute(f'PRAGMA synchronous={synchronous}')
+    if write_tx:
+        con.execute('BEGIN IMMEDIATE')
+    return con
+
+
+@contextmanager
+def database(task=None, *, create_shard=False, write_tx=True, synchronous='FULL'):
+    """Open either the per-task shard DB (when task is sharded or create_shard=True)
+    or the global registry DB (<STATE>/state.sqlite3).
+    """
+    STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if task and (create_shard or task_has_shard(task)):
+        target_file = shard_db_path(task)
+        extra_ddl = ''
+    else:
+        target_file = STATE / 'state.sqlite3'
+        extra_ddl = GLOBAL_INDEX_SQL
+    con = _open_sqlite(target_file, extra_ddl=extra_ddl, synchronous=synchronous, write_tx=write_tx)
     try:
         yield con
-        con.commit()
+        if write_tx:
+            con.commit()
     except BaseException:
-        con.rollback()
+        if write_tx:
+            try:
+                con.rollback()
+            except sqlite3.Error:
+                pass
         raise
     finally:
         con.close()
+
+
+@contextmanager
+def global_database(*, write_tx=True, synchronous='NORMAL'):
+    STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    con = _open_sqlite(STATE / 'state.sqlite3', extra_ddl=GLOBAL_INDEX_SQL, synchronous=synchronous, write_tx=write_tx)
+    try:
+        yield con
+        if write_tx:
+            con.commit()
+    except BaseException:
+        if write_tx:
+            try:
+                con.rollback()
+            except sqlite3.Error:
+                pass
+        raise
+    finally:
+        con.close()
+
+
+@contextmanager
+def session_scratch_database(sid, *, write_tx=True):
+    STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    con = _open_sqlite(session_scratch_db_path(sid), extra_ddl='', synchronous='NORMAL', write_tx=write_tx)
+    try:
+        yield con
+        if write_tx:
+            con.commit()
+    except BaseException:
+        if write_tx:
+            try:
+                con.rollback()
+            except sqlite3.Error:
+                pass
+        raise
+    finally:
+        con.close()
+
+
+def resolve_session_task(sid, cwd=None):
+    """Look up (and lightly register if needed) session->task in global registry.
+    Also resolves Solver/memory child sessions via child_routes.
+    """
+    global_path = STATE / 'state.sqlite3'
+    task = None
+    need_upsert = True
+    if global_path.is_file() and (STATE / '.state.sqlite3.schema-v110.ok').is_file():
+        try:
+            ro = sqlite3.connect(global_path.as_uri() + '?mode=ro', uri=True, timeout=4)
+            ro.row_factory = sqlite3.Row
+            try:
+                row = ro.execute('SELECT task, cwd FROM sessions WHERE id=?', (sid,)).fetchone()
+                if row is not None:
+                    task = row['task']
+                    if row['cwd'] == cwd:
+                        need_upsert = False
+                if not task:
+                    crow = ro.execute('SELECT task FROM child_routes WHERE child=?', (sid,)).fetchone()
+                    if crow is not None:
+                        task = crow['task']
+            finally:
+                ro.close()
+        except sqlite3.Error:
+            need_upsert = True
+    if need_upsert:
+        with global_database(write_tx=True, synchronous='NORMAL') as gcon:
+            gcon.execute('INSERT INTO sessions(id,cwd) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET cwd=excluded.cwd',
+                         (sid, cwd))
+            row = gcon.execute('SELECT task FROM sessions WHERE id=?', (sid,)).fetchone()
+            task = row[0] if row else None
+            if not task:
+                crow = gcon.execute('SELECT task FROM child_routes WHERE child=?', (sid,)).fetchone()
+                if crow:
+                    task = crow[0]
+    return task
+
 
 def get_task(con, task):
     row = con.execute('SELECT data FROM tasks WHERE id=?', (task,)).fetchone()
@@ -71,12 +255,15 @@ def get_task(con, task):
         raise ValueError('unknown task: ' + str(task))
     return json.loads(row[0])
 
+
 def save_task(con, task, data):
     con.execute('UPDATE tasks SET data=? WHERE id=?', (packed(data), task))
+
 
 def event(con, kind, data, session='', task=None, key=None):
     con.execute('INSERT OR IGNORE INTO events(key,ts,session,task,kind,data) VALUES(?,?,?,?,?,?)',
                 (key, time.time(), session, task, kind, packed(data)))
+
 
 def load_data(args):
     value = Path(args.file).read_text(encoding='utf-8') if getattr(args, 'file', None) else args.data
@@ -84,6 +271,7 @@ def load_data(args):
     if not isinstance(data, dict):
         raise ValueError('data must be a JSON object')
     return data
+
 
 def valid_target(con, task, target, generation):
     row = con.execute('SELECT MAX(generation) FROM targets WHERE task=? AND id=?', (task, target)).fetchone()
@@ -193,7 +381,7 @@ def orchestration_basis(con, task, run):
             'targets': targets, 'works': works}
 
 
-def require_orchestration_resolution(con, task):
+def _require_orchestration_resolution_on(con, task):
     if not con.execute("SELECT 1 FROM sqlite_master WHERE name='orch_runs'").fetchone():
         return
     row = con.execute('SELECT data FROM orch_runs WHERE task=?', (task,)).fetchone()
@@ -267,6 +455,14 @@ def require_orchestration_resolution(con, task):
     for ref in resolution['evidence_refs']: validate_ref(ref)
 
 
+def require_orchestration_resolution(con, task):
+    # If caller opened global database() with 0 args while task lives in a shard, redirect transparently.
+    if task_has_shard(task) and not con.execute('SELECT 1 FROM tasks WHERE id=?', (task,)).fetchone():
+        with database(task, write_tx=False) as shard_con:
+            return _require_orchestration_resolution_on(shard_con, task)
+    return _require_orchestration_resolution_on(con, task)
+
+
 def process_identity(pid):
     try:
         raw = Path('/proc') / str(pid) / 'stat'
@@ -278,20 +474,21 @@ def process_identity(pid):
     except (OSError, IndexError):
         return None
 
-def inspect_status(con, task):
+
+def inspect_status(con, task, leases_con=None):
     data = get_task(con, task)
-    def rows(table):
-        return [dict(x) for x in con.execute('SELECT * FROM ' + table + ' WHERE task=?', (task,))]
+    def rows(c, table):
+        return [dict(x) for x in c.execute('SELECT * FROM ' + table + ' WHERE task=?', (task,))]
     resources = reconcile_resources(con, task)
-    leases = rows('leases')
+    leases = rows(leases_con or con, 'leases')
     for item in leases:
         item['expired'] = item['expires'] <= time.time()
-    targets = rows('targets')
+    targets = rows(con, 'targets')
     for item in targets:
         item['data'] = json.loads(item['data'])
         latest = con.execute('SELECT MAX(generation) FROM targets WHERE task=? AND id=?', (task, item['id'])).fetchone()[0]
         item['current'] = item['generation'] == latest
-    records = rows('records')
+    records = rows(con, 'records')
     for item in records:
         item['data'] = json.loads(item['data'])
     result = {'task': data, 'targets': targets, 'resources': resources, 'leases': leases, 'records': records}
@@ -302,6 +499,7 @@ def inspect_status(con, task):
             result['orchestration_decision'] = {'state': review.get('state', 'pending'), 'current': review.get('basis') == orchestration_basis(con, task, run),
                                                'resolution': review.get('resolution'), 'delivery': review.get('delivery'), 'authority': 'coordinator assessment, not verified goal completion'}
     return result
+
 
 def reconcile_resources(con, task):
     resources = [dict(x) for x in con.execute('SELECT * FROM resources WHERE task=?', (task,))]
@@ -317,6 +515,7 @@ def reconcile_resources(con, task):
                 event(con, 'resource-observed-inactive', {'id': item['id'], 'pid': pid}, task=task)
         item['data'] = data
     return resources
+
 
 def active_resource_count(con, task, exclude=None):
     return sum(item['id'] != exclude and item['data'].get('status') == 'active' for item in reconcile_resources(con, task))
@@ -335,43 +534,190 @@ def require_native_jobs_stopped(con, task, target=None):
         if (target is None or data.get('target_id') == target or data.get('kind') == 're_owner' and any(t['id'] == target for t in data.get('target_basis', []))) and data.get('status') in ('launching', 'running', 'stopping', 'cleanup_unknown'):
             raise ValueError('native job cleanup unconfirmed; use owning host analysis_session lifecycle entry before changing task/target')
 
+
 def check_lease(con, resource, task, owner, token):
     row = con.execute('SELECT * FROM leases WHERE resource=?', (resource,)).fetchone()
     if not row or row['task'] != task or row['owner'] != owner or row['token'] != token or row['expires'] <= time.time():
         raise ValueError('write lease absent, expired, or owned by another actor')
     return row
 
+
+def _health_report():
+    sharded = is_sharded()
+    with global_database(write_tx=False) as gcon:
+        g_integrity = gcon.execute('PRAGMA quick_check').fetchone()[0]
+        counts = {table: gcon.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0]
+                  for table in ('tasks', 'sessions', 'events', 'records', 'leases', 'resources')}
+        last_event_at = gcon.execute('SELECT MAX(ts) FROM events').fetchone()[0]
+        shard_rows = gcon.execute('SELECT task, rel_path, status FROM task_shards').fetchall()
+        legacy_task_ids = {r[0] for r in gcon.execute('SELECT id FROM tasks')}
+    bad_shards = []
+    shard_count = 0
+    for srow in shard_rows:
+        stask = srow['task']
+        spath = STATE / srow['rel_path']
+        if not spath.is_file():
+            bad_shards.append(f'{stask}:missing')
+            continue
+        shard_count += 1
+        try:
+            scon = sqlite3.connect(spath.as_uri() + '?mode=ro', uri=True, timeout=3)
+            try:
+                if srow['status'] == 'running':
+                    chk = scon.execute('PRAGMA quick_check').fetchone()[0]
+                    if chk != 'ok':
+                        bad_shards.append(f'{stask}:{chk}')
+                if stask not in legacy_task_ids:
+                    counts['tasks'] += scon.execute('SELECT COUNT(*) FROM tasks').fetchone()[0]
+                counts['events'] += scon.execute('SELECT COUNT(*) FROM events').fetchone()[0]
+                counts['records'] += scon.execute('SELECT COUNT(*) FROM records').fetchone()[0]
+                counts['resources'] += scon.execute('SELECT COUNT(*) FROM resources').fetchone()[0]
+                ts = scon.execute('SELECT MAX(ts) FROM events').fetchone()[0]
+                if ts is not None and (last_event_at is None or ts > last_event_at):
+                    last_event_at = ts
+            finally:
+                scon.close()
+        except sqlite3.Error as exc:
+            bad_shards.append(f'{stask}:{exc}')
+    ok = g_integrity == 'ok' and not bad_shards
+    integrity = 'ok' if ok else (g_integrity if g_integrity != 'ok' else '; '.join(bad_shards))
+    return {
+        'status': 'ok' if ok else 'degraded',
+        'integrity': integrity,
+        'state': str(STATE),
+        'runtime_version': VERSION,
+        'sharded': sharded or shard_count > 0,
+        'shard_count': shard_count,
+        'counts': counts,
+        'last_event_at': last_event_at,
+    }
+
+
+def _list_tasks():
+    out = []
+    seen = set()
+    with global_database(write_tx=False) as gcon:
+        shard_rows = gcon.execute('SELECT task, rel_path FROM task_shards ORDER BY created_at ASC').fetchall()
+        legacy_rows = [json.loads(r[0]) for r in gcon.execute('SELECT data FROM tasks')]
+    for srow in shard_rows:
+        spath = STATE / srow['rel_path']
+        if not spath.is_file():
+            continue
+        scon = sqlite3.connect(spath.as_uri() + '?mode=ro', uri=True, timeout=3)
+        try:
+            row = scon.execute('SELECT data FROM tasks WHERE id=?', (srow['task'],)).fetchone()
+            if row:
+                seen.add(srow['task'])
+                out.append(json.loads(row[0]))
+        finally:
+            scon.close()
+    for item in legacy_rows:
+        if item.get('id') not in seen:
+            out.append(item)
+    return out
+
+
 def execute(args):
     if args.command == 'discover':
         return discover(args)
     if args.command == 'guard':
         return guard(args)
-    with database() as con:
-        task = getattr(args, 'task', None)
-        if args.command == 'init':
-            task = args.id or uuid.uuid4().hex
-            data = {'id': task, 'goal': args.goal, 'status': 'running', 'created_at': time.time(),
-                    'constraints': load_data(args), 'checkpoint': {}, 'schema_version': 1}
+    if args.command == 'health':
+        return _health_report()
+    if args.command == 'list':
+        return _list_tasks()
+
+    if args.command == 'init':
+        task = args.id or uuid.uuid4().hex
+        now = time.time()
+        data = {'id': task, 'goal': args.goal, 'status': 'running', 'created_at': now,
+                'constraints': load_data(args), 'checkpoint': {}, 'schema_version': 1}
+        cwd_str = str(Path.cwd())
+        if is_sharded():
+            with global_database(write_tx=True) as gcon:
+                if gcon.execute('SELECT 1 FROM task_shards WHERE task=?', (task,)).fetchone() or gcon.execute('SELECT 1 FROM tasks WHERE id=?', (task,)).fetchone():
+                    raise ValueError('task already exists: ' + str(task))
+                if args.session:
+                    existing = gcon.execute('SELECT task FROM sessions WHERE id=?', (args.session,)).fetchone()
+                    if existing and existing[0] and existing[0] != task:
+                        raise ValueError('session already bound; use bind to explicitly reassign')
+                    gcon.execute('INSERT INTO sessions(id,task,cwd) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET task=excluded.task,cwd=excluded.cwd',
+                                 (args.session, task, cwd_str))
+                gcon.execute('INSERT INTO task_shards(task,rel_path,status,owner,created_at,updated_at) VALUES(?,?,?,?,?,?)',
+                             (task, shard_rel_path(task), 'running', args.session, now, now))
+            with database(task, create_shard=True) as scon:
+                scon.execute('INSERT INTO tasks VALUES(?,?)', (task, packed(data)))
+                if args.session:
+                    scon.execute('INSERT INTO sessions(id,task,cwd) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET task=excluded.task,cwd=excluded.cwd',
+                                 (args.session, task, cwd_str))
+                event(scon, 'task-created', data, args.session or '', task)
+            return data
+        with database() as con:
             con.execute('INSERT INTO tasks VALUES(?,?)', (task, packed(data)))
             if args.session:
                 existing = con.execute('SELECT task FROM sessions WHERE id=?', (args.session,)).fetchone()
                 if existing and existing[0] and existing[0] != task:
                     raise ValueError('session already bound; use bind to explicitly reassign')
                 con.execute('INSERT INTO sessions(id,task,cwd) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET task=excluded.task',
-                            (args.session, task, str(Path.cwd())))
+                            (args.session, task, cwd_str))
             event(con, 'task-created', data, args.session or '', task)
             return data
-        if args.command == 'health':
-            integrity = con.execute('PRAGMA quick_check').fetchone()[0]
-            return {'status': 'ok' if integrity == 'ok' else 'degraded', 'integrity': integrity,
-                    'state': str(STATE), 'runtime_version': VERSION,
-                    'counts': {table: con.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0]
-                               for table in ('tasks', 'sessions', 'events', 'records', 'leases', 'resources')},
-                    'last_event_at': con.execute('SELECT MAX(ts) FROM events').fetchone()[0]}
-        if args.command == 'list':
-            return [json.loads(row[0]) for row in con.execute('SELECT data FROM tasks')]
+
+    task = getattr(args, 'task', None)
+    sharded_task = task_has_shard(task)
+
+    if args.command == 'bind':
+        cwd_str = str(Path.cwd())
+        if sharded_task or is_sharded():
+            with global_database(write_tx=True) as gcon:
+                old = gcon.execute('SELECT task FROM sessions WHERE id=?', (args.session,)).fetchone()
+                old_task = old[0] if old else None
+            if old_task and old_task != task:
+                with database(old_task, write_tx=False) as old_con:
+                    require_native_jobs_stopped(old_con, old_task)
+            with database(task) as scon:
+                get_task(scon, task)
+                scon.execute('INSERT INTO sessions(id,task,cwd) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET task=excluded.task,cwd=excluded.cwd',
+                             (args.session, task, cwd_str))
+                event(scon, 'session-bound', {}, args.session, task)
+            with global_database(write_tx=True) as gcon:
+                gcon.execute('INSERT INTO sessions(id,task,cwd) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET task=excluded.task,cwd=excluded.cwd',
+                             (args.session, task, cwd_str))
+                gcon.execute('UPDATE task_shards SET owner=?, updated_at=? WHERE task=?', (args.session, time.time(), task))
+            return {'bound': args.session, 'task': task}
+
+    if args.command == 'lease' and sharded_task:
+        if args.ttl <= 0:
+            raise ValueError('ttl must be positive')
+        with database(task, write_tx=False) as scon:
+            t_data = get_task(scon, task)
+        with global_database(write_tx=True) as gcon:
+            row = gcon.execute('SELECT * FROM leases WHERE resource=?', (args.resource,)).fetchone()
+            if args.action == 'acquire':
+                if t_data['status'] != 'running':
+                    raise ValueError('only running tasks acquire leases')
+                if row and row['expires'] > time.time():
+                    raise ValueError('resource already leased; renew with its current token')
+                token = uuid.uuid4().hex
+                gcon.execute('INSERT OR REPLACE INTO leases VALUES(?,?,?,?,?)',
+                             (args.resource, task, args.owner, token, time.time() + args.ttl))
+            else:
+                check_lease(gcon, args.resource, task, args.owner, args.token)
+                token = args.token
+                if args.action == 'release':
+                    gcon.execute('DELETE FROM leases WHERE resource=?', (args.resource,))
+                else:
+                    gcon.execute('UPDATE leases SET expires=? WHERE resource=?', (time.time() + args.ttl, args.resource))
+        with database(task) as scon:
+            event(scon, 'lease-' + args.action, {'resource': args.resource, 'owner': args.owner}, task=task)
+        return {'resource': args.resource, 'token': token, 'action': args.action}
+
+    with database(task) as con:
         get_task(con, task)
         if args.command == 'status':
+            if sharded_task:
+                with global_database(write_tx=False) as gcon:
+                    return inspect_status(con, task, leases_con=gcon)
             return inspect_status(con, task)
         if args.command == 'bind':
             old = con.execute('SELECT task FROM sessions WHERE id=?', (args.session,)).fetchone()
@@ -384,6 +730,7 @@ def execute(args):
         if args.command in ('checkpoint', 'transition'):
             data = get_task(con, task)
             checkpoint = load_data(args)
+            status_changed = False
             if args.command == 'transition':
                 if args.status != 'running':
                     require_native_jobs_stopped(con, task)
@@ -407,11 +754,16 @@ def execute(args):
                     raise ValueError('unresolved objective remains; save checkpoint and pause/block as appropriate')
                 if args.status == 'complete':
                     require_orchestration_resolution(con, task)
+                status_changed = data['status'] != args.status
                 data['status'] = args.status
             data['checkpoint'] = checkpoint
             data['updated_at'] = time.time()
             save_task(con, task, data)
             event(con, args.command, checkpoint, task=task)
+            if sharded_task and status_changed:
+                with global_database(write_tx=True) as gcon:
+                    gcon.execute('UPDATE task_shards SET status=?, updated_at=? WHERE task=?',
+                                 (data['status'], data['updated_at'], task))
             return data
         if args.command == 'target':
             require_native_jobs_stopped(con, task, args.id)
@@ -509,6 +861,7 @@ def execute(args):
             return [dict(row) for row in con.execute('SELECT * FROM events WHERE task=? ORDER BY id DESC LIMIT ?', (task, args.limit))]
     raise ValueError('unsupported command')
 
+
 def discover(args):
     tools = args.tools or ['python3', 'node', 'java', 'file', 'gdb', 'tshark', 'ffuf', 'sage', 'wine']
     result = {'checked_at': time.time(), 'system': platform.platform(), 'architecture': platform.machine(),
@@ -526,26 +879,32 @@ def discover(args):
                                   'stdout': probe.stdout[-1000:], 'stderr': probe.stderr[-1000:]}
     return result
 
+
 def guard(args):
     cmd = args.argv[1:] if args.argv and args.argv[0] == '--' else args.argv
     if not cmd:
         raise ValueError('guard needs a command after --')
+    sharded_task = task_has_shard(args.task)
+    if args.timeout <= 0:
+        raise ValueError('timeout must be positive')
     # Reserve the lease across the operation. Expired old tokens cannot recover it.
-    with database() as con:
+    with database(args.task) as con:
         if get_task(con, args.task)['status'] != 'running':
             raise ValueError('task is not running')
-        check_lease(con, args.resource, args.task, args.owner, args.token)
         if args.target:
             valid_target(con, args.task, args.target, args.generation)
-        if args.timeout <= 0:
-            raise ValueError('timeout must be positive')
-        con.execute('UPDATE leases SET expires=? WHERE resource=?', (time.time() + args.timeout + 30, args.resource))
+        if sharded_task:
+            with global_database(write_tx=True) as gcon:
+                check_lease(gcon, args.resource, args.task, args.owner, args.token)
+                gcon.execute('UPDATE leases SET expires=? WHERE resource=?', (time.time() + args.timeout + 30, args.resource))
+        else:
+            check_lease(con, args.resource, args.task, args.owner, args.token)
+            con.execute('UPDATE leases SET expires=? WHERE resource=?', (time.time() + args.timeout + 30, args.resource))
         event(con, 'guard-dispatch', {'resource': args.resource, 'command_hash': hashlib.sha256(packed(cmd).encode()).hexdigest()}, task=args.task)
-    # Infrastructure enforces dispatch conditions, not the correctness of arbitrary code.
-    import signal
     proc = subprocess.Popen(cmd, start_new_session=True)
     deadline = time.monotonic() + args.timeout
     def stop_tree():
+        import signal
         try:
             os.killpg(proc.pid, signal.SIGTERM)
         except ProcessLookupError:
@@ -554,7 +913,6 @@ def guard(args):
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
-        # The process leader may exit while descendants remain.
         try:
             os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
@@ -570,8 +928,12 @@ def guard(args):
             try:
                 rc = proc.wait(timeout=min(1, remaining))
             except subprocess.TimeoutExpired:
-                with database() as con:
-                    check_lease(con, args.resource, args.task, args.owner, args.token)
+                with database(args.task, write_tx=False) as con:
+                    if sharded_task:
+                        with global_database(write_tx=False) as gcon:
+                            check_lease(gcon, args.resource, args.task, args.owner, args.token)
+                    else:
+                        check_lease(con, args.resource, args.task, args.owner, args.token)
                     if get_task(con, args.task)['status'] != 'running':
                         raise ValueError('task changed state during guarded operation; outcome needs reconciliation')
                     if args.target:
@@ -581,13 +943,14 @@ def guard(args):
         stop_tree()
     except BaseException:
         stop_tree()
-        with database() as con:
+        with database(args.task) as con:
             event(con, 'guard-interrupted', {'resource': args.resource, 'outcome': 'unknown-reconcile-before-retry'}, task=args.task)
         raise
-    with database() as con:
+    with database(args.task) as con:
         event(con, 'guard-result', {'resource': args.resource, 'returncode': rc,
                                   'outcome': 'unknown-reconcile-before-retry' if rc == 124 else 'returned'}, task=args.task)
     return {'returncode': rc}
+
 
 def parser():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -617,6 +980,7 @@ def parser():
             p.add_argument('--target'); p.add_argument('--generation', type=int); p.add_argument('--timeout', type=float, default=300)
     p = commands.add_parser('discover'); p.add_argument('--tools', nargs='*'); p.add_argument('--python'); p.add_argument('--module')
     return ap
+
 
 if __name__ == '__main__':
     try:

@@ -26,7 +26,7 @@ export class Engine {
     this.active=new Map();this.children=new Map();this.parents=new Map();this.pending=new Map();this.waiters=new Map();this.guidanceWaiters=new Map();this.childEndWaiters=new Map();this.disposers=new Map();this.abortListeners=new Map();this.background=new Set();this.tickTask=null;this.closeTask=null;this.closing=false;this.traceCache=new Map();this.quarantines=new Map();this.fault=null;this.closed=false;this.ticking=false;this.startChain=Promise.resolve();this.creating=null;this.lifecycle=new Continuable(this);this.resolutions=new Resolution(this);this.noticeFault=null;this.materials=new Materials(this,config.renderSkillContent);this.collaborative=new Collaborative(this);this.packets=new Packets(this);
   }
   root(agent){const h=agent?.session?.header;if(!h?.id||h.origin==='subagent')throw Error('Owning main session required');return h.id;}
-  runFor(owner){if(this.closed||this.closing)return;return this.store.all('SELECT task FROM orch_runs WHERE owner=?',owner).map(x=>this.store.run(x.task)).find(x=>['enabled','paused'].includes(x.state));}
+  runFor(owner){if(this.closed||this.closing)return;return this.store.runsForOwner(owner).find(x=>['enabled','paused'].includes(x.state));}
   attach(agent){
     if(this.closed||this.closing)return;
     const h=agent?.session?.header;if(!h?.id)return;
@@ -43,8 +43,8 @@ export class Engine {
     if(this.closed)return null;
     const id=agent?.session?.header?.id;if(!id)return null;
     const item=this.children.get(id);if(item)return item;
-    if(this.closing)return null;const row=this.store.q("SELECT data FROM orch_work WHERE json_extract(data,'$.child')=?",id);
-    return row?{...JSON.parse(row.data),orphan:true}:null;
+    if(this.closing)return null;const work=this.store.workByChild(id);
+    return work?{...work,orphan:true}:null;
   }
   quarantine(agent){
     const id=agent.session.header.id;if(this.quarantines.has(id))return;
@@ -182,7 +182,7 @@ export class Engine {
       }
       return {kind:'deny',reason:'Coordinator cannot replace task identity while orchestration is enabled; disable first'};
     }
-    if(['dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_target_map','dsh_ctf_topology','dsh_knowledge','present'].includes(exec.name)||coordinatorReads.has(exec.name))return next();
+    if(['dsh_ctf','dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_target_map','dsh_ctf_topology','dsh_knowledge','present'].includes(exec.name)||coordinatorReads.has(exec.name))return next();
     return {kind:'deny',reason:'This task uses a dedicated coordinator. Delegate execution with dsh_orchestration; shell, network, writes and alternate dispatch are unavailable in this role.'};
   }
   async aroundTool(exec,next){
@@ -310,7 +310,7 @@ export class Engine {
     if(action==='route'){const w=this.store.objective(r,text(o.objective_ref,'objective_ref',200));return w?route(w):{action:'add',automatic_execution:false};}
     if(action==='issues'){if(r.host!==this.host)throw Error('Use the owning host');return this.resolutions.issues.command(r,o);}
     if(action==='decision'){const value={...this.resolutions.summary(r),basis:this.resolutions.view(r).basis};if(o.snapshot!==undefined&&o.snapshot!==value.signature)throw Error('Decision changed; restart pagination');return resultPage({id:'decision',result:JSON.stringify(value),result_revision:value.revision,state:value.state},{...o,expected_revision:o.expected_revision??(o.snapshot?value.revision:undefined)},{signature:value.signature,format:'JSON document; join pages before parsing'});}
-    if(action==='event'){const row=this.store.q('SELECT * FROM orch_events WHERE task=? AND epoch=? AND seq=?',r.task,r.epoch,integer(o.seq,1,Number.MAX_SAFE_INTEGER,'seq'));if(!row)throw Error('Event unavailable');return resultPage({id:'event:'+row.seq,result:row.data,result_revision:row.seq,state:row.kind},{...o,expected_revision:o.expected_revision??row.seq},{format:'JSON document; join pages before parsing'});}
+    if(action==='event'){const row=this.store.withTask(r.task,()=>this.store.q('SELECT * FROM orch_events WHERE task=? AND epoch=? AND seq=?',r.task,r.epoch,integer(o.seq,1,Number.MAX_SAFE_INTEGER,'seq')));if(!row)throw Error('Event unavailable');return resultPage({id:'event:'+row.seq,result:row.data,result_revision:row.seq,state:row.kind},{...o,expected_revision:o.expected_revision??row.seq},{format:'JSON document; join pages before parsing'});}
     if(action==='work_document'){const w=this.store.work(r.task,text(o.work,'work',200));if(w.epoch!==r.epoch)throw Error('Old epoch');const body=JSON.stringify(w),snapshot=hash(body);if(o.offset&&!o.snapshot||o.snapshot!==undefined&&o.snapshot!==snapshot)throw Error('Work document changed; restart pagination');return resultPage({id:w.id,result:body,result_revision:1,state:w.state},{...o,expected_revision:1},{snapshot,format:'Exact stored work JSON; join result pages. Full result text uses result action when result_external is true.'});}
     if(action==='result'){const w=this.store.work(r.task,text(o.work,'work',200));if(w.epoch!==r.epoch)throw Error('Old epoch');return o.view==='detail'?this.detail(r,w.id):resultPage(o.view==='summary'?w:this.store.fullResult(w),o);}
     if(action==='preflight'){const w=this.store.work(task,text(o.work,'work',200));if(w.epoch!==r.epoch)throw Error('Old epoch');return preflight(this,w,exec.agent);}

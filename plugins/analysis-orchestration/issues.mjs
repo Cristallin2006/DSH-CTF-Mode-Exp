@@ -12,13 +12,16 @@ export function normalizeIssue(u){
 }
 const key=k=>{if(typeof k!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,119}$/.test(k))throw Error('Invalid issue key');return k;};
 export class IssueSets {
-  constructor(engine){this.e=engine;engine.store.db.exec(`CREATE TABLE IF NOT EXISTS orch_issue_sets(task TEXT NOT NULL,epoch TEXT NOT NULL,basis TEXT NOT NULL,revision INTEGER NOT NULL,PRIMARY KEY(task,epoch,basis));
-    CREATE TABLE IF NOT EXISTS orch_issues(task TEXT NOT NULL,epoch TEXT NOT NULL,basis TEXT NOT NULL,key TEXT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(task,epoch,basis,key));
-    CREATE TABLE IF NOT EXISTS orch_issue_snapshots(id TEXT PRIMARY KEY,task TEXT NOT NULL,epoch TEXT NOT NULL,basis TEXT NOT NULL,revision INTEGER NOT NULL,count INTEGER NOT NULL,sha256 TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS orch_issue_snapshot_items(snapshot TEXT NOT NULL,key TEXT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(snapshot,key));`);}
+  constructor(engine){
+    this.e=engine;
+    engine.store.registerSchema('orch-issues',db=>db.exec(`CREATE TABLE IF NOT EXISTS orch_issue_sets(task TEXT NOT NULL,epoch TEXT NOT NULL,basis TEXT NOT NULL,revision INTEGER NOT NULL,PRIMARY KEY(task,epoch,basis));
+      CREATE TABLE IF NOT EXISTS orch_issues(task TEXT NOT NULL,epoch TEXT NOT NULL,basis TEXT NOT NULL,key TEXT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(task,epoch,basis,key));
+      CREATE TABLE IF NOT EXISTS orch_issue_snapshots(id TEXT PRIMARY KEY,task TEXT NOT NULL,epoch TEXT NOT NULL,basis TEXT NOT NULL,revision INTEGER NOT NULL,count INTEGER NOT NULL,sha256 TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS orch_issue_snapshot_items(snapshot TEXT NOT NULL,key TEXT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(snapshot,key));`));
+  }
   basis(v){return hash(JSON.stringify(v.basis));}
-  revision(r,v){return this.e.store.q('SELECT revision FROM orch_issue_sets WHERE task=? AND epoch=? AND basis=?',r.task,r.epoch,this.basis(v))?.revision??0;}
-  *rows(r,v){yield* this.e.store.db.prepare('SELECT key,data FROM orch_issues WHERE task=? AND epoch=? AND basis=? ORDER BY key').iterate(r.task,r.epoch,this.basis(v));}
+  revision(r,v){return this.e.store.withTask(r.task,()=>this.e.store.q('SELECT revision FROM orch_issue_sets WHERE task=? AND epoch=? AND basis=?',r.task,r.epoch,this.basis(v))?.revision??0);}
+  *rows(r,v){yield* this.e.store.dbFor(r.task).prepare('SELECT key,data FROM orch_issues WHERE task=? AND epoch=? AND basis=? ORDER BY key').iterate(r.task,r.epoch,this.basis(v));}
   command(r,o){
     if(o.upsert!==undefined||o.remove!==undefined)return this.e.store.tx(()=>{
       const s=this.e.store;r=s.run(r.task);if(r.host!==this.e.host)throw Error('Use the owning host');s.own(r.owner,r.task,true);const v=this.e.resolutions.view(r);
@@ -33,20 +36,22 @@ export class IssueSets {
       s.sql('INSERT INTO orch_issue_sets VALUES(?,?,?,?) ON CONFLICT(task,epoch,basis) DO UPDATE SET revision=excluded.revision',r.task,r.epoch,this.basis(v),revision+1);
       this.e.resolutions.reopen(r,v);s.event(r,null,'issues_staged',{revision:revision+1,basis:this.basis(v),upsert:normalized.map(x=>x.key),remove});
       return {issue_set_revision:revision+1,signature:this.e.resolutions.view(s.run(r.task)).signature,basis:this.basis(v)};
+    },r.task);
+    return this.e.store.withTask(r.task,()=>{
+      const v=this.e.resolutions.view(r),basis=this.basis(v),revision=this.revision(r,v),frozen=o.issue_set_id;
+      if(frozen&&!this.e.store.q('SELECT id FROM orch_issue_snapshots WHERE id=? AND task=? AND epoch=?',frozen,r.task,r.epoch))throw Error('Issue snapshot unavailable');
+      const offset=o.offset??0,limit=o.limit??8,budget=o.max_bytes??8192;
+      if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>32||!Number.isSafeInteger(budget)||budget<2048||budget>24000)throw Error('Invalid issue page');
+      const snapshot=frozen??hash(basis+':'+revision);if(o.snapshot!==undefined&&o.snapshot!==snapshot||offset&&!o.snapshot)throw Error('Issue page changed; restart pagination');
+      const clause=frozen?'snapshot=?':'task=? AND epoch=? AND basis=?',args=frozen?[frozen]:[r.task,r.epoch,basis],table=frozen?'orch_issue_snapshot_items':'orch_issues';
+      const total=this.e.store.q('SELECT COUNT(*) AS n FROM '+table+' WHERE '+clause,...args).n,result={snapshot,issue_set_revision:revision,total,items:[],next_offset:null};
+      for(const row of this.e.store.all('SELECT key,data FROM '+table+' WHERE '+clause+' ORDER BY key LIMIT ? OFFSET ?',...args,limit,offset)){
+        result.items.push({key:row.key,...JSON.parse(row.data)});result.next_offset=offset+result.items.length<total?offset+result.items.length:null;
+        if(Buffer.byteLength(JSON.stringify(result))>budget){result.items.pop();result.next_offset=offset+result.items.length;break;}
+      }
+      if(!result.items.length&&offset<total)throw Error('Issue exceeds page budget; increase max_bytes or inspect original issue');
+      return result;
     });
-    const v=this.e.resolutions.view(r),basis=this.basis(v),revision=this.revision(r,v),frozen=o.issue_set_id;
-    if(frozen&&!this.e.store.q('SELECT id FROM orch_issue_snapshots WHERE id=? AND task=? AND epoch=?',frozen,r.task,r.epoch))throw Error('Issue snapshot unavailable');
-    const offset=o.offset??0,limit=o.limit??8,budget=o.max_bytes??8192;
-    if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>32||!Number.isSafeInteger(budget)||budget<2048||budget>24000)throw Error('Invalid issue page');
-    const snapshot=frozen??hash(basis+':'+revision);if(o.snapshot!==undefined&&o.snapshot!==snapshot||offset&&!o.snapshot)throw Error('Issue page changed; restart pagination');
-    const clause=frozen?'snapshot=?':'task=? AND epoch=? AND basis=?',args=frozen?[frozen]:[r.task,r.epoch,basis],table=frozen?'orch_issue_snapshot_items':'orch_issues';
-    const total=this.e.store.q('SELECT COUNT(*) AS n FROM '+table+' WHERE '+clause,...args).n,result={snapshot,issue_set_revision:revision,total,items:[],next_offset:null};
-    for(const row of this.e.store.all('SELECT key,data FROM '+table+' WHERE '+clause+' ORDER BY key LIMIT ? OFFSET ?',...args,limit,offset)){
-      result.items.push({key:row.key,...JSON.parse(row.data)});result.next_offset=offset+result.items.length<total?offset+result.items.length:null;
-      if(Buffer.byteLength(JSON.stringify(result))>budget){result.items.pop();result.next_offset=offset+result.items.length;break;}
-    }
-    if(!result.items.length&&offset<total)throw Error('Issue exceeds page budget; increase max_bytes or inspect original issue');
-    return result;
   }
   reference(r,v,revision){
     if(!Number.isSafeInteger(revision)||revision<0||this.revision(r,v)!==revision)throw Error('Issue set revision conflict');
@@ -55,7 +60,9 @@ export class IssueSets {
     return {id,basis_key,revision,count,sha256};
   }
   freeze(r,v,ref){
-    const s=this.e.store;s.sql('INSERT OR IGNORE INTO orch_issue_snapshots VALUES(?,?,?,?,?,?,?)',ref.id,r.task,r.epoch,ref.basis_key,ref.revision,ref.count,ref.sha256);
-    s.sql('INSERT OR IGNORE INTO orch_issue_snapshot_items SELECT ?,key,data FROM orch_issues WHERE task=? AND epoch=? AND basis=?',ref.id,r.task,r.epoch,ref.basis_key);
+    return this.e.store.withTask(r.task,()=>{
+      const s=this.e.store;s.sql('INSERT OR IGNORE INTO orch_issue_snapshots VALUES(?,?,?,?,?,?,?)',ref.id,r.task,r.epoch,ref.basis_key,ref.revision,ref.count,ref.sha256);
+      s.sql('INSERT OR IGNORE INTO orch_issue_snapshot_items SELECT ?,key,data FROM orch_issues WHERE task=? AND epoch=? AND basis=?',ref.id,r.task,r.epoch,ref.basis_key);
+    });
   }
 }

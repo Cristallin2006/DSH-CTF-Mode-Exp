@@ -15,6 +15,25 @@ export const isMain=agent=>!!agent?.session?.header?.id&&agent.session.header.or
 const coordination=new Set(['dsh_ctf','skill','analysis_session','dsh_memory_read','dsh_memory_write','dsh_handoff','dsh_knowledge','dsh_orchestration','dsh_target_map','dsh_ctf_topology','method_lookup','read_file','Read','read','glob','Glob','grep','Grep','ls','LS','list_directory','read_image','present']);
 const dispatch=/^(?:subagent|agent_|task$|workflow$|ralph$)/i;
 
+function atomicWriteJson(file, payload) {
+  if (!file) return;
+  fs.mkdirSync(path.dirname(file), {recursive: true, mode: 0o700});
+  const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+  fs.writeFileSync(tmp, JSON.stringify(payload) + '\n', {mode: 0o600});
+  fs.renameSync(tmp, file);
+}
+
+function latestDeliveredText(agent) {
+  const nodes = agent?.session?.surface?.nodes ?? [];
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const event = agent.session.eventAt?.(nodes[i]);
+    if (event?.type === 'user/message' && delivery(event.data)) {
+      return text(event.data);
+    }
+  }
+  return null;
+}
+
 export class CtfMode {
   constructor(ctx,{renderSkillContent,createUserMessage,health,orchestrationHealth,mode='auto',defaultPreference=()=>mode,policy=referencePolicy,read=readMaterial,presetId='ctf',receiptRoot=null}={}){
     if(!['auto','solo','orchestrated','supervised'].includes(mode))throw Error('CTF mode must be auto, solo, orchestrated or supervised');
@@ -22,11 +41,72 @@ export class CtfMode {
     this.mode=mode;this.defaultPreference=defaultPreference;this.policy=policy;this.read=read;this.receiptRoot=receiptRoot;this.sessions=new Map();
   }
   receiptPath(agent){if(!this.receiptRoot)return null;return path.join(this.receiptRoot,'method-receipts',encodeURIComponent(agent.session.header.id)+'.json');}
-  saveReceipt(agent,receipt){const file=this.receiptPath(agent);if(!file)return;fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});const tmp=file+'.tmp-'+process.pid;fs.writeFileSync(tmp,JSON.stringify(receipt)+'\n',{mode:0o600});fs.renameSync(tmp,file);}
+  routeReceiptPath(agent){if(!this.receiptRoot)return null;return path.join(this.receiptRoot,'route-receipts',encodeURIComponent(agent.session.header.id)+'.json');}
+  saveReceipt(agent,receipt){atomicWriteJson(this.receiptPath(agent),receipt);}
+  saveRouteReceipt(agent,s){
+    const file=this.routeReceiptPath(agent);
+    if(!file)return;
+    const delivered=s.prepared?.state==='delivered'&&typeof s.prepared?.text==='string';
+    atomicWriteJson(file,{
+      session_id:agent.session.header.id,
+      preset:this.presetId,
+      mode:s.mode,
+      preference:s.preference,
+      reason:s.reason,
+      plan:s.plan,
+      revision:s.revision,
+      verified:s.verified,
+      delivered_sha256:delivered?hash(s.prepared.text):null,
+      materials:s.prepared?.materials??[],
+      updated_at:Date.now(),
+    });
+  }
+  loadPersistedState(agent){
+    const base={mode:null,preference:this.mode==='auto'?this.defaultPreference():this.mode,reason:null,plan:null,revision:0,verified:null,prepared:null,error:null,methodLookupCalled:false,methodRefs:new Set(),lookupReceipt:null};
+    const routeFile=this.routeReceiptPath(agent);
+    if(!routeFile||!fs.existsSync(routeFile))return base;
+    try{
+      const saved=JSON.parse(fs.readFileSync(routeFile,'utf8'));
+      const id=agent.session.header.id;
+      if(!saved||saved.session_id!==id||saved.preset&&saved.preset!==this.presetId)return base;
+      if(saved.mode!==null&&!['solo','orchestrated','supervised'].includes(saved.mode))return base;
+      if(this.mode!=='auto'&&saved.mode!==null&&saved.mode!==this.mode)return base;
+      if(!Number.isSafeInteger(saved.revision)||saved.revision<0)return base;
+      const plan=saved.plan?skillPlan(saved.plan):null;
+      const restored={
+        ...base,
+        mode:saved.mode,
+        preference:this.mode==='auto'&&['auto','solo','orchestrated','supervised'].includes(saved.preference)?saved.preference:base.preference,
+        reason:typeof saved.reason==='string'?saved.reason:null,
+        plan,
+        revision:saved.revision,
+      };
+      if(saved.verified===saved.revision&&typeof saved.delivered_sha256==='string'){
+        const surfaceText=latestDeliveredText(agent);
+        if(surfaceText&&hash(surfaceText)===saved.delivered_sha256){
+          restored.verified=saved.revision;
+          restored.prepared={state:'delivered',text:surfaceText,materials:Array.isArray(saved.materials)?saved.materials:[],revision:saved.revision};
+        }
+      }
+      const lookupFile=this.receiptPath(agent);
+      if(lookupFile&&fs.existsSync(lookupFile)){
+        const receipt=JSON.parse(fs.readFileSync(lookupFile,'utf8'));
+        if(receipt&&receipt.session_id===id&&receipt.route_revision===restored.revision&&Array.isArray(receipt.refs)){
+          const validRefs=receipt.refs.filter(r=>typeof r==='string'&&r.includes(':')&&referencePath(r.slice(r.indexOf(':')+1)));
+          restored.methodLookupCalled=true;
+          restored.methodRefs=new Set(validRefs);
+          restored.lookupReceipt={...receipt,refs:validRefs};
+        }
+      }
+      return restored;
+    }catch{
+      return base;
+    }
+  }
   state(agent){
     if(!isMain(agent))throw Error('CTF route selection belongs to the main session');
     const id=agent.session.header.id;
-    if(!this.sessions.has(id))this.sessions.set(id,{mode:null,preference:this.mode==='auto'?this.defaultPreference():this.mode,reason:null,plan:null,revision:0,verified:null,prepared:null,error:null,methodLookupCalled:false,methodRefs:new Set(),lookupReceipt:null});
+    if(!this.sessions.has(id))this.sessions.set(id,this.loadPersistedState(agent));
     return this.sessions.get(id);
   }
   status(agent){
@@ -62,6 +142,7 @@ export class CtfMode {
       prepared={state:'prepared',...candidate};
     }
     s.mode=input.mode;s.reason=input.reason;s.plan=plan;s.revision++;s.verified=null;s.prepared=prepared;s.error=null;s.methodLookupCalled=false;s.methodRefs=new Set();s.lookupReceipt=null;
+    this.saveRouteReceipt(agent,s);
     return this.status(agent);
   }
   setPreference(agent,preference,expectedRevision){
@@ -70,6 +151,7 @@ export class CtfMode {
     if(s.revision!==expectedRevision)throw Error('CTF state changed; refresh and retry');
     if(this.mode!=='auto'&&preference!==this.mode)throw Error('This profile pins '+this.mode);
     s.preference=preference;s.revision++;s.verified=null;s.prepared=null;
+    this.saveRouteReceipt(agent,s);
     return this.status(agent);
   }
   async assemble(agent,s,revision,signal){
@@ -142,11 +224,8 @@ export class CtfMode {
     const messages=[...(decision.messages??[])];
     let latest=messages.filter(delivery).at(-1);
     if(!latest){
-      const nodes=agent.session.surface?.nodes??[];
-      for(let i=nodes.length-1;i>=0;i--){
-        const event=agent.session.eventAt(nodes[i]);
-        if(event?.type==='user/message'&&delivery(event.data)){latest=event.data;break;}
-      }
+      const latestText=latestDeliveredText(agent);
+      if(latestText!==null)latest={content:[{type:'text',text:latestText}],source:{kind:'ctf-mode'}};
     }
     // The loop commits this identified, immutable user message with the step.
     // Only the latest surviving delivery counts: route A -> B -> A must
@@ -154,7 +233,9 @@ export class CtfMode {
     if(!latest||text(latest)!==p.text){
       messages.push(this.createUserMessage({content:[{type:'text',text:p.text}],source:{kind:'ctf-mode'}}));
     }
+    const changedState=p.state!=='delivered'||s.verified!==s.revision;
     p.state='delivered';s.verified=s.revision;
+    if(changedState&&s.mode)this.saveRouteReceipt(agent,s);
     return {...decision,messages};
   }
   async supervisionGate(exec){
@@ -195,7 +276,7 @@ export class CtfMode {
     // A method-card reference is an authorization receipt, not a hint.  Do not
     // silently fall back when lookup returned no injectable result, and do not
     // accept a partially grounded plan: every declared reference must be tied
-    // to the current (latest) lookup receipt.
+    // to the current (latest or explicitly merged) lookup receipt.
     if(!s.methodRefs.size)
       return {kind:'deny',reason:'Current method_lookup returned no injectable method-card references; adjust observations or skills and call method_lookup again before dispatching'};
     if(!s.lookupReceipt||s.lookupReceipt.route_revision!==s.revision)
@@ -226,17 +307,29 @@ export class CtfMode {
   }
   forget(agent){this.sessions.delete(agent?.session?.header?.id);}
   close(){this.sessions.clear();}
-  recordMethodLookup(agent,result){
+  recordMethodLookup(agent,result,{mergePrior=false}={}){
     if(!isMain(agent))return;
     const s=this.state(agent);
     s.methodLookupCalled=true;
-    // Each query atomically replaces the prior receipt: stale results must not
-    // authorize a later plan.
-    s.methodRefs=new Set();
+    const freshRefs=new Set();
     for(const match of Array.isArray(result?.matches)?result.matches:[]){
-      if(typeof match?.skill==='string'&&referencePath(match?.reference))s.methodRefs.add(`${match.skill}:${match.reference}`);
+      if(typeof match?.skill==='string'&&referencePath(match?.reference))freshRefs.add(`${match.skill}:${match.reference}`);
     }
-    const receipt={session_id:agent.session.header.id,route_revision:s.revision,catalog_hash:typeof result?.catalog_hash==='string'?result.catalog_hash:null,query:typeof result?.query==='string'?result.query:null,refs:[...s.methodRefs].sort(),result_sha256:hash(JSON.stringify(result??{})),at:Date.now()};
+    const canMerge=mergePrior===true&&freshRefs.size>0&&s.lookupReceipt?.route_revision===s.revision&&s.methodRefs.size>0;
+    const priorQueries=canMerge?(Array.isArray(s.lookupReceipt?.merged_queries)?s.lookupReceipt.merged_queries:[s.lookupReceipt?.query].filter(Boolean)).slice(-2):[];
+    s.methodRefs=canMerge?new Set([...[...s.methodRefs].slice(-24),...freshRefs]):freshRefs;
+    const query=typeof result?.query==='string'?result.query:null;
+    const mergedQueries=canMerge?[...priorQueries,...(query?[query]:[])]:undefined;
+    const receipt={
+      session_id:agent.session.header.id,
+      route_revision:s.revision,
+      catalog_hash:typeof result?.catalog_hash==='string'?result.catalog_hash:null,
+      query,
+      ...(mergedQueries?{merged_queries:mergedQueries}:{}),
+      refs:[...s.methodRefs].sort(),
+      result_sha256:hash(JSON.stringify(result??{})),
+      at:Date.now(),
+    };
     s.lookupReceipt=receipt;
     this.saveReceipt(agent,receipt);
   }

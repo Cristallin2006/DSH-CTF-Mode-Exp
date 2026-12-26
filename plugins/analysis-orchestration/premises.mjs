@@ -5,6 +5,9 @@ import {hash} from './store.mjs?revision=0.9.0';
 // This projection is mirrored by analysis-v1/session.py. It contains only
 // explicitly selected premise closures and never searches task-wide memory.
 export function premiseBasis(store,task,bindings){
+  return store.withTask(task,()=>_premiseBasis(store,task,bindings));
+}
+function _premiseBasis(store,task,bindings){
   const nodes=new Map(),sources=new Map();
   function source(id){
     if(sources.has(id))return;const out={id,sha256:null,valid:false};

@@ -33,7 +33,7 @@ export function taskContext(store,r){
   const t=store.own(r.owner,r.task,true);
   const recorded={goal:t.goal??null,constraints:t.constraints??{},authority:'recorded task description; not new authorization'};
   bounded({constraints:recorded.constraints},16384,'Recorded critical constraints');
-  const targets=r.targets.map(x=>{const row=store.q('SELECT data FROM targets WHERE task=? AND id=? AND generation=?',r.task,x.id,x.generation);const raw=row?JSON.parse(row.data):{};const context={};for(const k of ['endpoint','url','host','port','service','fingerprint','description'])if(['string','number'].includes(typeof raw[k]))context[k]=raw[k];return {...x,context};});
+  const targets=store.withTask(r.task,()=>r.targets.map(x=>{const row=store.q('SELECT data FROM targets WHERE task=? AND id=? AND generation=?',r.task,x.id,x.generation);const raw=row?JSON.parse(row.data):{};const context={};for(const k of ['endpoint','url','host','port','service','fingerprint','description'])if(['string','number'].includes(typeof raw[k]))context[k]=raw[k];return {...x,context};}));
   return {recorded_task:recorded,targets};
 }
 export function activity(w,now=Date.now(),interval=60000){

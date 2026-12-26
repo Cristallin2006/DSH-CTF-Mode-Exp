@@ -2,23 +2,41 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {shardDbPath} from '../state-pool.mjs';
 
 // This token authenticates a local DSH host, not the model. Principals are derived
 // from native session headers and authoritative state, never accepted as tool args.
 export class ReOwner {
   constructor({ownerRoot,stateRoot,realm,rpcMs=5000,drainMs=7000}){
-    this.root=fs.realpathSync(ownerRoot);this.realm=realm;this.rpcMs=rpcMs;this.drainMs=drainMs;
+    this.root=fs.realpathSync(ownerRoot);this.stateRoot=fs.realpathSync(stateRoot);this.realm=realm;this.rpcMs=rpcMs;this.drainMs=drainMs;
     if(typeof realm!=='string'||!realm)throw Error('Explicit RE realm required');
-    this.db=new DatabaseSync(path.join(fs.realpathSync(stateRoot),'state.sqlite3'),{readOnly:true});
+    this.db=new DatabaseSync(path.join(this.stateRoot,'state.sqlite3'),{readOnly:true});
     this.db.exec('PRAGMA busy_timeout=3000');
+    this.shards=new Map();
+  }
+  dbFor(task){
+    if(!task)return this.db;
+    const cached=this.shards.get(task);
+    if(cached)return cached;
+    try{
+      const file=shardDbPath(this.stateRoot,task);
+      if(fs.existsSync(file)){
+        const db=new DatabaseSync(file,{readOnly:true});
+        db.exec('PRAGMA busy_timeout=3000');
+        this.shards.set(task,db);
+        return db;
+      }
+    }catch{}
+    return this.db;
   }
   q(sql,...args){return this.db.prepare(sql).get(...args);}
   all(sql,...args){return this.db.prepare(sql).all(...args);}
-  has(table){return !!this.q("SELECT name FROM sqlite_master WHERE name=?",table);}
+  has(table,db=this.db){return !!db.prepare("SELECT name FROM sqlite_master WHERE name=?").get(table);}
   parent(owner,task){
     if(typeof owner!=='string'||typeof task!=='string')throw Error('Experiment scope unavailable');
     if(this.q('SELECT task FROM sessions WHERE id=?',owner)?.task!==task)throw Error('Experiment scope unavailable');
-    return {realm:this.realm,owner,actor:owner,task,work:null,role:'parent',targets:this.all('SELECT id,MAX(generation) AS generation FROM targets WHERE task=? GROUP BY id ORDER BY id',task)};
+    const tdb=this.dbFor(task);
+    return {realm:this.realm,owner,actor:owner,task,work:null,role:'parent',targets:tdb.prepare('SELECT id,MAX(generation) AS generation FROM targets WHERE task=? GROUP BY id ORDER BY id').all(task)};
   }
   principal(agent){
     const h=agent?.session?.header;if(!h?.id)throw Error('Native session required');
@@ -26,10 +44,17 @@ export class ReOwner {
       const task=this.q('SELECT task FROM sessions WHERE id=?',h.id)?.task;
       return this.parent(h.id,task);
     }
-    if(!this.has('orch_work'))throw Error('Experiment scope unavailable');
-    const rows=this.all("SELECT task,id,data FROM orch_work WHERE json_extract(data,'$.child')=?",h.id);
+    let tdb=this.db;
+    if(this.has('child_routes')){
+      const route=this.q("SELECT task FROM child_routes WHERE child=? AND kind='orch'",h.id);
+      if(route?.task)tdb=this.dbFor(route.task);
+    }
+    if(!this.has('orch_work',tdb))throw Error('Experiment scope unavailable');
+    const rows=tdb.prepare("SELECT task,id,data FROM orch_work WHERE json_extract(data,'$.child')=?").all(h.id);
     if(rows.length!==1)throw Error('Experiment scope unavailable');
-    const row=rows[0],w=JSON.parse(row.data),run=this.q('SELECT owner,data FROM orch_runs WHERE task=?',row.task),r=run?{...JSON.parse(run.data),owner:run.owner}:null;
+    const row=rows[0];
+    tdb=this.dbFor(row.task);
+    const w=JSON.parse(row.data),run=tdb.prepare('SELECT owner,data FROM orch_runs WHERE task=?').get(row.task),r=run?{...JSON.parse(run.data),owner:run.owner}:null;
     if(!r||w.role==='observer'||!w.tools?.includes('dsh_re_experiment'))throw Error('Managed experiment capability was not granted');
     return {...this.parent(r.owner,row.task),role:'solver',actor:h.id,work:row.id,targets:r.targets};
   }
@@ -51,15 +76,17 @@ export class ReOwner {
   }
   async command(agent,action,options){
     const p=this.principal(agent);
-    if(action==='submit'&&p.role==='parent'&&this.has('orch_runs')){
-      const row=this.q('SELECT data FROM orch_runs WHERE task=?',p.task);
+    const tdb=this.dbFor(p.task);
+    if(action==='submit'&&p.role==='parent'&&this.has('orch_runs',tdb)){
+      const row=tdb.prepare('SELECT data FROM orch_runs WHERE task=?').get(p.task);
       if(row&&JSON.parse(row.data).state==='enabled')throw Error('Coordinator delegates execution to a Solver');
     }
     return this.rpc(p,action,options);
   }
   async drain(task,target=null,owner=null,work=null){
-    if(!this.has('analysis_native_jobs'))return;
-    const rows=this.all('SELECT owner,data FROM analysis_native_jobs WHERE task=?',task).map(r=>({...r,data:JSON.parse(r.data)}))
+    const tdb=this.dbFor(task);
+    if(!this.has('analysis_native_jobs',tdb))return;
+    const rows=tdb.prepare('SELECT owner,data FROM analysis_native_jobs WHERE task=?').all(task).map(r=>({...r,data:JSON.parse(r.data)}))
       .filter(r=>r.data.kind==='re_owner'&&['launching','running','stopping','cleanup_unknown'].includes(r.data.status)&&(!owner||r.owner===owner)&&(!work||r.data.work===work)&&(!target||r.data.target_basis?.some(t=>t.id===target)));
     const deadline=Date.now()+this.drainMs;
     for(const row of rows){
@@ -69,5 +96,9 @@ export class ReOwner {
       if(!['finished','failed','cancelled'].includes(j.state))throw Error('RE cleanup unconfirmed; keep task and resource state until reconciled');
     }
   }
-  close(){this.db.close();} // Unloading a client never kills the independent owner.
+  close(){
+    for(const db of this.shards.values()){try{db.close();}catch{}}
+    this.shards.clear();
+    this.db.close();
+  }
 }

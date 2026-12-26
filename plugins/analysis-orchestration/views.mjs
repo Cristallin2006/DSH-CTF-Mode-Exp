@@ -23,7 +23,7 @@ export function eventPage(e,r,o={}){
   const {limit,max_bytes}=queryLimits(o),after=n(o.after_seq,0,0,Number.MAX_SAFE_INTEGER,'after_seq'),latest=e.store.latestSeq(r),snapshot=n(o.snapshot_seq,latest,0,latest,'snapshot_seq');
   if(after>snapshot)throw Error('after_seq exceeds snapshot_seq');
   if(o.work){const w=e.store.work(r.task,o.work);if(w.epoch!==r.epoch)throw Error('Old epoch');}
-  const rows=e.store.all('SELECT * FROM orch_events WHERE task=? AND epoch=? AND seq>? AND seq<=? AND (? IS NULL OR work=?) ORDER BY seq ASC LIMIT ?',r.task,r.epoch,after,snapshot,o.work??null,o.work??null,limit+1);
+  const rows=e.store.withTask(r.task,()=>e.store.all('SELECT * FROM orch_events WHERE task=? AND epoch=? AND seq>? AND seq<=? AND (? IS NULL OR work=?) ORDER BY seq ASC LIMIT ?',r.task,r.epoch,after,snapshot,o.work??null,o.work??null,limit+1));
   const value={task:r.task,epoch:r.epoch,snapshot_seq:snapshot,latest_seq:latest,after_seq:after,next_seq:after,has_more:false,gap:false,events:[]};
   for(const row of rows.slice(0,limit)){
     const original=eventSummary({...row,data:JSON.parse(row.data)});let item=original;

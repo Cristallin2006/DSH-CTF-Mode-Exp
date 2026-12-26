@@ -10,19 +10,19 @@ const integer=(v,min,max,name)=>{if(!Number.isInteger(v)||v<min||v>max)throw Err
 const key=v=>{if(typeof v!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,119}$/.test(v))throw Error('Invalid map key');return v;};
 const excerpt=(v,n)=>v==null?null:{text:Array.from(v).slice(0,n).join(''),complete:Array.from(v).length<=n};
 
-// This table stores classification and pinned references, never a second copy of
-// evidence, credential values, work state, target generations or acceptance.
 export class TargetMap {
   constructor(store){
     this.s=store;
-    const v=store.q("SELECT value FROM mem_meta WHERE key='target-map'");
-    if(v&&v.value!=='1')throw Error('Unsupported target-map schema');
-    store.db.exec(`CREATE TABLE IF NOT EXISTS mem_map_entries(task TEXT NOT NULL,key TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(task,key));
-      CREATE TABLE IF NOT EXISTS mem_map_history(task TEXT NOT NULL,key TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(task,key,revision));`);
-    store.run("INSERT OR IGNORE INTO mem_meta VALUES('target-map','1')");
-    store.db.exec("CREATE INDEX IF NOT EXISTS mem_map_kind ON mem_map_entries(task,json_extract(data,'$.type'));CREATE INDEX IF NOT EXISTS mem_map_from ON mem_map_entries(task,json_extract(data,'$.from.key'));CREATE INDEX IF NOT EXISTS mem_map_to ON mem_map_entries(task,json_extract(data,'$.to.key'));");
+    store.registerSchema('memory-target-map',db=>{
+      const v=db.prepare("SELECT value FROM mem_meta WHERE key='target-map'").get();
+      if(v&&v.value!=='1')throw Error('Unsupported target-map schema');
+      db.exec(`CREATE TABLE IF NOT EXISTS mem_map_entries(task TEXT NOT NULL,key TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(task,key));
+        CREATE TABLE IF NOT EXISTS mem_map_history(task TEXT NOT NULL,key TEXT NOT NULL,revision INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(task,key,revision));`);
+      db.prepare("INSERT OR IGNORE INTO mem_meta VALUES('target-map','1')").run();
+      db.exec("CREATE INDEX IF NOT EXISTS mem_map_kind ON mem_map_entries(task,json_extract(data,'$.type'));CREATE INDEX IF NOT EXISTS mem_map_from ON mem_map_entries(task,json_extract(data,'$.from.key'));CREATE INDEX IF NOT EXISTS mem_map_to ON mem_map_entries(task,json_extract(data,'$.to.key'));");
+    });
   }
-  entry(task,k){const r=this.s.q('SELECT data FROM mem_map_entries WHERE task=? AND key=?',task,key(k));if(!r)throw Error('Map entry unavailable');return JSON.parse(r.data);}
+  entry(task,k){return this.s.withTask(task,()=>{const r=this.s.q('SELECT data FROM mem_map_entries WHERE task=? AND key=?',task,key(k));if(!r)throw Error('Map entry unavailable');return JSON.parse(r.data);});}
   node(task,k){const d=this.entry(task,k);if(d.type!=='node'||d.removed)throw Error('Map node unavailable');return d;}
   basis(task,id,revision){
     text(id,'record_id',200);integer(revision,1,Number.MAX_SAFE_INTEGER,'record_revision');
@@ -51,7 +51,6 @@ export class TargetMap {
         if(!edgeKinds.includes(o.kind)||o.from===o.to)throw Error('Invalid map edge kind/endpoints');
         const a=this.node(task,o.from),b=this.node(task,o.to);
         if(a.revision!==o.from_revision||b.revision!==o.to_revision)throw Error('Map endpoint revision conflict');
-        // Both independent endpoint bases are checked, including cross-target generations.
         for(const n of [a,b])this.basis(task,n.basis.record_id,n.basis.revision);
         if(o.kind==='depends_on'&&(a.kind!=='goal'||b.kind!=='goal'))throw Error('depends_on requires goal nodes');
         d={...d,type:'edge',kind:o.kind,from:{key:a.key,revision:a.revision},to:{key:b.key,revision:b.revision},basis:this.basis(task,o.record_id,o.record_revision)};
@@ -68,7 +67,7 @@ export class TargetMap {
       this.s.run('INSERT INTO mem_map_history VALUES(?,?,?,?)',task,d.key,d.revision,json(d));
       this.s.audit(task,actor,'target-map-'+action,{key:d.key,revision:d.revision});
       return {key:d.key,revision:d.revision,authority:'reference-index-not-verification'};
-    });
+    },task);
   }
   record(task,ref,sourceCache=new Map()){
     try{
@@ -80,15 +79,17 @@ export class TargetMap {
     }catch{return {record_id:ref.record_id,revision:ref.revision,state:'stale',requires_original:true};}
   }
   work(task,objective,{offset=0,limit=8}={}){
-    if(!this.s.q("SELECT name FROM sqlite_master WHERE name='orch_runs'"))return {state:'unassigned',works:[],total:0,next_offset:null,snapshot:null};
-    const row=this.s.q('SELECT data FROM orch_runs WHERE task=?',task);if(!row)return {state:'unassigned',works:[],total:0,next_offset:null,snapshot:null};
-    const run=JSON.parse(row.data),targets=this.s.all('SELECT id,MAX(generation) AS generation FROM targets WHERE task=? GROUP BY id ORDER BY id',task),current=JSON.stringify(targets)===JSON.stringify(run.targets);
-    const clause="task=? AND epoch=? AND json_extract(data,'$.objective_ref')=?",args=[task,run.epoch,objective];
-    const project="SELECT id,json_extract(data,'$.state') AS state,json_extract(data,'$.assignment_kind') AS assignment_kind,json_extract(data,'$.source_work') AS source_work,json_extract(data,'$.result_revision') AS result_revision,json_array_length(data,'$.checkpoint.blockers')>0 AS blockers_present FROM orch_work WHERE "+clause+' ORDER BY id';
-    const digest=createHash('sha256');let total=0;for(const r of this.s.db.prepare(project).iterate(...args)){digest.update(json(r)+'\n');total++;}
-    const pageQuery=project.replace(' ORDER BY id'," ORDER BY CASE WHEN json_extract(data,'$.state') IN ('launching','running','stopping','cleanup_unknown') THEN 0 WHEN json_extract(data,'$.state')='pending' THEN 1 WHEN json_extract(data,'$.state') IN ('returned','needs_more_evidence') THEN 2 ELSE 3 END,id");
-    const works=this.s.all(pageQuery+' LIMIT ? OFFSET ?',...args,limit,offset).map(r=>({...r,assignment_kind:r.assignment_kind??'primary',blockers_present:!!r.blockers_present}));
-    return {state:current?total?'assigned':'unassigned':'stale_scope',orchestration_state:run.state,works,total,next_offset:offset+works.length<total?offset+works.length:null,snapshot:hash(json({epoch:run.epoch,state:run.state,targets,digest:digest.digest('hex')})),note:'Work adoption/return is not goal fulfillment. Additional work uses dsh_target_map coverage; route/followup preserves identity.'};
+    return this.s.withTask(task,()=>{
+      if(!this.s.q("SELECT name FROM sqlite_master WHERE name='orch_runs'"))return {state:'unassigned',works:[],total:0,next_offset:null,snapshot:null};
+      const row=this.s.q('SELECT data FROM orch_runs WHERE task=?',task);if(!row)return {state:'unassigned',works:[],total:0,next_offset:null,snapshot:null};
+      const run=JSON.parse(row.data),targets=this.s.all('SELECT id,MAX(generation) AS generation FROM targets WHERE task=? GROUP BY id ORDER BY id',task),current=JSON.stringify(targets)===JSON.stringify(run.targets);
+      const clause="task=? AND epoch=? AND json_extract(data,'$.objective_ref')=?",args=[task,run.epoch,objective];
+      const project="SELECT id,json_extract(data,'$.state') AS state,json_extract(data,'$.assignment_kind') AS assignment_kind,json_extract(data,'$.source_work') AS source_work,json_extract(data,'$.result_revision') AS result_revision,json_array_length(data,'$.checkpoint.blockers')>0 AS blockers_present FROM orch_work WHERE "+clause+' ORDER BY id';
+      const digest=createHash('sha256');let total=0;for(const r of this.s.db.prepare(project).iterate(...args)){digest.update(json(r)+'\n');total++;}
+      const pageQuery=project.replace(' ORDER BY id'," ORDER BY CASE WHEN json_extract(data,'$.state') IN ('launching','running','stopping','cleanup_unknown') THEN 0 WHEN json_extract(data,'$.state')='pending' THEN 1 WHEN json_extract(data,'$.state') IN ('returned','needs_more_evidence') THEN 2 ELSE 3 END,id");
+      const works=this.s.all(pageQuery+' LIMIT ? OFFSET ?',...args,limit,offset).map(r=>({...r,assignment_kind:r.assignment_kind??'primary',blockers_present:!!r.blockers_present}));
+      return {state:current?total?'assigned':'unassigned':'stale_scope',orchestration_state:run.state,works,total,next_offset:offset+works.length<total?offset+works.length:null,snapshot:hash(json({epoch:run.epoch,state:run.state,targets,digest:digest.digest('hex')})),note:'Work adoption/return is not goal fulfillment. Additional work uses dsh_target_map coverage; route/followup preserves identity.'};
+    });
   }
   coverage(actor,task,{key:k,offset=0,limit=8,max_bytes=8192,expected_snapshot}={}){
     integer(offset,0,Number.MAX_SAFE_INTEGER,'offset');integer(limit,1,50,'limit');integer(max_bytes,2048,32768,'max_bytes');
@@ -96,10 +97,9 @@ export class TargetMap {
       let binding_state='stale';try{const n=this.node(task,d.node.key);if(n.revision===d.node.revision)binding_state=this.record(task,n.basis).state;}catch{}const value={...this.work(task,d.objective_ref,{offset,limit}),binding_state};value.snapshot=hash(json({work_snapshot:value.snapshot,binding:d,binding_state}));if(offset>value.total)throw Error('Invalid coverage offset');if(offset&&!expected_snapshot||expected_snapshot!==undefined&&expected_snapshot!==value.snapshot)throw Error('Coverage snapshot changed; restart pagination');
       while(Buffer.byteLength(json(value))>max_bytes&&value.works.length){value.works.pop();value.next_offset=offset+value.works.length;}
       if(!value.works.length&&offset<value.total)throw Error('Coverage page budget too small');return value;
-    });
+    },task);
   }
   scope(task,focus,radius){
-    // CTE computes membership in SQLite; only one output page is materialized.
     const cte=`WITH visible AS (SELECT key,data FROM mem_map_entries WHERE task=? AND COALESCE(json_extract(data,'$.removed'),0)=0),
       seeds AS (SELECT value AS key FROM json_each(?)),
       neighborhood AS (SELECT key FROM seeds UNION SELECT json_extract(data,'$.from.key') FROM visible WHERE ?=1 AND json_extract(data,'$.type')='edge' AND (json_extract(data,'$.from.key') IN seeds OR json_extract(data,'$.to.key') IN seeds)
@@ -121,8 +121,6 @@ export class TargetMap {
         if(d.type==='binding'){const state=endpoint(d.node),coverage=this.work(task,d.objective_ref);return {...d,state:['stale','disputed'].includes(state)?state:coverage.state==='stale_scope'?'stale':'indexed',coverage};}
         const b=basis(d.basis),ends=[endpoint(d.from),endpoint(d.to)];return {...d,basis:b,state:ends.includes('stale')?'stale':ends.includes('disputed')?'disputed':b.state};
       };
-      // Full-view consistency still checks scoped evidence; stream it instead of
-      // retaining every projected node/body in RAM or loading unrelated targets.
       const h=createHash('sha256').update(json({task,focus:[...focus].sort(),radius}));let total=0;
       for(const row of this.s.db.prepare(scoped.sql+'SELECT data FROM selected ORDER BY key').iterate(...scoped.args)){h.update(json(project(JSON.parse(row.data)))+'\n');total++;}
       const snapshot=h.digest('hex');if(expected_snapshot!==undefined&&expected_snapshot!==snapshot)throw Error('Map snapshot changed; restart view at offset 0');
@@ -135,10 +133,12 @@ export class TargetMap {
       }
       if(!result.items.length&&offset<total)throw Error('Map entry exceeds max_bytes; increase budget up to 32768 or inspect its original memory/work');
       return result;
-    });
+    },task);
   }
   index(actor,task){
-    this.s.own(actor,task);const r=this.s.q('SELECT COUNT(*) AS entries,COALESCE(SUM(revision),0) AS index_revision FROM mem_map_entries WHERE task=?',task);
-    return r.entries?{...r,tool:'dsh_target_map',hint:'On meaningful topology/evidence/work changes inspect a focused view; index_revision is not a validity/verification receipt.'}:null;
+    return this.s.withTask(task,()=>{
+      this.s.own(actor,task);const r=this.s.q('SELECT COUNT(*) AS entries,COALESCE(SUM(revision),0) AS index_revision FROM mem_map_entries WHERE task=?',task);
+      return r.entries?{...r,tool:'dsh_target_map',hint:'On meaningful topology/evidence/work changes inspect a focused view; index_revision is not a validity/verification receipt.'}:null;
+    });
   }
 }

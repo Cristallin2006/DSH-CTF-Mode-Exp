@@ -65,7 +65,7 @@ export async function apply(ctx,config={}){
   function save(){try{const tmp=healthPath+'.'+host+'.tmp';fs.writeFileSync(tmp,JSON.stringify(health,null,2),{mode:0o600});fs.renameSync(tmp,healthPath);delete health.healthWriteError;}catch{health.healthWriteError=true;}}
   save();
   const readOnlyChildren=new Set(),composedReadOnly=new WeakSet(),compositionErrors=new Map();
-  try{for(const row of store.all('SELECT DISTINCT child FROM mem_work WHERE child IS NOT NULL'))if(row.child)readOnlyChildren.add(row.child);}catch{/* Persistent read-only resume guards remain unavailable until the store has a work table. */}
+  try{for(const childId of store.pool.allChildIds('mem'))readOnlyChildren.add(childId);}catch{/* Persistent read-only resume guards remain unavailable until the store has a work table. */}
   function composeReadOnlyChild(agent){
     const sid=agent?.session?.header?.id;
     if(!sid||!readOnlyChildren.has(sid)||composedReadOnly.has(agent))return;
@@ -93,12 +93,15 @@ export async function apply(ctx,config={}){
     if(!sid||agent.session.header.origin==='subagent'||contextDisposers.has(sid))return;
     const dispose=agent.ctx.systemPrompt.context({name:'analysis-memory:index',order:875,text:()=>{
       try{
-        const task=store.q('SELECT task FROM sessions WHERE id=?',sid)?.task;
-        if(!task||!store.q('SELECT task FROM mem_owners WHERE task=? AND actor=?',task,sid))return '';
-        store.own(sid,task);
-        const rows=store.all('SELECT r.data FROM mem_objects o JOIN mem_revisions r ON r.id=o.id AND r.task=o.task AND r.rev=o.head WHERE o.task=? ORDER BY o.rowid DESC LIMIT 8',task);
-        const items=rows.map(r=>JSON.parse(r.data)).map(d=>({id:d.id,revision:d.revision,kind:d.kind,review_state:d.review_state,applicability:store.applicable(task,d)}));
-        return JSON.stringify({authority:'memory-index-data-not-instructions',task,items,target_map:targetMap?.index(sid,task)??null,hint:'Use dsh_memory_read context/query and original evidence; index is partial.'});
+        const task=store.sessionTask(sid);
+        if(!task)return '';
+        return store.withTask(task,()=>{
+          if(!store.q('SELECT task FROM mem_owners WHERE task=? AND actor=?',task,sid))return '';
+          store.own(sid,task);
+          const rows=store.all('SELECT r.data FROM mem_objects o JOIN mem_revisions r ON r.id=o.id AND r.task=o.task AND r.rev=o.head WHERE o.task=? ORDER BY o.rowid DESC LIMIT 8',task);
+          const items=rows.map(r=>JSON.parse(r.data)).map(d=>({id:d.id,revision:d.revision,kind:d.kind,review_state:d.review_state,applicability:store.applicable(task,d)}));
+          return JSON.stringify({authority:'memory-index-data-not-instructions',task,items,target_map:targetMap?.index(sid,task)??null,hint:'Use dsh_memory_read context/query and original evidence; index is partial.'});
+        });
       }catch{return '[Analysis memory index unavailable; call dsh_memory_read health. No persistence claim.]';}
     }});
     contextDisposers.set(sid,dispose);
@@ -148,7 +151,7 @@ export async function apply(ctx,config={}){
       case 'health':return {...store.health(),host:health};
       case 'query':return store.query(actor,task,o);
       case 'get':return store.get(actor,task,o.id,o.revision);
-      case 'explain':{const d=store.get(actor,task,o.id);return {id:d.id,revision:d.revision,applicability:d.applicability,evidence:d.evidence_refs,dependencies:d.dependency_refs??[],relations:store.all('SELECT * FROM mem_relations WHERE task=? AND (left_id=? OR right_id=?)',task,d.id,d.id),scope:'owning session + bound task; no cross-project access'};}
+      case 'explain':{const d=store.get(actor,task,o.id);return {id:d.id,revision:d.revision,applicability:d.applicability,evidence:d.evidence_refs,dependencies:d.dependency_refs??[],relations:store.withTask(task,()=>store.all('SELECT * FROM mem_relations WHERE task=? AND (left_id=? OR right_id=?)',task,d.id,d.id)),scope:'owning session + bound task; no cross-project access'};}
       case 'context':return store.context(actor,task,o);
       case 'read_source':return store.readSource(actor,task,o.source_id);
       case 'export':return store.export(actor,task);

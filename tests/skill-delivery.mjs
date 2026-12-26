@@ -17,7 +17,7 @@ fs.cpSync(base+'/runtime',home+'/runtime',{recursive:true});fs.writeFileSync(fix
 assert.equal(spawnSync('python3',[home+'/runtime/analysis-v1/session.py','health'],{env:{...process.env,DSH_HOME:home,DSH_ANALYSIS_STATE:state}}).status,0);process.env.DSH_HOME=home;
 const write=(name,body,hidden=false)=>{const dir=home+'/skills/'+name;fs.mkdirSync(dir+'/references',{recursive:true});fs.writeFileSync(dir+'/SKILL.md',`---\nname: ${name}\ndescription: Local synthetic ${name} method.\n${hidden?'disable-model-invocation: true\n':''}---\n\n${body}\n`);};
 let expectedBody='BODY_ALPHA_1637',expectedRef='REFERENCE_ALPHA_2394';
-write('alpha-fixture',expectedBody);write('beta-fixture','BODY_BETA_8502');write('hidden-fixture','BODY_HIDDEN_7193',true);write('huge-fixture','X'.repeat(70000));
+write('alpha-fixture',expectedBody);write('beta-fixture','BODY_BETA_8502');write('hidden-fixture','BODY_HIDDEN_7193',true);write('huge-fixture','X'.repeat(140000));
 fs.writeFileSync(home+'/skills/alpha-fixture/references/local.md',expectedRef);
 fs.writeFileSync(fixture+'/outside.md','OUTSIDE_MATERIAL_923');fs.symlinkSync(fixture+'/outside.md',home+'/skills/alpha-fixture/references/escape.md');
 const {boot,loadOverlayPatches}=await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-app-boot')).href),{LlmAdapter,createUserMessage}=await import(pathToFileURL(req.resolve('@deepseek-ai/dsh-llm')).href);

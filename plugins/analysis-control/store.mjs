@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {DatabaseSync} from 'node:sqlite';
 import {processIdentity} from '../analysis-memory/store.mjs';
+import {acquireStatePool} from '../state-pool.mjs';
 
 const pack=JSON.stringify,id=()=>crypto.randomUUID(),digest=v=>crypto.createHash('sha256').update(v).digest('hex');
 const integer=(v,min,max,name)=>{if(!Number.isInteger(v)||v<min||v>max)throw Error('Invalid '+name);return v;};
@@ -11,8 +11,10 @@ export function origin(value){const u=new URL(value);if(!['http:','https:'].incl
 export class ControlStore{
   constructor(state){
     this.root=fs.realpathSync(state);this.pinPath=path.join(this.root,'control-pins.json');
-    this.db=new DatabaseSync(path.join(this.root,'state.sqlite3'));this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000');
-    for(const t of ['tasks','sessions','targets','events'])if(!this.q("SELECT name FROM sqlite_master WHERE type='table' AND name=?",t))throw Error('Existing analysis-state required');
+    this.poolHandle=acquireStatePool(this.root);
+    this.pool=this.poolHandle.pool;
+    this.db=this.pool.globalDb;
+    for(const t of ['tasks','sessions','targets','events'])if(!this.pool.hasTable(this.db,t))throw Error('Existing analysis-state required');
     this.db.exec(`CREATE TABLE IF NOT EXISTS control_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS control_grants(task TEXT PRIMARY KEY,revision INTEGER NOT NULL,data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS control_pins(actor TEXT PRIMARY KEY,task TEXT NOT NULL);
@@ -20,10 +22,13 @@ export class ControlStore{
       CREATE TABLE IF NOT EXISTS control_attempts(id TEXT PRIMARY KEY,task TEXT NOT NULL,operation TEXT NOT NULL,fingerprint TEXT NOT NULL,environment TEXT NOT NULL,revision INTEGER NOT NULL,state TEXT NOT NULL,pid INTEGER NOT NULL,identity TEXT,created REAL NOT NULL,finished REAL,result TEXT,UNIQUE(task,operation));`);
     const version=this.q("SELECT value FROM control_meta WHERE key='schema'");if(version&&version.value!=='1.0')throw Error('Unsupported control schema');this.run("INSERT OR IGNORE INTO control_meta VALUES('schema','1.0')");
   }
-  q(sql,...v){return this.db.prepare(sql).get(...v);}all(sql,...v){return this.db.prepare(sql).all(...v);}run(sql,...v){return this.db.prepare(sql).run(...v);}
-  tx(fn){this.db.exec('BEGIN IMMEDIATE');try{const r=fn();this.db.exec('COMMIT');return r;}catch(e){this.db.exec('ROLLBACK');throw e;}}
-  close(){this.db.close();}
-  audit(task,kind,data){this.run('INSERT INTO events(key,ts,session,task,kind,data) VALUES(?,?,?,?,?,?)','control-'+id(),Date.now()/1000,'host-control',task,'control-'+kind,pack(data));}
+  taskDb(task){return task?this.pool.taskDb(task):this.db;}
+  q(sql,...v){return this.db.prepare(sql).get(...v);}
+  all(sql,...v){return this.db.prepare(sql).all(...v);}
+  run(sql,...v){return this.db.prepare(sql).run(...v);}
+  tx(fn){return this.pool.tx(this.db,fn);}
+  close(){this.poolHandle.release();}
+  audit(task,kind,data){this.taskDb(task).prepare('INSERT INTO events(key,ts,session,task,kind,data) VALUES(?,?,?,?,?,?)').run('control-'+id(),Date.now()/1000,'host-control',task,'control-'+kind,pack(data));}
   pins(){
     const value=readPins(this.pinPath);
     for(const row of this.all('SELECT actor,task FROM control_pins'))if(value[row.actor]!==row.task)throw Error('Control pin journal missing or inconsistent; repair required');
@@ -34,7 +39,7 @@ export class ControlStore{
     pins[actor]=task;const tmp=this.pinPath+'.'+id()+'.tmp';fs.writeFileSync(tmp,pack(pins),{mode:0o600});fs.renameSync(tmp,this.pinPath);
     this.run('INSERT INTO control_pins VALUES(?,?) ON CONFLICT(actor) DO UPDATE SET task=excluded.task',actor,task);
   }
-  task(task){const r=this.q('SELECT data FROM tasks WHERE id=?',task);if(!r)throw Error('Task unavailable');return JSON.parse(r.data);}
+  task(task){const r=this.taskDb(task).prepare('SELECT data FROM tasks WHERE id=?').get(task);if(!r)throw Error('Task unavailable');return JSON.parse(r.data);}
   policy(task){const r=this.q('SELECT * FROM control_grants WHERE task=?',task);if(!r)throw Error('No host-issued network grant for task');return {...JSON.parse(r.data),revision:r.revision};}
   issue(input){
     if(!input||Object.getPrototypeOf(input)!==Object.prototype)throw Error('Policy object required');
@@ -50,7 +55,10 @@ export class ControlStore{
     if(!Array.isArray(p.methods)||!p.methods.length||p.methods.some(m=>!['GET','HEAD','POST','PUT','PATCH','DELETE','OPTIONS'].includes(m)))throw Error('Explicit HTTP methods required');
     return this.tx(()=>{
       const task=this.task(p.task);if(task.status!=='running')throw Error('Task is not running');this.generation(p);
-      const creator=this.q("SELECT session FROM events WHERE task=? AND kind='task-created' ORDER BY id LIMIT 1",p.task)?.session;if(!creator)throw Error('Task creator unavailable');
+      const tdb=this.taskDb(p.task);
+      const creator=tdb.prepare("SELECT session FROM events WHERE task=? AND kind='task-created' ORDER BY id LIMIT 1").get(p.task)?.session
+        ??(tdb!==this.db?this.q("SELECT session FROM events WHERE task=? AND kind='task-created' ORDER BY id LIMIT 1",p.task)?.session:undefined);
+      if(!creator)throw Error('Task creator unavailable');
       const old=this.q('SELECT revision,data FROM control_grants WHERE task=?',p.task);if((input.expected_revision??0)!==(old?.revision??0))throw Error('Policy revision conflict');
       if(old&&JSON.parse(old.data).environment!==p.environment)throw Error('Environment reassignment forbidden; create a new task');
       const envData={max_requests:p.environment_max_requests,max_inflight:p.max_inflight,min_interval_ms:p.min_interval_ms,failure_threshold:p.failure_threshold,cooldown_ms:p.cooldown_ms};
@@ -62,9 +70,9 @@ export class ControlStore{
       this.audit(p.task,'grant',{revision,environment:p.environment,origins:p.origins,max_requests:p.max_requests});return {task:p.task,revision,owner:creator,mode:p.mode};
     });
   }
-  generation(p){if(this.q('SELECT MAX(generation) AS g FROM targets WHERE task=? AND id=?',p.task,p.target_id)?.g!==p.generation)throw Error('Target generation stale');}
+  generation(p){if(this.taskDb(p.task).prepare('SELECT MAX(generation) AS g FROM targets WHERE task=? AND id=?').get(p.task,p.target_id)?.g!==p.generation)throw Error('Target generation stale');}
   validate(p){if(p.revoked)throw Error('Host revoked task policy');if(Date.parse(p.expires_at)<=Date.now())throw Error('Task policy expired');if(this.task(p.task).status!=='running')throw Error('Task is not running');this.generation(p);}
-  require(actor,task){if(this.pins()[actor]!==task)throw Error('Session lacks host grant');if(this.q('SELECT task FROM sessions WHERE id=?',actor)?.task!==task)throw Error('Managed session binding changed');const p=this.policy(task);this.validate(p);return p;}
+  require(actor,task){if(this.pins()[actor]!==task)throw Error('Session lacks host grant');if((this.pool.sessionTask(actor)??this.q('SELECT task FROM sessions WHERE id=?',actor)?.task)!==task)throw Error('Managed session binding changed');const p=this.policy(task);this.validate(p);return p;}
   allowed(p,url,method){const u=new URL(url),o=origin(url);if(u.hash)throw Error('Fragment not supported');const host=u.hostname.toLowerCase().replace(/\.$/,'');if(!p.origins.includes(o)||p.denied_hosts.some(h=>host===h||host.endsWith('.'+h)))throw Error('Origin forbidden by task source/scope policy');if(!p.methods.includes(method))throw Error('HTTP method not granted');if(u.href.length>8192)throw Error('URL too long');return u;}
   reserve(actor,task,operation,fingerprint,url,method,expectedRevision){
     word(operation,'operation');return this.tx(()=>{
