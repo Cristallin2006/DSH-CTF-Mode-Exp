@@ -18,8 +18,11 @@ check(index.methods.every(method => existsSync(root + method.path)), 'method pat
 check(new Set(index.methods.map(method => method.id)).size === index.methods.length, 'method ids unique');
 check(index.methods.filter(method => method.injectable === true).length === 250, 'injectable reference count');
 check(index.methods.filter(method => method.injectable === false).length === 65, 'root-level reference count');
+check(!Object.hasOwn(index, 'generatedAt'), 'method-index is content-deterministic (no generatedAt)');
+check(!Object.hasOwn(ledger, 'generatedAt'), 'case-ledger is content-deterministic (no generatedAt)');
 checks.push('341 skill markdown files classified (315 methods, 18 skill entries, 8 case libraries)');
 checks.push('250 injectable references/*.md method entries; 65 root-level entries retained but not injectable');
+checks.push('method-index/case-ledger are content-deterministic: no generatedAt timestamps, so rebuild hash is stable');
 
 const wpCases = ledger.wpCases;
 const pwnCases = wpCases.filter(item => item.category === 'PWN');

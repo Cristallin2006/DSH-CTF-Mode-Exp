@@ -117,6 +117,9 @@ bundle), the receipt is written atomically to
   `enabled`/`paused` coordinator tasks so restarts cannot deadlock route recovery.
 - `method-library/method-index.json` is monitored by file `mtime` and `size`, hot-reloading updated
   cards and `catalog_hash` on the next `method_lookup` without requiring a host restart.
+- `method-index.json` is content-deterministic: it carries no build timestamp, so rebuilding the same
+  cards yields the same `catalog_hash`. Rebuild and sync the external adapter/cdistill pipeline with
+  `python3 tools/sync_method_pipeline.py --apply`; the adapter hash is the bare sha256 of the index.
 - The gate applies to `dsh_orchestration` `add`, `set_skills`, and `followup` when a
   `skill_plan` is supplied. It does not gate the supervisor's own `dsh_ctf select` plan, loading
   of an already admitted plan, automatic `skill-materials.json` required references, or a

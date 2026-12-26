@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""One-command pipeline to rebuild method-index.json, sync adapter expected_catalog_hash,
-and run capability-distillation build/lint/eval when external capability-sources are present.
+"""One-command pipeline to rebuild the content-deterministic method-index.json, sync adapter
+expected_catalog_hash, and run capability-distillation build/lint/eval when external
+capability-sources are present.
 
 Eliminates the manual multi-repo hash copy/paste workflow.
 """

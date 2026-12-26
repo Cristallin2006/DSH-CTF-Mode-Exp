@@ -1,6 +1,6 @@
 # Skill 重量清单（2026-12-26，状态分片架构升级 + Supervisor 瘦身后）
 
-本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（2026-12-26：按任务 SQLite 分片、路由持久化/热重载、`ctf-supervisor` 瘦身后）。统计基于 `method-index.json`（`catalog_hash = 6498a491e050324223405483c8e323b9b63ffe79f615e63fa187f2e232f88a3d`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
+本文件汇总当前仓库的 skill 资料总重量、可注入/不可注入分布、单题典型加载重量与容量边界（2026-12-26：按任务 SQLite 分片、路由持久化/热重载、`ctf-supervisor` 瘦身后）。统计基于 `method-index.json`（`catalog_hash = a55e46badfead4e60890582a36736e7214f01b4a39ee6bb18a93472d77e9d339`）与 `skills/` 目录实际文件；字节数按 UTF-8 文件大小，**不是 tokenizer token 数**。目录/版本变化后以重新统计为准。
 
 ## 1. 总量
 
@@ -15,7 +15,7 @@
 | ├ 技能入口 SKILL.md（skill entries） | 18 | 135,413 | 132.2 KiB |
 | └ 案例库（case libraries，不进 method_lookup） | 8 | 205,567 | 200.8 KiB |
 | `skills/` 非 Markdown 文件（脚本/工具/资源） | 156 | 1,672,879 | 1.60 MiB |
-| `method-index.json`（含全文，供检索/回执） | 1 | 3,555,310 | 3.39 MiB |
+| `method-index.json`（含全文，供检索/回执；内容确定性，无生成时间戳） | 1 | 3,555,261 | 3.39 MiB |
 | `knowledge-catalog.json`（方法检索元数据；127 条，其中 70 条带 evidence/scope/verification/review：E2 12 / E1 58） | 1 | 192,976 | 188.5 KiB |
 | `install-manifest.json` 文件条目 | 520 | — | — |
 | 仓库 tracked 文件合计（含文档/工具/测试/技能；统计时点约值） | 约 751 | 约 13.9 MB | **约 13.2 MiB** |
